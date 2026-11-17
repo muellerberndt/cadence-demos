@@ -1,0 +1,12 @@
+{
+  "check": "worlds survive a container restart from their checkpoints",
+  "image": "wild-server built from a clean checkout of this folder (docker build -f wild/server/Dockerfile wild)",
+  "at": "2026-11-17",
+  "worlds": [
+    {"scenario": "feast_fear", "before_stop": {"tick": 899, "checkpoints": [900]}, "written_on_stop": 1050,
+     "after_start_45s": {"tick": 1449, "resumed_from": 1050, "frame_chunks_in_order": true}},
+    {"scenario": "default", "before_stop": {"tick": 349, "checkpoints": []}, "written_on_stop": 453,
+     "after_start_45s": {"tick": 649, "resumed_from": 453, "frame_chunks_in_order": true}}
+  ],
+  "stop": "docker stop -t 30: the server asked each world to stop, each wrote a checkpoint, the container ended in 5 s"
+}

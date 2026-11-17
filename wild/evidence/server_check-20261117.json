@@ -1,6 +1,6 @@
 {
  "server": "http://127.0.0.1:8867",
- "at": "2026-11-17 19:27",
+ "at": "2026-11-17 19:48",
  "checks": [
   {
    "ok": true,
@@ -12,11 +12,11 @@
   },
   {
    "ok": true,
-   "check": "feast_fear started on the server (w-20261117-122422-feast_fear), first frame played 13 s after the click"
+   "check": "feast_fear started on the server (w-20261117-124543-feast_fear), first frame played 13 s after the click"
   },
   {
    "ok": true,
-   "check": "default started on the server (w-20261117-122436-default), first frame played 15 s after the click"
+   "check": "default started on the server (w-20261117-124557-default), first frame played 15 s after the click"
   },
   {
    "ok": true,
@@ -25,31 +25,31 @@
   {
    "ok": true,
    "check": "live at 1x: 0.9x, longest stall 0.8 s",
-   "rate": 0.8720531561723404,
-   "stall": 0.7660889625549316
+   "rate": 0.8740504242909544,
+   "stall": 0.8020401000976562
   },
   {
    "ok": true,
-   "check": "Max: the server's speed changed within 5.0 s"
+   "check": "Max: the server's speed changed within 4.1 s"
   },
   {
    "ok": true,
-   "check": "live at Max: 2.1x played, the server at 1.96x, longest stall 1.0 s",
-   "rate": 2.0931601463507454,
-   "server": 1.96,
-   "stall": 0.9628841876983643
+   "check": "live at Max: 1.6x played, the server at 1.543x, longest stall 1.4 s",
+   "rate": 1.6461414335575595,
+   "server": 1.543,
+   "stall": 1.3559110164642334
   },
   {
    "ok": true,
-   "check": "two minutes back it plays on (1.0x, longest stall 0.6 s)"
+   "check": "two minutes back it plays on (1.0x, longest stall 0.9 s)"
   },
   {
    "ok": true,
-   "check": "opened again: w-20261117-122436-default at live (19 world s behind its newest frame)"
+   "check": "opened again: w-20261117-124557-default at live (17 world s behind its newest frame)"
   },
   {
    "ok": true,
-   "check": "export: the server world's newest checkpoint, 2458456 bytes"
+   "check": "export: the server world's newest checkpoint, 2458841 bytes"
   },
   {
    "ok": true,

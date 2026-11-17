@@ -73,7 +73,7 @@ frames with a timeline (go back in time within the newest two world hours, or fo
 
 ## Limits
 
-- The brains are small (a few thousand neurons each) and the worlds are small; the animals learn
+- The brains are small and the worlds are small; the animals learn
   simple things (where food is, what to avoid, when to hide), within one life or across
   generations.
 - The page shows that brains learn, inherit and are selected; it does not show that any one

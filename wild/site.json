@@ -11,6 +11,7 @@
   "evidence": [
     "wild/evidence/promise_test-20261117.json",
     "wild/evidence/server_check-20261117.json",
+    "wild/evidence/restart_check-20261117.json",
     "wild/evidence/speeds.json"
   ],
   "promise_test": "python wild/tools/promise_test.py --out wild/evidence/promise_test-<date>.json"
