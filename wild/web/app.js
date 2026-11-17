@@ -448,6 +448,7 @@ function applySnapshot(snapshot) {
   const now = sceneNow();
   if (state.snapshotAt) state.interval = 0.7 * (state.interval || 200) + 0.3 * Math.min(1000, now - state.snapshotAt);
   state.previous = state.snapshot; state.snapshot = snapshot; state.snapshotAt = now;
+  if (state.selectFirst && state.playback && snapshot.animals && snapshot.animals.length) { state.selectFirst = false; setTimeout(() => select(firstAnimal()), 0); }
   const t = Math.floor(snapshot.seconds);
   $('clock').textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
   const dark = (snapshot.extra || {}).darkness;
@@ -1328,6 +1329,7 @@ function drawCalls(r) {
 // -- sound: every call as a short melody ---------------------------------------------------------
 
 let audio = null;
+window.wildAudio = () => audio;  // (the checks read its state)
 function playWord(e, force, heard = null) {  // the word's own samples, made by the same Python as the world's
   if (!state.sound && !force) return;
   if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
@@ -1483,15 +1485,26 @@ $('fast').addEventListener('click', () => {
   engine.control({ speed: state.fast || state.speed >= 1000 ? 0 : state.speed });
 });
 // sound turns on with the visitor's first click (a browser lets a page play only after one)
-function setSound(on) {
+// the visitor's page: a speaker icon; the choice is kept in this browser (a browser lets a page
+// play only after a click, so a kept "on" starts with the first click as before)
+const SPEAKER = '<svg viewBox="0 0 16 16" aria-hidden="true" class="speaker"><path d="M2.5 6h2.5l3.5-3v10L5 10H2.5z" fill="currentColor"/>'
+  + '<path class="waves" d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.3 3.8a6 6 0 0 1 0 8.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>'
+  + '<path class="cross" d="M11 6l3.5 4M14.5 6L11 10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+function keptSound() { try { return localStorage.getItem('wild.sound'); } catch { return null; } }
+function setSound(on, remember) {
   state.sound = on; $('sound').setAttribute('aria-pressed', String(on));
-  $('sound').textContent = on ? '🔊 Sound: on' : '🔇 Sound: off';
+  if (DEV) $('sound').textContent = on ? '🔊 Sound: on' : '🔇 Sound: off';
+  else { $('sound').innerHTML = `${SPEAKER}<span>Sound</span>`; $('sound').classList.toggle('muted', !on); }
   if (on) { if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); }
+  else if (audio) audio.suspend();
+  if (remember) { try { localStorage.setItem('wild.sound', on ? '1' : '0'); } catch { /* a private window */ } }
 }
+if (keptSound() === '0') state.soundChosen = true;  // kept off: no sound until the button turns it on
+setSound(false);
 document.addEventListener('pointerdown', (e) => {
-  if (!state.soundChosen && e.target !== $('sound')) setSound(true);
+  if (!state.soundChosen && !$('sound').contains(e.target)) setSound(true);
 }, { once: true });
-$('sound').addEventListener('click', () => { state.soundChosen = true; setSound(!state.sound); });
+$('sound').addEventListener('click', () => { state.soundChosen = true; setSound(!state.sound, true); });
 $('flip').addEventListener('click', async () => {
   const now = state.snapshot.poison.slice(); now[1] = now[1] > 0 ? 0 : 4;
   await engine.control({ poison: now });
@@ -1544,6 +1557,7 @@ function openPlayed(opening) {
   state.previous = null; state.snapshot = null;
   fillGenePick(); drawCharts();
   $('loading').hidden = true; state.opened = true;
+  state.selectFirst = true;  // the first played frame opens an animal: its calls and what it hears sound
 }
 
 // a run's frames played in this page; `source` (player.js) names where its files are

@@ -105,7 +105,7 @@ export function mountMinimal(hooks) {
     <span id="m-rate" class="m-num"></span>
     <div id="m-timeline" class="m-timeline" ${X('A server world’s frames: the bar is what has arrived, the mark where you are. Click to go back in time; Live follows the newest frames again.')}></div>
     <span class="spacer"></span>
-    <span id="m-director-slot"></span>
+    <span id="m-director-slot"></span><span id="m-sound-slot"></span>
     <button id="m-captions" type="button" aria-pressed="true" ${X('Shows each new line of the Story over the world for a few seconds (where the Story sidebar is hidden).')}>Captions</button>
     <button id="m-export" type="button" disabled ${X('Saves this world as a population file (.wild): the ground, every animal’s genes and its brain with what it has learned.')}>Export</button>
     <label class="file" ${X('Opens a population file (.wild): in this browser, or on a server, where it lives on from the moment it was saved.')}>Import<input id="m-file" type="file" accept=".wild" hidden></label>
@@ -147,7 +147,8 @@ export function mountMinimal(hooks) {
     </div>
   </div>`;
   document.body.appendChild(root);
-  $('m-play-slot').appendChild($('play')); $('m-director-slot').appendChild($('director'));
+  $('m-play-slot').appendChild($('play')); $('m-director-slot').appendChild($('director')); $('m-sound-slot').appendChild($('sound'));
+  $('sound').setAttribute('data-explain', 'Lets you hear the animals talk: the calls of the animal the camera follows and what it hears, each word in the voice its body gives it. Sound starts with your first click on the page; the choice is kept in this browser.');
   $('play').disabled = true;
 
   // -- the scenario cards -------------------------------------------------------------------------

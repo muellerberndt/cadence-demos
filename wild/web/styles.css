@@ -251,3 +251,8 @@ body.minimal.m-story-on main { padding-right: 290px; }
 #minimal .m-rows h3 { margin: 10px 0 2px; font-size: 13px; color: var(--dim); }
 #minimal .m-place[hidden] { display: none; }
 html.embedded #minimal [data-standalone] { display: none; }
+#minimal #sound { display: inline-flex; align-items: center; gap: 6px; }
+#minimal #sound .speaker { width: 15px; height: 15px; }
+#minimal #sound .cross { display: none; }
+#minimal #sound.muted .cross { display: inline; }
+#minimal #sound.muted .waves { display: none; }
