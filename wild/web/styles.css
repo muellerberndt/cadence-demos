@@ -256,3 +256,5 @@ html.embedded #minimal [data-standalone] { display: none; }
 #minimal #sound .cross { display: none; }
 #minimal #sound.muted .cross { display: inline; }
 #minimal #sound.muted .waves { display: none; }
+/* the visitor's page draws in 3D only: no 2D/3D switch */
+body.minimal .r3d-toggle { display: none !important; }

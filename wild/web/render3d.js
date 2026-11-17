@@ -222,7 +222,7 @@ class Sprites {  // a pool of billboards
 
 // -- the renderer --------------------------------------------------------------------------------
 
-export function mount({ state, wrap, canvas, rays }) {
+export function mount({ state, wrap, canvas, rays, visitor: visitorPage = false }) {
   if (!webglAvailable()) return null;
   const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = new URL('render3d.css', import.meta.url).href;
   document.head.appendChild(link);
@@ -1526,7 +1526,10 @@ export function mount({ state, wrap, canvas, rays }) {
     stats: () => ({ lag: Math.min(view.gap * 1.15, 700), fps: Math.round(view.fps.value * 10) / 10, cpu_ms: Math.round(view.fps.ms * 100) / 100, animals: shown.length, mode: view.mode, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
   };
   window.wild3d = api;
+  // the visitor's page is 3D only (the flat view stays for the developer page, ?dev=1, and for a
+  // check that names it, ?view=2d; and where WebGL fails, the page falls back to it)
   const asked = new URLSearchParams(location.search).get('view');
-  setOn(asked ? asked !== '2d' : stored('wild.view') !== '2d');
+  const visitor = !!visitorPage;
+  setOn(asked ? asked !== '2d' : visitor || stored('wild.view') !== '2d');
   return api;
 }

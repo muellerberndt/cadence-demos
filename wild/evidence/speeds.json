@@ -1,11 +1,64 @@
 {
-  "what": "World speeds measured on headless world runs (the Rust engine, frames written as a page plays them), in times the world's own clock",
-  "rows": [
-    {"scenario": "feast_fear", "founders": 40, "machine": "AWS c7a.24xlarge (us-east-1, spot), four worlds on it", "threads": 24, "asked": "Max", "speed": 24.81, "measured": "2026-11-17, the page's live-playback gate"},
-    {"scenario": "feast_fear", "founders": 40, "machine": "AWS c7a.24xlarge (us-east-1, spot), four worlds on it", "threads": 24, "asked": 10, "speed": 9.97, "measured": "2026-11-17, the page's live-playback gate"},
-    {"scenario": "feast_fear", "founders": 300, "machine": "AWS c7a.24xlarge (us-east-1, spot), one world", "threads": 96, "asked": "Max", "speed": 26.55, "measured": "2026-11-17, a 10 world-minute run"},
-    {"scenario": "feast_fear", "founders": 300, "machine": "AWS c7i.24xlarge (us-east-1, spot), one world", "threads": 96, "asked": "Max", "speed": 23.31, "measured": "2026-11-17, a 10 world-minute run"},
-    {"scenario": "v2", "founders": 240, "machine": "Apple M-series laptop (10 cores, other work running)", "threads": 4, "asked": "Max", "speed": 0.60, "measured": "2026-11-17, 200 world seconds in 331 wall seconds"}
-  ],
-  "price": {"machine": "AWS c7a.24xlarge spot, us-east-1", "usd_an_hour": 1.02, "on": "2026-11-17"}
+ "what": "World speeds measured on headless world runs (the Rust engine, frames written as a page plays them), in times the world's own clock",
+ "rows": [
+  {
+   "scenario": "feast_fear",
+   "founders": 40,
+   "machine": "AWS c7a.24xlarge (us-east-1, spot), four worlds on it",
+   "threads": 24,
+   "asked": "Max",
+   "speed": 24.81,
+   "measured": "2026-11-17, the page's live-playback gate"
+  },
+  {
+   "scenario": "feast_fear",
+   "founders": 40,
+   "machine": "AWS c7a.24xlarge (us-east-1, spot), four worlds on it",
+   "threads": 24,
+   "asked": 10,
+   "speed": 9.97,
+   "measured": "2026-11-17, the page's live-playback gate"
+  },
+  {
+   "scenario": "feast_fear",
+   "founders": 300,
+   "machine": "AWS c7a.24xlarge (us-east-1, spot), one world",
+   "threads": 96,
+   "asked": "Max",
+   "speed": 26.55,
+   "measured": "2026-11-17, a 10 world-minute run"
+  },
+  {
+   "scenario": "feast_fear",
+   "founders": 300,
+   "machine": "AWS c7i.24xlarge (us-east-1, spot), one world",
+   "threads": 96,
+   "asked": "Max",
+   "speed": 23.31,
+   "measured": "2026-11-17, a 10 world-minute run"
+  },
+  {
+   "scenario": "v2",
+   "founders": 240,
+   "machine": "Apple M-series laptop (10 cores, other work running)",
+   "threads": 4,
+   "asked": "Max",
+   "speed": 0.6,
+   "measured": "2026-11-17, 200 world seconds in 331 wall seconds"
+  }
+ ],
+ "price": {
+  "machine": "AWS c7a.24xlarge spot, us-east-1",
+  "usd_an_hour": 1.02,
+  "on": "2026-11-17"
+ },
+ "frame_rate": {
+  "what": "the 3D view's frames a second (median over 20 s), headless Chromium on the machine's GPU",
+  "machine": "Apple M4 laptop (10 cores)",
+  "scenario": "feast_fear, 300 founders",
+  "animals": 287,
+  "fps": 60,
+  "cpu_ms_a_frame": 6.7,
+  "measured": "2026-11-17"
+ }
 }

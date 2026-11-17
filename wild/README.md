@@ -53,7 +53,8 @@ The page needs no build: serve `web/` with any static file server and open it.
 python -m http.server 8000 --directory wild/web
 ```
 
-Pick a scenario, then **Browser**. The world runs in this tab while the page is open. Speed:
+Pick a scenario, then **Browser**. The world runs in this tab while the page is open, drawn in 3D
+(WebGL; drag to turn, scroll to zoom). Speed:
 1x is the world's own clock, Max as fast as your machine goes; a larger world runs slower.
 Export saves the world (a `.wild` population file); Import opens one again, in the browser or on
 a server.

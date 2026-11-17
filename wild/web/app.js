@@ -534,7 +534,7 @@ const story = mountStory({ jump: (line) => director.jump(line) });
 const director = mountDirector(state, { view3d: () => view3d, select: (uid) => select(uid), story: (line) => { story.add(line); if (minimal) minimal.caption(line); } });
 window.wildDirector = director;  // for the page's own checks
 const motion2d = createMotion(state);  // the events' animations, for this canvas (render3d.js has its own)
-import('./render3d.js').then((m) => { view3d = m.mount({ state, wrap: $('world-wrap'), canvas, rays: (uid) => engine.rays(uid) }); })
+import('./render3d.js').then((m) => { view3d = m.mount({ state, wrap: $('world-wrap'), canvas, rays: (uid) => engine.rays(uid), visitor: !DEV }); })
   .catch((e) => console.warn('The 3D view did not start:', e));
 
 function iso(x, y) {  // ground metres to screen pixels

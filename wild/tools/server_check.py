@@ -66,7 +66,6 @@ def main() -> int:
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True)
         ctx = browser.new_context(viewport={"width": 1280, "height": 760})
-        ctx.add_init_script("try { localStorage.setItem('wild.view', '2d'); } catch (e) {}")
 
         def open_page():
             page = ctx.new_page()
