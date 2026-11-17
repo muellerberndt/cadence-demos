@@ -1,0 +1,12 @@
+{
+ "about": "The default world: one family on 24 x 24 m of sand, tall grass, rocks with gaps and berry plants, founders from the bootstrapped forager.",
+ "calendar": "a day of 4 world minutes; no seasons",
+ "speed": "one core, 50 animals: 3.87 world days a wall hour deciding every moment, 15.4 deciding every 4th (with the instinct taught every moment, food -46% at the 4th); the preset decides every 2nd moment (a rest every 8th)",
+ "speed_evidence": "evidence/cadence-speed-default.json",
+ "instinct": "instincts/forager.npz",
+ "rules": {
+  "day": 240.0,
+  "decide_every": 2,
+  "rest_every": 4
+ }
+}

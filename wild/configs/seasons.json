@@ -1,0 +1,20 @@
+{
+ "about": "Red berries poison in winter: a year of ten world days, half of it winter.",
+ "calendar": "a day of 1 world minute, a year of 10 days: 5 of spring, summer and autumn, 5 of winter",
+ "speed": "one core, 50 animals: 15.3 world days a wall hour deciding every moment, 61.1 deciding every 4th (with the instinct taught every moment, food -46% at the 4th); the preset decides every 2nd moment (a rest every 8th)",
+ "speed_evidence": "evidence/cadence-speed-seasons.json",
+ "instinct": "instincts/forager.npz",
+ "rules": {
+  "scenarios": {
+   "seasons": {
+    "year": 600.0,
+    "winter": 0.5,
+    "kind": 1,
+    "harm": 4.0
+   }
+  },
+  "day": 60.0,
+  "decide_every": 2,
+  "rest_every": 4
+ }
+}

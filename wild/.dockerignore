@@ -1,0 +1,9 @@
+# the image takes the crate, the library, the configs, the starting brains and the server alone
+*
+!core
+core/target
+core/cadence
+!wild
+!configs
+!instincts
+!server

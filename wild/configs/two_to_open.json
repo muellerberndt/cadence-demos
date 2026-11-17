@@ -1,0 +1,18 @@
+{
+ "about": "A third of the plants open only to two animals biting within a second.",
+ "calendar": "a day of 4 world minutes; no seasons",
+ "speed": "one core, 50 animals: 4.2 world days a wall hour deciding every moment, 16 deciding every 4th (with the instinct taught every moment, food -49% at the 4th); the preset decides every 2nd moment (a rest every 8th)",
+ "speed_evidence": "evidence/cadence-speed-two_to_open.json",
+ "instinct": "instincts/forager.npz",
+ "rules": {
+  "scenarios": {
+   "two_to_open": {
+    "share": 0.3,
+    "window": 1.0
+   }
+  },
+  "day": 240.0,
+  "decide_every": 2,
+  "rest_every": 4
+ }
+}

@@ -1,0 +1,613 @@
+{
+ "schema": "wild-pack/1",
+ "packed": "2026-11-17",
+ "kernel": {
+  "cadence_kernel.wasm": "7161b238cc57581510c94922348964788d50df9ff41ec5203912c0aa53153efd",
+  "cadence_wasm.py": "5fbcbac2f88cf52092f3f1802ab6a1d3eb62dac50ed018acf9224836d1f680e4"
+ },
+ "tab": {
+  "defaults": {
+   "file": "tab/defaults.json",
+   "sha256": "97d49805683920680bbc459a80600ce2521bebae2269896b53c31e507bb341e3"
+  },
+  "lines": {
+   "forager-k4.npz": {
+    "state": "tab/lines/forager-k4.state",
+    "sha256": "2c607f8c34092054f726468dbb16babd7e0788cf6a21619b76cc7709ebab8a93",
+    "instinct_sha256": "b47f38ac8fe3ebbbc4fb371670e274d80b8f632068f1a964a492d6f173ae3f06"
+   },
+   "forager.npz": {
+    "state": "tab/lines/forager.state",
+    "sha256": "c2a3577a5fb3a4dc4e69d9f66eb81d8c7f0d6817773b95ab97e0e9a5307a1984",
+    "instinct_sha256": "df0747bfb8f09d8259e487f142e3b9b24e5e66493625b1a92a6a0659df04668f"
+   },
+   "hunter.npz": {
+    "state": "tab/lines/hunter.state",
+    "sha256": "b604f892407b4a40c7d2ce2fc3fc4aaa7f0c755121fd0c5476dd3fc4a6020587",
+    "instinct_sha256": "a79dbee23f509c972058edd7ccd552ffebafd59ec5e66c16b1edd71e55ca50cc"
+   }
+  },
+  "wasm": "tab/wild_core.wasm",
+  "wasm_sha256": "27c9bf485dfcbd664fd940359ddefc339851d6d96a73fb0a553789d5d2a66b0d",
+  "wheel": "tab/cadence_net-0.101.0+core.1ce1c120-py3-none-any.whl",
+  "wheel_sha256": "f51d728f5d91b66394802abc55ffa26166c62e2e5b5ddcc0aff90f7dfb3f1521",
+  "cadence": "0.101.0+core.1ce1c120",
+  "cadence_commit": "1ce1c1202188394ab9f84666faf6227edd937b01"
+ },
+ "cast": {
+  "cast_kernel.wasm": "2ac13e70f6e1a6ba7fbcb909b5acc9a32f2c179a0a258f496bccea79a8e1e12b"
+ },
+ "instincts": [
+  {
+   "file": "forager.npz",
+   "sha256": "df0747bfb8f09d8259e487f142e3b9b24e5e66493625b1a92a6a0659df04668f",
+   "fixed": {
+    "width": 32.0,
+    "recall": 16.0,
+    "records": 16.0,
+    "wiring": 0.5
+   },
+   "minutes": 5.0,
+   "decide_every": 1
+  },
+  {
+   "file": "forager-k4.npz",
+   "sha256": "b47f38ac8fe3ebbbc4fb371670e274d80b8f632068f1a964a492d6f173ae3f06",
+   "fixed": {
+    "width": 32.0,
+    "recall": 16.0,
+    "records": 16.0,
+    "wiring": 0.5
+   },
+   "minutes": 5.0,
+   "decide_every": 4
+  },
+  {
+   "file": "hunter.npz",
+   "sha256": "a79dbee23f509c972058edd7ccd552ffebafd59ec5e66c16b1edd71e55ca50cc",
+   "fixed": {
+    "width": 32.0,
+    "recall": 16.0,
+    "records": 16.0,
+    "wiring": 0.5
+   },
+   "minutes": 5.0,
+   "decide_every": 1
+  }
+ ],
+ "pyodide": "314.0.7",
+ "cadence": "0.101.0+wasm.5",
+ "wheel": "cadence_net-0.101.0+wasm.5-py3-none-any.whl",
+ "wheel_sha256": "d4d8e3153fb6b3ca5e4cf668481956ebd60b6c40894bd0e07da7771cee6d6f8f",
+ "wheel_source": "cadence lane-0102-wasm, cadence_net-0.101.0+wasm.5-py3-none-any.whl",
+ "sources": [
+  "__init__.py",
+  "genes.py",
+  "world.py",
+  "brain.py",
+  "sim.py",
+  "inspect.py",
+  "page.py",
+  "voice.py",
+  "scenarios/__init__.py",
+  "scenarios/hazards.py",
+  "scenarios/seasons.py",
+  "scenarios/darkness.py",
+  "scenarios/two_to_open.py",
+  "scenarios/predators.py",
+  "scenarios/tornado.py",
+  "scenarios/herd.py",
+  "scenarios/feast.py",
+  "cast_wasm.py",
+  "core.py",
+  "cores.py",
+  "tab.py"
+ ],
+ "sources_sha256": {
+  "__init__.py": "a05e55794d31e2a09f7f22b5ea01361c80774489c565fe309ad3b8ccd9d7c1b1",
+  "genes.py": "6082e704dbd9c40cb0b0ce90d61af36f33b6f12d58f0090d426d58e959dce51c",
+  "world.py": "ab2cab12d5c3e314ba00f4bcaeeeae1f725614dc0e6baed87dbe1ebe9c788181",
+  "brain.py": "bd7dda675c4992e5c4d670a5f40551cfbd456784ec75c184229af91f2c53f5e3",
+  "sim.py": "a801bb685bdbfbc2b59a9a3569db2bd854ae2d1d6a396f74f9e29757a6511ec2",
+  "inspect.py": "87a05f67509919d900fd70bc789275f8b50e366d267e48bb2f09783e0aabd680",
+  "page.py": "90945e8ea32518560283f85f6bb91152a560169479294389bab6648079485927",
+  "voice.py": "8a769eda2ae80b3efd0d3497dd65d77083cb70f2854ffefb7e04674f8001e4b8",
+  "scenarios/__init__.py": "cc5a06b32de43a675417c4ded7c55a51f0a89c8fe11a8623a7018c6f9bec5620",
+  "scenarios/hazards.py": "1422ffb92e6b08c2cf0d9c37eae4c796550841177615ae9229df0d00e7b00f00",
+  "scenarios/seasons.py": "9a06b7770d3ae25c69e0ec7b1fdecc8fba2c47a5fc7f3617084d1bcb30fec539",
+  "scenarios/darkness.py": "ebeae59b5522196be060cbcc1c73b5e6a73a70c8da7e43804f7c57a66f279c66",
+  "scenarios/two_to_open.py": "8cd107dfebcbf1815b58295e8f54961c40ba72996f86e1c2e89b554948866e2c",
+  "scenarios/predators.py": "a49f1e5bed294dd929758b7d62a3177701b0bd8fc7b3023693e0b805bf0b2d2c",
+  "scenarios/tornado.py": "0ae267dc1200ceed561ac410cb51569fc30e83b24654877c6dfb9a7869b10a35",
+  "scenarios/herd.py": "7a18d4ae46c3bdb35c0f188d33fb0893412d66b42e60cc80420e26801de99a3e",
+  "scenarios/feast.py": "2fd75565ef6830f1efd92088ca670e94727d1500412fe064815c850942b3530a",
+  "cast_wasm.py": "73233413c8ff35f4ac648fea5d78ed5143990e1d3667dac42031c7f6802f74b2",
+  "core.py": "5f8fa1cf5c445b85a31927b64d6c18c3c7644d0896edcf6783d774da3920da30",
+  "cores.py": "77e02c79d013b38f3db1c4054d1ba57e187fb1f133c7aa64cc2ef44636efeeb0",
+  "tab.py": "c33bf68d838c23ba4c0888c45fd169eddbf6e87efc207315b3facfa74c420146"
+ },
+ "presets": [
+  {
+   "name": "care",
+   "about": "Young that need care: for their first minute and a half a parent's young are slow and weak, bite no plant, pick nothing, and cost more to keep while they grow; what is set down right before one feeds it at once. A young one lives only if someone feeds it, so feeding one's own, one's kin's, or any young, and calling when kin are near, may pay or may not.",
+   "rules": {
+    "care": 90.0,
+    "young_cost": 0.08,
+    "endowment": 6.0,
+    "day": 240.0,
+    "decide_every": 2,
+    "rest_every": 4
+   }
+  },
+  {
+   "name": "darkness",
+   "about": "Long dark nights: the eyes see a sixth as far at night, the ears as far as by day.",
+   "rules": {
+    "scenarios": {
+     "darkness": {
+      "night_sight": 0.15,
+      "day": 360.0
+     }
+    },
+    "decide_every": 2,
+    "rest_every": 4
+   }
+  },
+  {
+   "name": "default",
+   "about": "The default world: one family on 24 x 24 m of sand, tall grass, rocks with gaps and berry plants, founders from the bootstrapped forager.",
+   "rules": {
+    "day": 240.0,
+    "decide_every": 2,
+    "rest_every": 4
+   }
+  },
+  {
+   "name": "feast_fear",
+   "about": "Feast and Fear: food comes at set times and places, and huge beasts raid. Six feeding sites, each a few metres out from a hut's door, fruit in a burst of 30 world seconds every 90 to 120 world seconds, each on a schedule of its own, and bear nothing between; a few of each site's plants grow at the back of its hut. Other plants are few. Every three world minutes or so the ground rumbles for eight seconds from one edge, then three huge beasts with big teeth come in there and hunt for about forty seconds. A beast goes for what moves and what calls, and never goes into a hut. Six small huts hold a handful of bodies each, far fewer than the animals, and a heavier body can shove a lighter one out. Lives are short and births come fast, so an animal that learns when and where the food comes, heeds the rumble or a call, and gets a place in a hut leaves more young.",
+   "rules": {
+    "width": 32.0,
+    "height": 32.0,
+    "plants": 40,
+    "regrow": 60.0,
+    "plants_most": 0,
+    "garden": false,
+    "caves": 6,
+    "cave_r": 1.0,
+    "cave_gap": 1.6,
+    "founders": 40,
+    "cap": 120,
+    "lifespan": 600.0,
+    "maturity": 60.0,
+    "rest_between_births": 20.0,
+    "day": 240.0,
+    "decide_every": 2,
+    "rest_every": 4,
+    "scenarios": {
+     "feast": {}
+    }
+   }
+  },
+  {
+   "name": "hazards",
+   "about": "The default world with three patches that hurt and one that wanders.",
+   "rules": {
+    "scenarios": {
+     "hazards": {
+      "patches": 3,
+      "movers": 1
+     }
+    },
+    "day": 240.0,
+    "decide_every": 2,
+    "rest_every": 4
+   }
+  },
+  {
+   "name": "herd",
+   "about": "A migrating herd: every five world minutes four big beasts come through on one route, the same each time, and leave. One falls only to three animals biting it within two seconds, and leaves a carcass worth many meals; a lone biter is kicked. The founders' gut is set half for meat. Seen from far and heard further than a call carries, a herd rewards those who remember its route and its time, and calls that bring others to it.",
+   "rules": {
+    "width": 40.0,
+    "height": 40.0,
+    "plants": 140,
+    "founders": 30,
+    "cap": 120,
+    "founder_genes": {
+     "gut": 0.5
+    },
+    "day": 240.0,
+    "decide_every": 2,
+    "rest_every": 4,
+    "scenarios": {
+     "herd": {
+      "beasts": 4,
+      "every": 300.0
+     }
+    }
+   }
+  },
+  {
+   "name": "inheritance_control",
+   "about": "The control for inheritance: the default world where young are born with their line's starting brain only (none of a parent's learned synapses, records or words).",
+   "rules": {
+    "inheritance": false,
+    "day": 240.0,
+    "decide_every": 2,
+    "rest_every": 4
+   }
+  },
+  {
+   "name": "obligate_mating",
+   "about": "The default world where young come only from two animals that court: no budding.",
+   "rules": {
+    "budding": false,
+    "day": 240.0,
+    "decide_every": 2,
+    "rest_every": 4
+   }
+  },
+  {
+   "name": "predators",
+   "about": "One seeded hunter, no Cadence brain: it walks to the nearest animal it sees and bites.",
+   "rules": {
+    "scenarios": {
+     "predators": {
+      "count": 1
+     }
+    },
+    "day": 240.0,
+    "decide_every": 2,
+    "rest_every": 4
+   }
+  },
+  {
+   "name": "predprey",
+   "about": "Grazers and hunters: two founding lines that cannot breed with each other. Grazers get food from plants only; hunters, with strong jaws, a meat gut and less body for their size, from meat only, which comes from bodies that die. On 40 x 40 m with plants that regrow, each line has its own floor, and the two population curves are what to watch: a warning call or a group may keep grazers alive, an ambush or a group may feed hunters.",
+   "rules": {
+    "width": 40.0,
+    "height": 40.0,
+    "plants": 200,
+    "founders": 40,
+    "hunters": 10,
+    "cap": 140,
+    "floor": 3,
+    "reseed": 4,
+    "boulders": 10,
+    "ridges": 3,
+    "day": 240.0,
+    "decide_every": 2,
+    "rest_every": 4
+   }
+  },
+  {
+   "name": "seasons",
+   "about": "Red berries poison in winter: a year of ten world days, half of it winter.",
+   "rules": {
+    "scenarios": {
+     "seasons": {
+      "year": 600.0,
+      "winter": 0.5,
+      "kind": 1,
+      "harm": 4.0
+     }
+    },
+    "day": 60.0,
+    "decide_every": 2,
+    "rest_every": 4
+   }
+  },
+  {
+   "name": "seasons_rot_control",
+   "about": "The control for hoarding: seasons_storing with picked berries that rot at once, so keeping one cannot pay.",
+   "rules": {
+    "year": 600.0,
+    "winter": 0.4,
+    "berry_rot": 100.0,
+    "day": 60.0,
+    "decide_every": 2,
+    "rest_every": 4
+   }
+  },
+  {
+   "name": "seasons_storing",
+   "about": "Seasons without cold: a year of ten world days with four of winter (no fruit). A picked berry keeps a season, so carrying berries away and keeping them can pay.",
+   "rules": {
+    "year": 600.0,
+    "winter": 0.4,
+    "day": 60.0,
+    "decide_every": 2,
+    "rest_every": 4
+   }
+  },
+  {
+   "name": "shelter_control",
+   "about": "The control for building: winter_shelter with mild nights, so closing stones around a resting place cannot pay.",
+   "rules": {
+    "year": 600.0,
+    "winter": 0.4,
+    "cold": 0.0,
+    "pebbles": 40,
+    "stones": 8,
+    "night": true,
+    "day": 60.0,
+    "decide_every": 2,
+    "rest_every": 4
+   }
+  },
+  {
+   "name": "signs",
+   "about": "Words that stay: a body that says a word can set it on a post where it stands (MARK); one that faces a post near enough hears the word, as if said there. A wide ground of blue berries and red ones that poison, and posts that stand for half a world hour, so a word set by a red bush may reach those who come after.",
+   "rules": {
+    "width": 32.0,
+    "height": 32.0,
+    "plants": 110,
+    "plant_poison": [
+     0.0,
+     3.0
+    ],
+    "sign_lasts": 1800.0,
+    "day": 240.0,
+    "decide_every": 2,
+    "rest_every": 4
+   }
+  },
+  {
+   "name": "tornado",
+   "about": "A planet of tornadoes: now and then a funnel forms at the edge and wanders across for most of a minute, flinging bodies, stones, plants and what is carried; three caves (rings of rock with one narrow way in, dark inside, bare of plants) are the only places it cannot reach. Its dark funnel is seen from far off where no rock stands between, its roar heard further than a call carries. Cold nights, which a cave also keeps off.",
+   "rules": {
+    "width": 32.0,
+    "height": 32.0,
+    "plants": 110,
+    "caves": 3,
+    "night": true,
+    "cold": 0.02,
+    "day": 240.0,
+    "scenarios": {
+     "tornado": {
+      "every": 150.0,
+      "lasts": 45.0
+     }
+    },
+    "decide_every": 2,
+    "rest_every": 4
+   }
+  },
+  {
+   "name": "two_to_open",
+   "about": "A third of the plants open only to two animals biting within a second.",
+   "rules": {
+    "scenarios": {
+     "two_to_open": {
+      "share": 0.3,
+      "window": 1.0
+     }
+    },
+    "day": 240.0,
+    "decide_every": 2,
+    "rest_every": 4
+   }
+  },
+  {
+   "name": "v2",
+   "about": "Evolution v2: a large world where lines can become species. 80 x 80 m with ridges, caves and tall grass; grazers and hunters both evolving, no floor (extinction is real); slow lives (a 60-minute life, 5 minutes to grow up, costly young, the D1 round's arm C); genes for drives (filial, care, pain), brain mutation and fifteen looks; young near a parent feel it, watch it and nurse from it; mates must be genetically near (a soft edge; family always), distant young start weaker, and a lone body bears alone only after a minute with no partner, at a young's usual cost; a census names the clades every minute. Founders start at 0.9 of their store. Selection: winters in which most plants rest (0.6 of them fruit on, no cold), the berries all safe in the first year (a grace year), from the second one colour poisonous, moving to the other colour each year; a poisonous bite still feeds, less a harm of 1, and sickens and hurts (pain 0.5), bites cost the biter, a harmed body does not breed for a minute, and food left in tall grass is hidden. Hunters grow up in a minute, breed at 0.35 of their store and spend 0.15 of a body's energy between kills. The young are young for 200 s.",
+   "rules": {
+    "width": 80.0,
+    "height": 80.0,
+    "plants": 800,
+    "plants_most": 1600,
+    "founders": 240,
+    "hunters": 30,
+    "cap": 600,
+    "floor": 0,
+    "reseed": 0,
+    "lifespan": 3600.0,
+    "maturity": 300.0,
+    "breed_at": 0.9,
+    "endowment": 20.0,
+    "birth_cost": 5.0,
+    "night": true,
+    "day": 240.0,
+    "year": 2400.0,
+    "winter": 0.3,
+    "cold": 0.0,
+    "caves": 8,
+    "ridges": 10,
+    "boulders": 40,
+    "grass": 0.35,
+    "pebbles": 60,
+    "stones": 12,
+    "plant_poison": [
+     0.0,
+     1.0
+    ],
+    "decide_every": 2,
+    "rest_every": 4,
+    "kin": 1.0,
+    "v2_genes": true,
+    "look_jump": 0.01,
+    "drives": true,
+    "watching": true,
+    "brain_mutation": true,
+    "mate_distance": 8.0,
+    "mate_edge": 0.3,
+    "hybrid_cost": 0.5,
+    "refusals": true,
+    "census": 60.0,
+    "nursing": 0.5,
+    "nurse_keep": 0.4,
+    "exact_sums": true,
+    "bud_alone": 60.0,
+    "bud_cost": 1.0,
+    "attack_cost": 0.3,
+    "hurt_rest": 60.0,
+    "grass_hides": 1.0,
+    "poison_moves": true,
+    "founder_genes": {
+     "inherit": 0.9
+    },
+    "founder_store": 0.9,
+    "poison_grace": -1.0,
+    "youth_span": 200.0,
+    "winter_fruit": 0.6,
+    "hunter_maturity": 60.0,
+    "hunter_breed_at": 0.35,
+    "hunter_spend": 0.15,
+    "poison_feeds": true,
+    "pain": 0.5
+   }
+  },
+  {
+   "name": "v2_hard",
+   "about": "Evolution v2, hard poison: v2 with a poisonous bite's full pain (1.0), the variant where avoidance learned within a life must outrun a slow decline. a large world where lines can become species. 80 x 80 m with ridges, caves and tall grass; grazers and hunters both evolving, no floor (extinction is real); slow lives (a 60-minute life, 5 minutes to grow up, costly young, the D1 round's arm C); genes for drives (filial, care, pain), brain mutation and fifteen looks; young near a parent feel it, watch it and nurse from it; mates must be genetically near (a soft edge; family always), distant young start weaker, and a lone body bears alone only after a minute with no partner, at a young's usual cost; a census names the clades every minute. Founders start at 0.9 of their store. Selection: winters in which most plants rest (0.6 of them fruit on, no cold), the berries all safe in the first year (a grace year), from the second one colour poisonous, moving to the other colour each year; a poisonous bite still feeds, less a harm of 1, and sickens and hurts (pain 1.0), bites cost the biter, a harmed body does not breed for a minute, and food left in tall grass is hidden. Hunters grow up in a minute, breed at 0.35 of their store and spend 0.15 of a body's energy between kills. The young are young for 200 s.",
+   "rules": {
+    "width": 80.0,
+    "height": 80.0,
+    "plants": 800,
+    "plants_most": 1600,
+    "founders": 240,
+    "hunters": 30,
+    "cap": 600,
+    "floor": 0,
+    "reseed": 0,
+    "lifespan": 3600.0,
+    "maturity": 300.0,
+    "breed_at": 0.9,
+    "endowment": 20.0,
+    "birth_cost": 5.0,
+    "night": true,
+    "day": 240.0,
+    "year": 2400.0,
+    "winter": 0.3,
+    "cold": 0.0,
+    "caves": 8,
+    "ridges": 10,
+    "boulders": 40,
+    "grass": 0.35,
+    "pebbles": 60,
+    "stones": 12,
+    "plant_poison": [
+     0.0,
+     1.0
+    ],
+    "decide_every": 2,
+    "rest_every": 4,
+    "kin": 1.0,
+    "v2_genes": true,
+    "look_jump": 0.01,
+    "drives": true,
+    "watching": true,
+    "brain_mutation": true,
+    "mate_distance": 8.0,
+    "mate_edge": 0.3,
+    "hybrid_cost": 0.5,
+    "refusals": true,
+    "census": 60.0,
+    "nursing": 0.5,
+    "nurse_keep": 0.4,
+    "exact_sums": true,
+    "bud_alone": 60.0,
+    "bud_cost": 1.0,
+    "attack_cost": 0.3,
+    "hurt_rest": 60.0,
+    "grass_hides": 1.0,
+    "poison_moves": true,
+    "founder_genes": {
+     "inherit": 0.9
+    },
+    "founder_store": 0.9,
+    "poison_grace": -1.0,
+    "youth_span": 200.0,
+    "winter_fruit": 0.6,
+    "hunter_maturity": 60.0,
+    "hunter_breed_at": 0.35,
+    "hunter_spend": 0.15,
+    "poison_feeds": true,
+    "pain": 1.0
+   }
+  },
+  {
+   "name": "v2_large",
+   "about": "Evolution v2 at 120 x 120 m: a large world where lines can become species. 120 x 120 m with ridges, caves and tall grass; grazers and hunters both evolving, no floor (extinction is real); slow lives (a 60-minute life, 5 minutes to grow up, costly young, the D1 round's arm C); genes for drives (filial, care, pain), brain mutation and fifteen looks; young near a parent feel it, watch it and nurse from it; mates must be genetically near (a soft edge; family always), distant young start weaker, and a lone body bears alone only after a minute with no partner, at a young's usual cost; a census names the clades every minute. Founders start at 0.9 of their store. Selection: winters in which most plants rest (0.6 of them fruit on, no cold), the berries all safe in the first year (a grace year), from the second one colour poisonous, moving to the other colour each year; a poisonous bite still feeds, less a harm of 1, and sickens and hurts (pain 0.5), bites cost the biter, a harmed body does not breed for a minute, and food left in tall grass is hidden. Hunters grow up in a minute, breed at 0.35 of their store and spend 0.15 of a body's energy between kills. The young are young for 200 s.",
+   "rules": {
+    "width": 120.0,
+    "height": 120.0,
+    "plants": 1800,
+    "plants_most": 3600,
+    "founders": 500,
+    "hunters": 60,
+    "cap": 1000,
+    "floor": 0,
+    "reseed": 0,
+    "lifespan": 3600.0,
+    "maturity": 300.0,
+    "breed_at": 0.9,
+    "endowment": 20.0,
+    "birth_cost": 5.0,
+    "night": true,
+    "day": 240.0,
+    "year": 2400.0,
+    "winter": 0.3,
+    "cold": 0.0,
+    "caves": 18,
+    "ridges": 22,
+    "boulders": 90,
+    "grass": 0.35,
+    "pebbles": 135,
+    "stones": 27,
+    "plant_poison": [
+     0.0,
+     1.0
+    ],
+    "decide_every": 2,
+    "rest_every": 4,
+    "kin": 1.0,
+    "v2_genes": true,
+    "look_jump": 0.01,
+    "drives": true,
+    "watching": true,
+    "brain_mutation": true,
+    "mate_distance": 8.0,
+    "mate_edge": 0.3,
+    "hybrid_cost": 0.5,
+    "refusals": true,
+    "census": 60.0,
+    "nursing": 0.5,
+    "nurse_keep": 0.4,
+    "exact_sums": true,
+    "bud_alone": 60.0,
+    "bud_cost": 1.0,
+    "attack_cost": 0.3,
+    "hurt_rest": 60.0,
+    "grass_hides": 1.0,
+    "poison_moves": true,
+    "founder_genes": {
+     "inherit": 0.9
+    },
+    "founder_store": 0.9,
+    "poison_grace": -1.0,
+    "youth_span": 200.0,
+    "winter_fruit": 0.6,
+    "hunter_maturity": 60.0,
+    "hunter_breed_at": 0.35,
+    "hunter_spend": 0.15,
+    "poison_feeds": true,
+    "pain": 0.5
+   }
+  },
+  {
+   "name": "winter_shelter",
+   "about": "Seasons and cold: nights (a world has none unless named), a year of ten world days with four of winter (no fruit), cold nights that cost energy unless an animal rests where stones close around it; more small stones to build with.",
+   "rules": {
+    "year": 600.0,
+    "winter": 0.4,
+    "cold": 0.03,
+    "pebbles": 40,
+    "stones": 8,
+    "night": true,
+    "day": 60.0,
+    "decide_every": 2,
+    "rest_every": 4
+   }
+  }
+ ]
+}

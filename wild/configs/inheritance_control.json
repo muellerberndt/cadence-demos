@@ -1,0 +1,13 @@
+{
+ "about": "The control for inheritance: the default world where young are born with their line's starting brain only (none of a parent's learned synapses, records or words).",
+ "calendar": "a day of 4 world minutes; no seasons",
+ "speed": "one core, 50 animals: 3.82 world days a wall hour deciding every moment, 15.2 deciding every 4th (with the instinct taught every moment, food -46% at the 4th); the preset decides every 2nd moment (a rest every 8th)",
+ "speed_evidence": "evidence/cadence-speed-inheritance_control.json",
+ "instinct": "instincts/forager.npz",
+ "rules": {
+  "inheritance": false,
+  "day": 240.0,
+  "decide_every": 2,
+  "rest_every": 4
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "about": "A planet of tornadoes: now and then a funnel forms at the edge and wanders across for most of a minute, flinging bodies, stones, plants and what is carried; three caves (rings of rock with one narrow way in, dark inside, bare of plants) are the only places it cannot reach. Its dark funnel is seen from far off where no rock stands between, its roar heard further than a call carries. Cold nights, which a cave also keeps off.",
+ "calendar": "a day of 4 world minutes; no seasons",
+ "speed": "one core, 50 animals: 4.37 world days a wall hour deciding every moment, 14.9 deciding every 4th (with the instinct taught every moment, food -48% at the 4th); the preset decides every 2nd moment (a rest every 8th)",
+ "speed_evidence": "evidence/cadence-speed-tornado.json",
+ "instinct": "instincts/forager.npz",
+ "rules": {
+  "width": 32.0,
+  "height": 32.0,
+  "plants": 110,
+  "caves": 3,
+  "night": true,
+  "cold": 0.02,
+  "day": 240.0,
+  "scenarios": {
+   "tornado": {
+    "every": 150.0,
+    "lasts": 45.0
+   }
+  },
+  "decide_every": 2,
+  "rest_every": 4
+ }
+}

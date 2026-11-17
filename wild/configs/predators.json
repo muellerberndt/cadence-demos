@@ -1,0 +1,17 @@
+{
+ "about": "One seeded hunter, no Cadence brain: it walks to the nearest animal it sees and bites.",
+ "calendar": "a day of 4 world minutes; no seasons",
+ "speed": "one core, 50 animals: 3.76 world days a wall hour deciding every moment, 13.4 deciding every 4th (with the instinct taught every moment, food -27% at the 4th); the preset decides every 2nd moment (a rest every 8th)",
+ "speed_evidence": "evidence/cadence-speed-predators.json",
+ "instinct": "instincts/forager.npz",
+ "rules": {
+  "scenarios": {
+   "predators": {
+    "count": 1
+   }
+  },
+  "day": 240.0,
+  "decide_every": 2,
+  "rest_every": 4
+ }
+}

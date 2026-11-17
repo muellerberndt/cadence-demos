@@ -1,0 +1,296 @@
+{
+ "what": "words of one to four syllables, made by wild/voice.py from the syllables and the speaker's voice alone (no samples), 22,050 Hz, 16-bit mono",
+ "seconds_to_make": 0.58,
+ "examples": [
+  {
+   "file": "voice1-shunopite.wav",
+   "voice": "small, high (size 0.6), accent .2",
+   "seed": 0,
+   "word": [
+    54,
+    43,
+    22,
+    26
+   ],
+   "spelled": "shunopite",
+   "seconds": 0.64,
+   "pitch": 496.6,
+   "scale": 1.411,
+   "speed": 6.25,
+   "accent": 0.2
+  },
+  {
+   "file": "voice1-nolu.wav",
+   "voice": "small, high (size 0.6), accent .2",
+   "seed": 1,
+   "word": [
+    43,
+    64
+   ],
+   "spelled": "nolu",
+   "seconds": 0.35,
+   "pitch": 496.6,
+   "scale": 1.411,
+   "speed": 6.25,
+   "accent": 0.2
+  },
+  {
+   "file": "voice1-pibutama.wav",
+   "voice": "small, high (size 0.6), accent .2",
+   "seed": 2,
+   "word": [
+    22,
+    9,
+    25,
+    35
+   ],
+   "spelled": "pibutama",
+   "seconds": 0.64,
+   "pitch": 496.6,
+   "scale": 1.411,
+   "speed": 6.25,
+   "accent": 0.2
+  },
+  {
+   "file": "voice1-bigapa.wav",
+   "voice": "small, high (size 0.6), accent .2",
+   "seed": 3,
+   "word": [
+    7,
+    15,
+    20
+   ],
+   "spelled": "bigapa",
+   "seconds": 0.5,
+   "pitch": 496.6,
+   "scale": 1.411,
+   "speed": 6.25,
+   "accent": 0.2
+  },
+  {
+   "file": "voice2-yadasha.wav",
+   "voice": "middle (size 1.0), accent .2",
+   "seed": 100,
+   "word": [
+    70,
+    10,
+    50
+   ],
+   "spelled": "yadasha",
+   "seconds": 0.56,
+   "pitch": 330.0,
+   "scale": 1.18,
+   "speed": 5.5,
+   "accent": 0.2
+  },
+  {
+   "file": "voice2-rrafu.wav",
+   "voice": "middle (size 1.0), accent .2",
+   "seed": 101,
+   "word": [
+    80,
+    59
+   ],
+   "spelled": "rrafu",
+   "seconds": 0.37,
+   "pitch": 330.0,
+   "scale": 1.18,
+   "speed": 5.5,
+   "accent": 0.2
+  },
+  {
+   "file": "voice2-dose.wav",
+   "voice": "middle (size 1.0), accent .2",
+   "seed": 102,
+   "word": [
+    13,
+    46
+   ],
+   "spelled": "dose",
+   "seconds": 0.39,
+   "pitch": 330.0,
+   "scale": 1.18,
+   "speed": 5.5,
+   "accent": 0.2
+  },
+  {
+   "file": "voice2-tebegu.wav",
+   "voice": "middle (size 1.0), accent .2",
+   "seed": 103,
+   "word": [
+    26,
+    6,
+    19
+   ],
+   "spelled": "tebegu",
+   "seconds": 0.56,
+   "pitch": 330.0,
+   "scale": 1.18,
+   "speed": 5.5,
+   "accent": 0.2
+  },
+  {
+   "file": "voice3-shu.wav",
+   "voice": "middle (size 1.0), accent .7",
+   "seed": 200,
+   "word": [
+    54
+   ],
+   "spelled": "shu",
+   "seconds": 0.22,
+   "pitch": 330.0,
+   "scale": 1.18,
+   "speed": 5.5,
+   "accent": 0.7
+  },
+  {
+   "file": "voice3-rrude.wav",
+   "voice": "middle (size 1.0), accent .7",
+   "seed": 201,
+   "word": [
+    84,
+    11
+   ],
+   "spelled": "rrude",
+   "seconds": 0.37,
+   "pitch": 330.0,
+   "scale": 1.18,
+   "speed": 5.5,
+   "accent": 0.7
+  },
+  {
+   "file": "voice3-tume.wav",
+   "voice": "middle (size 1.0), accent .7",
+   "seed": 202,
+   "word": [
+    29,
+    36
+   ],
+   "spelled": "tume",
+   "seconds": 0.39,
+   "pitch": 330.0,
+   "scale": 1.18,
+   "speed": 5.5,
+   "accent": 0.7
+  },
+  {
+   "file": "voice3-werra.wav",
+   "voice": "middle (size 1.0), accent .7",
+   "seed": 203,
+   "word": [
+    66,
+    80
+   ],
+   "spelled": "werra",
+   "seconds": 0.36,
+   "pitch": 330.0,
+   "scale": 1.18,
+   "speed": 5.5,
+   "accent": 0.7
+  },
+  {
+   "file": "voice4-fe.wav",
+   "voice": "big, deep (size 1.8), accent .7",
+   "seed": 300,
+   "word": [
+    56
+   ],
+   "spelled": "fe",
+   "seconds": 0.25,
+   "pitch": 206.2,
+   "scale": 0.961,
+   "speed": 4.75,
+   "accent": 0.7
+  },
+  {
+   "file": "voice4-kudi.wav",
+   "voice": "big, deep (size 1.8), accent .7",
+   "seed": 301,
+   "word": [
+    34,
+    12
+   ],
+   "spelled": "kudi",
+   "seconds": 0.44,
+   "pitch": 206.2,
+   "scale": 0.961,
+   "speed": 4.75,
+   "accent": 0.7
+  },
+  {
+   "file": "voice4-luyola.wav",
+   "voice": "big, deep (size 1.8), accent .7",
+   "seed": 302,
+   "word": [
+    64,
+    73,
+    60
+   ],
+   "spelled": "luyola",
+   "seconds": 0.64,
+   "pitch": 206.2,
+   "scale": 0.961,
+   "speed": 4.75,
+   "accent": 0.7
+  },
+  {
+   "file": "voice4-goyu.wav",
+   "voice": "big, deep (size 1.8), accent .7",
+   "seed": 303,
+   "word": [
+    18,
+    74
+   ],
+   "spelled": "goyu",
+   "seconds": 0.44,
+   "pitch": 206.2,
+   "scale": 0.961,
+   "speed": 4.75,
+   "accent": 0.7
+  },
+  {
+   "file": "same-word-voice1-dasiwo.wav",
+   "voice": "small, high (size 0.6), accent .2",
+   "seed": 7,
+   "word": [
+    10,
+    47,
+    68
+   ],
+   "spelled": "dasiwo"
+  },
+  {
+   "file": "same-word-voice2-dasiwo.wav",
+   "voice": "middle (size 1.0), accent .2",
+   "seed": 7,
+   "word": [
+    10,
+    47,
+    68
+   ],
+   "spelled": "dasiwo"
+  },
+  {
+   "file": "same-word-voice3-dasiwo.wav",
+   "voice": "middle (size 1.0), accent .7",
+   "seed": 7,
+   "word": [
+    10,
+    47,
+    68
+   ],
+   "spelled": "dasiwo"
+  },
+  {
+   "file": "same-word-voice4-dasiwo.wav",
+   "voice": "big, deep (size 1.8), accent .7",
+   "seed": 7,
+   "word": [
+    10,
+    47,
+    68
+   ],
+   "spelled": "dasiwo"
+  }
+ ]
+}

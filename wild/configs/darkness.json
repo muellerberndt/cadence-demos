@@ -1,0 +1,17 @@
+{
+ "about": "Long dark nights: the eyes see a sixth as far at night, the ears as far as by day.",
+ "calendar": "a day of 6 world minutes, its night long; no seasons",
+ "speed": "one core, 50 animals: 2.68 world days a wall hour deciding every moment, 9.43 deciding every 4th (with the instinct taught every moment, food -50% at the 4th); the preset decides every 2nd moment (a rest every 8th)",
+ "speed_evidence": "evidence/cadence-speed-darkness.json",
+ "instinct": "instincts/forager.npz",
+ "rules": {
+  "scenarios": {
+   "darkness": {
+    "night_sight": 0.15,
+    "day": 360.0
+   }
+  },
+  "decide_every": 2,
+  "rest_every": 4
+ }
+}

@@ -1,0 +1,3 @@
+target/
+# the Cadence checkout the crate builds on (server/Dockerfile puts it here)
+cadence

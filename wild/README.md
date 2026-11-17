@@ -1,0 +1,99 @@
+# Wild
+
+A world of small animals. Each animal has a Cadence brain of its own: it sees by rays, hears
+calls, keeps a map of what is around it, remembers, and learns from what its own actions bring
+while it lives. Fed animals bear young; a young one's genes are its parent's with small changes,
+and the animals that feed and survive leave more young, so the population evolves. The page
+runs the world and every brain in your browser, in WebAssembly. A world server of your own (a
+Docker image in `server/`) keeps worlds running while nobody watches, several at once, and the
+page plays them like a video.
+
+## What it shows about Cadence
+
+Cadence brains are brain-inspired neural networks that learn during life. In Wild each brain
+has real memory, a real state that carries from one moment to the next, and runs in real time, like
+the brain of a living being. Three things happen in one world at once:
+
+- **Learning in life.** Every moment a brain settles on an action from what the animal senses
+  and what it holds in mind. When an outcome surprises it, or the animal is hungry, the brain takes
+  a lesson from what its action brought, and the next settlement differs.
+- **Young that learn by watching.** In the Evolution v2 scenarios a young animal near its parent
+  watches it: the parent's action of the moment is the lesson the young one's brain takes.
+- **Evolution.** A newborn's genes are its parent's (or its two parents', where they court) with
+  small random changes. The genes set the body, the senses, the size and memory of the brain, and
+  how it learns. No score selects anyone: animals that find food, escape and survive bear more
+  young, and their genes spread.
+
+The promise test (`tools/promise_test.py`, evidence in `evidence/promise_test-20261117.json`)
+checks these on the real page: founders' brains take more lessons as they live, a young one is
+born a generation deeper with its parent's genes, most of them moved by a small step (its looks by
+larger jumps), and a young one watches its parent.
+
+## What is evolved and what is designed
+
+Evolved (each animal's genes, passed on with changes): body size, legs, agility, gut, jaw, venom,
+armour; the eyes (how many, where they face, how wide and how far they see) and the hearing range;
+the brain's width, recall and record capacity, its learning rate, how plasticity falls with age,
+how long it stays young, its urge to explore; mating choices and care for young; in Evolution v2
+also drives (staying near a parent, caring for young, pain), a mutation rate of the brain's own
+inherited wiring, and the looks other animals see.
+
+Designed (the same for every animal, set by the scenario): the world's physics and ground, the
+plants and when they fruit, the actions a body can take, the cost of living, night and seasons,
+the herd beasts, raiders and tornadoes (scripted, without brains), the hunters' and grazers'
+lines, and the founders' starting brain (a forager instinct, a brain taught once before the world
+starts, in `instincts/`). The Director (an automatic camera) and the Story (sentences written from
+the world's events) only show what happens.
+
+## Run it
+
+The page needs no build: serve `web/` with any static file server and open it.
+
+```
+python -m http.server 8000 --directory wild/web
+```
+
+Pick a scenario, then **Browser**. The world runs in this tab while the page is open. Speed:
+1x is the world's own clock, Max as fast as your machine goes; a larger world runs slower.
+Export saves the world (a `.wild` population file); Import opens one again, in the browser or on
+a server.
+
+### A world server
+
+```
+docker build -f wild/server/Dockerfile -t wild-server wild
+docker run -d --name wild -p 8851:8851 -v wild-data:/data wild-server
+docker logs wild        # prints the address and the token
+```
+
+In the page, press **Server**, give the address and the token, and **Connect**. A new world can
+then live on the server: it keeps running with the page closed, and the page plays it from its
+frames with a timeline (go back in time within the newest two world hours, or follow Live).
+`server/DEPLOY.md` covers a home machine, a VPS, AWS, HTTPS, sizing and costs.
+
+## Limits
+
+- The brains are small (a few thousand neurons each) and the worlds are small; the animals learn
+  simple things (where food is, what to avoid, when to hide), within one life or across
+  generations.
+- The page shows that brains learn, inherit and are selected; it does not show that any one
+  behaviour is learned rather than inherited, nor that a lineage gets better over a given time.
+  Such questions need controlled runs (frozen-brain and random-brain controls are in `configs/`).
+- A world in the browser runs only while its tab is open and in front; a busy or small machine runs
+  it slower than its own clock.
+- A world server's speed depends on its cores; `evidence/speeds.json` holds measured speeds.
+- An older population file (one saved without the brains' core entries) opens only where the page
+  can load Python (Pyodide) for it.
+
+## Folder
+
+| Path | What |
+| --- | --- |
+| `web/` | The page (served as the demo), its WebAssembly engine and starting brains in `web/pack/` |
+| `server/` | The world server: `worldserver.py`, `Dockerfile`, `DEPLOY.md` |
+| `wild/`, `configs/`, `instincts/`, `core/` | What a server runs: the headless world, the scenarios, the starting brains, the Rust crate |
+| `tools/` | `promise_test.py`, `server_check.py` (the page with a running server) |
+| `evidence/` | The promise test, the server check, measured speeds |
+
+Wild runs on [Cadence](https://github.com/muellerberndt/cadence) (GPL-3.0); this folder is
+GPL-3.0 as well (`LICENSE`). three.js (MIT, `web/vendor/three/`) draws the 3D view.

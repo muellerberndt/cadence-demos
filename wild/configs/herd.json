@@ -1,0 +1,25 @@
+{
+ "about": "A migrating herd: every five world minutes four big beasts come through on one route, the same each time, and leave. One falls only to three animals biting it within two seconds, and leaves a carcass worth many meals; a lone biter is kicked. The founders' gut is set half for meat. Seen from far and heard further than a call carries, a herd rewards those who remember its route and its time, and calls that bring others to it.",
+ "calendar": "a day of 4 world minutes; no seasons; the herd comes every 5 world minutes",
+ "speed": "not measured yet; the preset decides every 2nd moment (a rest every 8th)",
+ "instinct": "instincts/forager.npz",
+ "rules": {
+  "width": 40.0,
+  "height": 40.0,
+  "plants": 140,
+  "founders": 30,
+  "cap": 120,
+  "founder_genes": {
+   "gut": 0.5
+  },
+  "day": 240.0,
+  "decide_every": 2,
+  "rest_every": 4,
+  "scenarios": {
+   "herd": {
+    "beasts": 4,
+    "every": 300.0
+   }
+  }
+ }
+}

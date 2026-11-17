@@ -1,0 +1,60 @@
+{
+ "server": "http://127.0.0.1:8867",
+ "at": "2026-11-17 19:27",
+ "checks": [
+  {
+   "ok": true,
+   "check": "a world in the browser plays (6 -> 30 moments in 5 s)"
+  },
+  {
+   "ok": true,
+   "check": "connected to http://127.0.0.1:8867"
+  },
+  {
+   "ok": true,
+   "check": "feast_fear started on the server (w-20261117-122422-feast_fear), first frame played 13 s after the click"
+  },
+  {
+   "ok": true,
+   "check": "default started on the server (w-20261117-122436-default), first frame played 15 s after the click"
+  },
+  {
+   "ok": true,
+   "check": "both worlds run on the server at once (2 running)"
+  },
+  {
+   "ok": true,
+   "check": "live at 1x: 0.9x, longest stall 0.8 s",
+   "rate": 0.8720531561723404,
+   "stall": 0.7660889625549316
+  },
+  {
+   "ok": true,
+   "check": "Max: the server's speed changed within 5.0 s"
+  },
+  {
+   "ok": true,
+   "check": "live at Max: 2.1x played, the server at 1.96x, longest stall 1.0 s",
+   "rate": 2.0931601463507454,
+   "server": 1.96,
+   "stall": 0.9628841876983643
+  },
+  {
+   "ok": true,
+   "check": "two minutes back it plays on (1.0x, longest stall 0.6 s)"
+  },
+  {
+   "ok": true,
+   "check": "opened again: w-20261117-122436-default at live (19 world s behind its newest frame)"
+  },
+  {
+   "ok": true,
+   "check": "export: the server world's newest checkpoint, 2458456 bytes"
+  },
+  {
+   "ok": true,
+   "check": "no console errors",
+   "errors": []
+  }
+ ]
+}

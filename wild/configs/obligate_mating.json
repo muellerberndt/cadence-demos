@@ -1,0 +1,13 @@
+{
+ "about": "The default world where young come only from two animals that court: no budding.",
+ "calendar": "a day of 4 world minutes; no seasons",
+ "speed": "one core, 50 animals: 3.82 world days a wall hour deciding every moment, 15.3 deciding every 4th (with the instinct taught every moment, food -46% at the 4th); the preset decides every 2nd moment (a rest every 8th)",
+ "speed_evidence": "evidence/cadence-speed-obligate_mating.json",
+ "instinct": "instincts/forager.npz",
+ "rules": {
+  "budding": false,
+  "day": 240.0,
+  "decide_every": 2,
+  "rest_every": 4
+ }
+}

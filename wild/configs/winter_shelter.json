@@ -1,0 +1,18 @@
+{
+ "about": "Seasons and cold: nights (a world has none unless named), a year of ten world days with four of winter (no fruit), cold nights that cost energy unless an animal rests where stones close around it; more small stones to build with.",
+ "calendar": "a day of 1 world minute, a year of 10 days: 2 of spring, 2 of summer, 2 of autumn, 4 of winter",
+ "speed": "one core, 50 animals: 16.6 world days a wall hour deciding every moment, 64.8 deciding every 4th (with the instinct taught every moment, food -37% at the 4th); the preset decides every 2nd moment (a rest every 8th)",
+ "speed_evidence": "evidence/cadence-speed-winter_shelter.json",
+ "instinct": "instincts/forager.npz",
+ "rules": {
+  "year": 600.0,
+  "winter": 0.4,
+  "cold": 0.03,
+  "pebbles": 40,
+  "stones": 8,
+  "night": true,
+  "day": 60.0,
+  "decide_every": 2,
+  "rest_every": 4
+ }
+}

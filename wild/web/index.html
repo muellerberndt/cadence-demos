@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="description" content="A world of small animals whose Cadence brains see, hear, remember and learn while they live, and whose genes evolve, running in your browser.">
+  <meta name="wild-public" content="1">
+  <title>Wild · Cadence</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cadence-explain.css">
+  <script src="cadence-explain.js" defer></script>
+</head>
+<body>
+  <main id="stage">
+    <section class="world-col" aria-label="The world">
+      <div class="world-wrap" id="world-wrap">
+        <canvas id="world" aria-label="The world: sand, tall grass, rocks, plants and animals"
+          data-explain="The world. Each animal is a body with a Cadence brain of its own: it sees by rays, hears calls, keeps a map of what is around it, and learns from what its own actions bring. Click an animal to follow it; drag to look around in 3D; scroll to zoom." data-explain-title="The world"></canvas>
+        <div class="hud" hidden><span id="clock">0:00</span><span id="daynight" hidden></span><span id="calendar" hidden></span><span id="alive">0 alive</span></div>
+        <div class="director-caption" id="director-caption" aria-live="polite"></div>
+        <div class="advice" id="advice" hidden></div>
+        <div class="loading" id="loading"><div class="spinner"></div><p id="loading-text">Loading the engine.</p></div>
+      </div>
+      <div class="controls">
+        <button class="primary" id="play" type="button" disabled data-explain="Pauses the world, or lets it run again. A paused world holds: no animal moves, decides or learns until you press it again." data-explain-mark="none">Pause</button>
+        <button id="director" type="button" aria-pressed="false" data-explain="The Director: a camera that cuts to the most interesting thing happening (a hunt, a birth, a courtship, a storm, a sign read) and holds it for a few seconds with a caption. Any drag, scroll or click hands the camera back." data-explain-title="Director (D)" data-explain-mark="none">Director <kbd>D</kbd></button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

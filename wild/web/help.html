@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wild · Help</title>
+  <meta name="description" content="Small animals whose Cadence brains learn while they live, whose young watch and learn, and whose genes evolve.">
+  <link rel="stylesheet" href="cadence-help.css">
+  <script src="cadence-explain.js"></script>
+</head>
+<body>
+  <header class="help-bar"><span class="crumb">cadence / <b>Wild</b> / help</span><span class="spacer"></span><a href="./">Back to the demo</a></header>
+  <main class="help">
+    <h1>Wild</h1>
+    <p class="lede">A world of small animals seen from above: sand, tall grass, rocks, berry plants, and animals that walk, eat, call to each other, court, raise young and die. Each one is driven by a brain of its own.</p>
+    <p class="shows"><b>What it shows about Cadence</b>Cadence brains learn during life. Every animal here has a Cadence brain with real memory and a real state, running in real time like the brain of a living being: it learns from what its own actions bring, the young of Evolution v2 watch a parent and learn from it, and the genes that shape body and brain pass to the young with small changes, so the animals that feed and survive leave their genes behind.</p>
+    <nav class="toc" aria-label="On this page"><a href="#see">What you see</a><a href="#why">Why it matters</a><a href="#do">What you can do</a><a href="#how">How it works</a><a href="#numbers">The numbers</a><a href="#limits">Limits</a></nav>
+
+    <h2 id="see">What you see</h2>
+    <ul>
+      <li><b>The world</b>, full window, in 3D or flat 2D (the switch at the top right). Each coloured body is an animal; its colour and shape come from its genes, so a family looks alike. Rings around a body are its calls; small marks above it show what it does (eating, fighting, courting).</li>
+      <li><b>The top bar</b>: the world's name, where it runs (Browser or Server), its own time, the animals alive, and in a world with nights a sun or a moon. A night lowers the animals' sight; on screen it is a light cool tint.</li>
+      <li><b>The Story</b> on the right: sentences written from the world's events as they happen, newest first (the first young born, a hunt, a sign read, a storm). On a narrow screen each line shows over the world for a few seconds instead.</li>
+      <li><b>The bottom bar</b>: pause, the speed, and for a world on a server its timeline; the Director, the captions, Export and Import.</li>
+    </ul>
+
+    <h2 id="why">Why it matters</h2>
+    <p>Most neural networks are trained once and then frozen. A Cadence brain keeps learning while it acts, from its own experience, one moment at a time, with a memory that carries over from one moment to the next. Wild puts many such brains in one world and lets evolution work on the genes that build them: a body, its senses and its brain are inherited and varied, and life decides which survive. Learning within a life and evolution across lives happen together, as they do in animals. For a builder of games or robots this is a way to grow behaviour that nobody scripted.</p>
+
+    <h2 id="do">What you can do</h2>
+    <ul>
+      <li><b>New world</b>: choose a scenario (each card says what to watch for), then where it lives. <b>Browser</b> runs it in this tab while you watch. <b>Server</b> runs it on a world server of your own, where it keeps living with the page closed.</li>
+      <li><b>Speed</b>: 1x is the world's own clock; 2x to 20x; Max is as fast as the machine goes. For a server world the speed is set on the server.</li>
+      <li><b>Story</b>: click a line to send the camera there. The Story button folds the sidebar away.</li>
+      <li><b>Director</b> (or the D key): an automatic camera that cuts to what is happening and follows it. A drag, a scroll or a click hands the camera back.</li>
+      <li><b>Click an animal</b> to follow it; with sound on you hear what it says and hears.</li>
+      <li><b>Timeline</b> (a server world): click to go back in time within its newest two world hours; Live follows its newest frames.</li>
+      <li><b>Export</b> saves the world as a population file (.wild) with every animal's genes and its brain as it is; <b>Import</b> opens one again, in the browser or on a server.</li>
+      <li><b>Server</b>: give the address and token of a world server (wild/server in the repository, a Docker image), and its worlds show in a list with Watch, Stop and Delete.</li>
+    </ul>
+
+    <h2 id="how">How it works</h2>
+    <p><b>The body and its senses.</b> An animal sees through one to four eyes, each a fan of rays that reports what it meets (a plant, a rock, an animal, its colour and distance), hears calls with two ears, and feels its own energy and pain. It can rest, walk, run, turn, bite, pick up, drop, call, court and mark a sign.</p>
+    <p><b>The brain.</b> A Cadence brain of a few regions: it settles each moment on a state from what the animal senses and what it holds in mind, and reads its action from that settled state. It keeps a map of the things it has seen, also those out of sight, and a memory of the calls it knows. When an outcome surprises it, or when it is hungry, it takes a lesson from what its action brought; plasticity falls as it ages. In Evolution v2 a young one near its parent takes the parent's action of the moment as its lesson.</p>
+    <p><b>Genes and evolution.</b> About sixty genes set the body (size, legs, gut, jaw, armour), the senses (the eyes and the hearing), the brain (its size, its memory, how fast it learns, how long it stays young), mating and care, and the looks. A fed animal bears young; a young one's genes are its parent's (or its two parents', where they court) with small random changes, and in Evolution v2 its brain starts from its parent's inherited wiring, moved by a gene of its own. Nothing scores the animals: those that find food and survive leave more young.</p>
+    <p><b>What is designed.</b> The scenario sets the world: its ground and plants, when they fruit, night and seasons, the herd beasts, raiders and tornadoes (scripted, without brains), and the founders' starting brain (a forager instinct, taught once before the world starts).</p>
+    <p><b>Where it runs.</b> In the browser the world and every brain run in WebAssembly, the brains spread over the cores of your machine. A world server runs the same world in Rust and Python on all its cores and writes the world's frames as it goes; the page plays them.</p>
+
+    <h2 id="numbers">The numbers</h2>
+    <table><thead><tr><th>Reading</th><th>Value</th></tr></thead><tbody>
+      <tr><td>Founders whose brains took more lessons as they lived (Evolution v2, in the browser)</td><td class="n">8 of 8</td></tr>
+      <tr><td>A young one's genes moved from its parent's (by small steps, its looks by jumps)</td><td class="n">55 of 64</td></tr>
+      <tr><td>A young one watching its parent, first seen at</td><td class="n">330 world s</td></tr>
+      <tr><td>Feast and fear on a server, 24 threads, Max</td><td class="n">24.8x its clock</td></tr>
+      <tr><td>Evolution v2 on a 4-thread laptop</td><td class="n">0.6x its clock</td></tr>
+    </tbody></table>
+    <p class="note">The first three come from the promise test (wild/evidence/promise_test-20261117.json), the speeds from wild/evidence/speeds.json.</p>
+
+    <h2 id="limits">Limits</h2>
+    <ul>
+      <li>The brains are small and the worlds are small; the animals learn simple things: where food is, what to avoid, when to hide.</li>
+      <li>The page shows that brains learn, inherit and are selected. It does not show that a given behaviour is learned rather than inherited, nor that a lineage gets better within a given time; that takes controlled runs.</li>
+      <li>A world in the browser runs only while its tab is open; a busy or small machine runs it slower than its own clock, and the large scenarios run slowly in a browser.</li>
+      <li>A server world plays back its newest two world hours; older frames are let go.</li>
+    </ul>
+
+    <footer>The brains run in your browser with cadence-net 0.101.0, and on a server built from Cadence commit 1ce1c120. <a href="https://github.com/muellerberndt/cadence-demos/tree/main/wild" target="_blank" rel="noopener">The demo on GitHub</a> · <a href="https://github.com/muellerberndt/cadence" target="_blank" rel="noopener">Cadence on GitHub</a></footer>
+  </main>
+</body>
+</html>
