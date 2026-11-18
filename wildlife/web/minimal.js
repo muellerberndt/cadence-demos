@@ -53,7 +53,7 @@ const money = (v) => `$${(v || 0).toFixed(2)}`;
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* a private window */ } } };
 
 // Where a world runs besides this tab: AWS (the page server's /cloud/worlds, the developer's own
-// setup) or a world server of one's own (wild/server: a URL and a token, kept in this browser).
+// setup) or a world server of one's own (wildlife/server: a URL and a token, kept in this browser).
 // Both answer the same requests; a remote gives their addresses and headers.
 function awsRemote() {
   return { kind: 'aws', label: 'AWS', url: (path) => `/cloud/worlds${path ? `/${path}` : ''}`, headers: {} };
@@ -140,7 +140,7 @@ export function mountMinimal(hooks) {
       </div>
       <div id="m-rows-server" class="m-rows"></div>
       <div id="m-rows-aws" class="m-rows"></div>
-      <p class="m-dim" id="m-worlds-note">${PUBLIC ? 'A world server (wild/server, a Docker image) runs worlds that keep living while nobody watches, several at once. Its address and token stay in this browser.' : 'A world on AWS or on your server runs until you stop it, also with this page closed.'}</p>
+      <p class="m-dim" id="m-worlds-note">${PUBLIC ? 'A world server (wildlife/server, a Docker image) runs worlds that keep living while nobody watches, several at once. Its address and token stay in this browser.' : 'A world on AWS or on your server runs until you stop it, also with this page closed.'}</p>
     </div>
   </div>
   <div class="m-sheet" id="m-import" hidden>

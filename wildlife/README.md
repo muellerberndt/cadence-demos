@@ -50,7 +50,7 @@ the world's events) only show what happens.
 The page needs no build: serve `web/` with any static file server and open it.
 
 ```
-python -m http.server 8000 --directory wild/web
+python -m http.server 8000 --directory wildlife/web
 ```
 
 **Run it here**: pick a scenario. The world runs in this tab while the page is open, drawn in 3D
@@ -70,7 +70,7 @@ from the address in `web/index.html` (`<meta name="wild-replays">`).
 ### A world server
 
 ```
-docker build -f wild/server/Dockerfile -t wild-server wild
+docker build -f wildlife/server/Dockerfile -t wild-server wildlife
 docker run -d --name wild -p 8851:8851 -v wild-data:/data wild-server
 docker logs wild        # prints the address and the token
 ```

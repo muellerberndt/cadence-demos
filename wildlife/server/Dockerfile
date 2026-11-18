@@ -1,5 +1,5 @@
 # The Wild world server: worlds that keep running while nobody watches, played in the Wild page.
-# Build it from the demo's folder (wild/):  docker build -f server/Dockerfile -t wild-server .
+# Build it from the demo's folder (wildlife/):  docker build -f server/Dockerfile -t wild-server .
 # The brains are Cadence's, built from Cadence commit 1ce1c120 (github.com/muellerberndt/cadence),
 # pinned by its hash.
 

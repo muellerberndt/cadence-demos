@@ -10,7 +10,7 @@ pinned by its full hash in the `Dockerfile`.
 From a checkout of this repository:
 
 ```
-docker build -f wild/server/Dockerfile -t wild-server wild
+docker build -f wildlife/server/Dockerfile -t wild-server wildlife
 ```
 
 The build compiles the Rust crate (a few minutes) and installs the Cadence library; the image is
@@ -47,7 +47,7 @@ checkpoint first; give it time with `docker stop -t 30 wild`.
 ### A home machine
 
 Any machine with Docker and a few cores. Run the image as above. The page at
-`http://localhost:8000` (served from `wild/web`) connects to `http://localhost:8851`. A page served
+`http://localhost:8000` (served from `wildlife/web`) connects to `http://localhost:8851`. A page served
 over HTTPS (the hosted demo) can call `http://localhost` in most browsers, since a browser treats
 localhost as a secure origin; another machine in your network needs HTTPS (below).
 
@@ -74,7 +74,7 @@ A spot instance is the cheapest way to run a large server for hours. In one regi
    dnf install -y docker git || (apt-get update && apt-get install -y docker.io git)
    systemctl enable --now docker
    git clone --depth 1 https://github.com/muellerberndt/cadence-demos.git /opt/demos
-   docker build -f /opt/demos/wild/server/Dockerfile -t wild-server /opt/demos/wild
+   docker build -f /opt/demos/wildlife/server/Dockerfile -t wild-server /opt/demos/wildlife
    docker run -d --name wild --restart unless-stopped -p 127.0.0.1:8851:8851 \
      -e WILD_WORLDS=8 -v wild-data:/data wild-server
    ```
@@ -107,7 +107,7 @@ to connect to. A tunnel suits a home machine behind a router.
 
 ## Sizing
 
-A world's speed depends on its size and on the cores it gets. Measured speeds (`wild/evidence/speeds.json`):
+A world's speed depends on its size and on the cores it gets. Measured speeds (`wildlife/evidence/speeds.json`):
 
 | Scenario | Machine | Threads | Speed |
 | --- | --- | --- | --- |
@@ -131,7 +131,7 @@ monthly price; see the provider's price list. A home machine costs its electrici
 
 ```
 cd cadence-demos && git pull
-docker build -f wild/server/Dockerfile -t wild-server wild
+docker build -f wildlife/server/Dockerfile -t wild-server wildlife
 docker stop wild && docker rm wild
 docker run -d --name wild --restart unless-stopped -p 8851:8851 -v wild-data:/data wild-server
 ```

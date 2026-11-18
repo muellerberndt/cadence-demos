@@ -4,9 +4,9 @@ plays one live, runs it at Max (the server's speed changes and live playback kee
 a minute in time and plays on, and, opened again, comes back to the same world at live. No console
 error anywhere.
 
-    python wild/tools/server_check.py --server http://127.0.0.1:8851 --token TOKEN [--out FILE]
+    python wildlife/tools/server_check.py --server http://127.0.0.1:8851 --token TOKEN [--out FILE]
 
-It serves the page folder (wild/web) itself on a port of its own.
+It serves the page folder (wildlife/web) itself on a port of its own.
 """
 from __future__ import annotations
 

@@ -1,7 +1,7 @@
 """The Wild demo's promise test: what the README says the page shows, checked on the real page in a
 headless browser, in this tab's engine (WebAssembly), on the Evolution v2 scenario.
 
-    python wild/tools/promise_test.py --out wild/evidence/promise_test-<date>.json [--minutes 12]
+    python wildlife/tools/promise_test.py --out wildlife/evidence/promise_test-<date>.json [--minutes 12]
 
 It checks, as the README states them:
   1. learning in life: the brains of animals that live on take lessons (their count rises);
@@ -10,7 +10,7 @@ It checks, as the README states them:
      a copy would be;
   3. watching: a young one watches its parent (the frame names the parent it watches) while it learns;
   4. a world in the browser runs with no Python (no Pyodide fetched) and no console error.
-It serves the page folder (wild/web) on a port of its own.
+It serves the page folder (wildlife/web) on a port of its own.
 """
 from __future__ import annotations
 
