@@ -1,0 +1,51 @@
+# The Wildlife compute server, with Caddy in front of it for HTTPS.
+#
+#   docker compose up -d                      the server alone, on http://localhost:8851
+#   WILD_DOMAIN=wild.example.org docker compose --profile https up -d
+#                                             the server behind HTTPS on ports 80 and 443
+#
+# Settings come from the environment or from a file `.env` beside this one (DEPLOY.md lists them).
+# Without a domain of your own, `<ip with dashes>.sslip.io` (for example 203-0-113-7.sslip.io)
+# names the machine's public address and gets a certificate like any domain.
+
+name: wildlife
+
+services:
+  wild:
+    image: ${WILD_IMAGE:-ghcr.io/muellerberndt/wildlife-server:latest}
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    # every world writes its checkpoint before the server ends; a large world needs a while
+    stop_grace_period: 90s
+    environment:
+      WILD_WORLDS: ${WILD_WORLDS:-4}
+      WILD_THREADS: ${WILD_THREADS:-0}
+      WILD_ORIGINS: ${WILD_ORIGINS:-*}
+      WILD_URL: ${WILD_URL:-}
+      WILD_KEY: ${WILD_KEY:-}
+      WILD_STOP_SECONDS: ${WILD_STOP_SECONDS:-80}
+    volumes:
+      - wild-data:/data
+    ports:
+      # on the machine itself only; Caddy serves it to the world
+      - "${WILD_BIND:-127.0.0.1}:${WILD_LOCAL_PORT:-8851}:8851"
+
+  caddy:
+    image: caddy:2.8.4
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on: [wild]
+    command: caddy reverse-proxy --from "https://${WILD_DOMAIN:?set WILD_DOMAIN to the machine's name}:443" --to wild:8851
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  wild-data:
+  caddy-data:
+  caddy-config:
