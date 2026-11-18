@@ -11,8 +11,8 @@ so it uses no CPU until it is resumed. `docker stop` checkpoints every world bef
 ends, and the next start goes on from those checkpoints.
 
 - [Run it in 1 minute locally](#run-it-in-1-minute-locally)
-- [Deploy on AWS in 5 minutes](#deploy-on-aws-in-5-minutes)
-- [Any cloud](#any-cloud)
+- [Deploy on any machine or cloud](#deploy-on-any-machine-or-cloud)
+- [Examples: a VPS, a home machine, AWS](#examples)
 - [Connect the page](#connect-the-page)
 - [The API](#the-api)
 - [Settings](#settings)
@@ -49,10 +49,52 @@ docker compose stop               # every world checkpointed
 The first start compiles the world's kernels in the background (under a minute); a world started
 after that plays within seconds.
 
-## Deploy on AWS in 5 minutes
+## Deploy on any machine or cloud
 
-You need an AWS account, the AWS CLI set up with your credentials (`aws configure`), and a checkout
-of this repository. Then:
+The server runs on any Linux machine with Docker whose ports 80 and 443 are reachable: a VPS from
+Hetzner, OVH or DigitalOcean, a Google Cloud, Azure or AWS instance, a machine at work. A machine
+with dedicated cores runs worlds at a steadier speed than one with shared cores. On it:
+
+```
+curl -fsSL https://get.docker.com | sh            # Docker, where it is missing
+mkdir wildlife && cd wildlife
+curl -fsSLO https://raw.githubusercontent.com/muellerberndt/cadence-demos/main/wildlife/server/docker-compose.yml
+IP=$(curl -fsS https://api.ipify.org)
+cat > .env <<EOF
+COMPOSE_PROFILES=https
+WILD_DOMAIN=${IP//./-}.sslip.io
+WILD_URL=https://${IP//./-}.sslip.io
+EOF
+docker compose up -d
+docker compose logs wild                           # the URL and the access key
+```
+
+With a domain of your own, point its DNS record at the machine and set `WILD_DOMAIN` (and
+`WILD_URL`) to it. Caddy gets and renews the certificate itself.
+
+`<ip with dashes>.sslip.io` names the machine's public address, so Caddy gets a Let's Encrypt
+certificate for it with no domain of your own. The volumes keep the worlds, the key and the
+certificate across restarts and updates.
+
+## Examples
+
+### Hetzner or any VPS
+
+A dedicated-core server (for example Hetzner's CCX line) with Ubuntu or Debian: log in over SSH and
+run the commands of [Deploy on any machine or cloud](#deploy-on-any-machine-or-cloud). Open ports
+80 and 443 in the provider's firewall, if it has one.
+
+### A home machine
+
+Run it as in [Run it in 1 minute locally](#run-it-in-1-minute-locally): the page
+on the same computer calls `http://localhost:8851`. To reach it from elsewhere without opening a
+port, a tunnel gives an HTTPS address: `cloudflared tunnel --url http://localhost:8851` prints an
+`https://...trycloudflare.com` address to give the page.
+
+### AWS in 5 minutes, with one command
+
+`deploy/aws.sh` does the steps above on AWS for you. You need an AWS account, the AWS CLI set up
+with your credentials (`aws configure`), and a checkout of this repository. Then:
 
 ```
 wildlife/server/deploy/aws.sh
@@ -92,34 +134,6 @@ your computer before it ends the instance. Import a saved checkpoint in the page
 the server) to go on with it. AWS can take a spot instance back at short notice; the worlds then
 end with it, so `--stop` before a long break, or use `--on-demand`.
 
-## Any cloud
-
-Any Linux machine with Docker and its ports 80 and 443 reachable: Hetzner, OVH, DigitalOcean,
-Google Cloud, a machine at work. A machine with dedicated cores runs worlds at a steadier speed than
-one with shared cores.
-
-```
-curl -fsSL https://get.docker.com | sh            # Docker, where it is missing
-mkdir wildlife && cd wildlife
-curl -fsSLO https://raw.githubusercontent.com/muellerberndt/cadence-demos/main/wildlife/server/docker-compose.yml
-IP=$(curl -fsS https://checkip.amazonaws.com)
-cat > .env <<EOF
-COMPOSE_PROFILES=https
-WILD_DOMAIN=${IP//./-}.sslip.io
-WILD_URL=https://${IP//./-}.sslip.io
-EOF
-docker compose up -d
-docker compose logs wild                           # the URL and the access key
-```
-
-With a domain of your own, point its DNS record at the machine and set `WILD_DOMAIN` (and
-`WILD_URL`) to it. Caddy gets and renews the certificate itself.
-
-**A home machine.** Run it as in [Run it in 1 minute locally](#run-it-in-1-minute-locally): the page
-on the same computer calls `http://localhost:8851`. To reach it from elsewhere without opening a
-port, a tunnel gives an HTTPS address: `cloudflared tunnel --url http://localhost:8851` prints an
-`https://...trycloudflare.com` address to give the page.
-
 ## Connect the page
 
 1. In the Wildlife page, open **Settings** (the gear at the top right).
@@ -127,7 +141,7 @@ port, a tunnel gives an HTTPS address: `cloudflared tunnel --url http://localhos
 3. **Access key**: the key it printed. `docker compose logs wild`, or
    `docker compose exec wild python server/worldserver.py show-key`, prints it again.
 4. **Test**. The page shows the server's cores, memory and worlds at once.
-5. **New world**, a scenario, then **Run on server**. The world starts on the server and the page
+5. **New world**, a scenario, then **Remote server**. The world starts on the server and the page
    plays it. **Runs** lists every world on the server with Watch, Pause, Resume, Export and Delete.
 
 The page keeps the URL and key in this browser only.
@@ -215,11 +229,12 @@ A small scenario runs faster than its own clock on 4 to 8 cores; Evolution v2 an
 want 16 cores or more a world for real time, and many more for Max. `WILD_WORLDS` sets how many
 share the machine. A world takes about 1 GB of memory.
 
-On AWS the price is the instance's hourly price while it runs, plus its disk (40 GB gp3, about
-$0.13 a day). Spot prices in us-east-1 on 2026-11-18, an hour: c7a.4xlarge $0.25, c7g.8xlarge $0.39, c7a.8xlarge $0.49, c7a.16xlarge $0.74. A c7a.24xlarge spot instance
-cost about $1.02 an hour on 2026-11-17 (four worlds: about $0.26 an hour a world). `deploy/aws.sh`
-prints the current spot price before it launches; the EC2 console lists them all. A VPS has a fixed
-monthly price; a home machine costs its electricity.
+A cloud machine costs its hourly price while it runs, plus its disk; a VPS has a fixed monthly
+price; a home machine costs its electricity. On AWS, for example, a 40 GB disk costs about $0.13 a
+day, and spot prices in us-east-1 on 2026-11-18 were, an hour: c7a.4xlarge $0.25, c7g.8xlarge
+$0.39, c7a.8xlarge $0.49, c7a.16xlarge $0.74; a c7a.24xlarge cost about $1.02 an hour on 2026-11-17
+(four worlds: about $0.26 an hour a world). `deploy/aws.sh`
+prints the current spot price before it launches; the EC2 console lists them all.
 
 ## Updating
 
@@ -229,7 +244,7 @@ docker compose pull            # the newest image
 docker compose up -d           # each world checkpointed, then on from its checkpoint
 ```
 
-On AWS, `deploy/aws.sh --stop`, then `deploy/aws.sh` again, then Import the saved worlds. The volume
+With `deploy/aws.sh`: `--stop`, then `deploy/aws.sh` again, then Import the saved worlds. The volume
 keeps the worlds, the species and the key across updates.
 
 The image is built and published by `.github/workflows/wildlife-server.yml` for every change to
