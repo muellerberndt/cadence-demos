@@ -1,5 +1,5 @@
-"""The Wildlife compute server: worlds that keep running while nobody watches, on a machine of your
-own (any cloud, a home computer), played in the Wildlife page as a stream.
+"""The Wild world server: worlds that keep running while nobody watches, on a machine of your own,
+played in the Wild page as a stream.
 
     python worldserver.py [--data /data] [--port 8851] [--worlds 4] [--threads 0] [--origins *]
 
@@ -12,15 +12,13 @@ each on ``--threads`` threads (0: the machine's cores shared among them); a worl
 all are busy waits for a free one. When the server starts again (a container restarted), every
 world that was running goes on from its newest checkpoint, its frame log continued.
 
-Every request carries the access key (``Authorization: Bearer <key>``, or ``?token=`` for a file):
-the key is ``$WILD_TOKEN``, else one made at the first start and kept in ``<data>/token``; the
+Every request carries the token (``Authorization: Bearer <token>``, or ``?token=`` for a file):
+the token is ``$WILD_TOKEN``, else one made at the first start and kept in ``<data>/token``; the
 server prints it with its address. ``--origins`` names the pages allowed to call it (CORS).
 
 The API (the same as the page's AWS worlds):
     GET  /worlds                       the worlds, the speeds, the slots
-    GET  /health                       no key: the server's name, its cores and memory, worlds at once
-    POST /worlds {"preset": P, "rules": {...}, "name": N}   a new world of a scenario (configs/P.json), its rules changed
-    POST /worlds/<w>/pause | /resume   a world held at its newest checkpoint (no CPU), and going on
+    POST /worlds {"preset": P}         a new world of a scenario (configs/P.json)
     POST /worlds/import?name=N         a new world from a population file (the request's body)
     GET  /worlds/<w>                   its state
     POST /worlds/<w>/speed {"speed"}   1, 2, 5, 10, 20, or 0 (as fast as it goes)
@@ -88,7 +86,7 @@ class Server:
 
     # -- worlds -------------------------------------------------------------------------------------
 
-    def new(self, preset: str, file: bytes | None = None, name: str = "", rules: dict[str, Any] | None = None) -> dict[str, Any]:
+    def new(self, preset: str, file: bytes | None = None, name: str = "") -> dict[str, Any]:
         if not re.fullmatch(r"[\w.+-]+", preset) or not (ROOT / "configs" / f"{preset}.json").exists():
             raise ValueError(f"no scenario {preset}")
         world = f"w-{time.strftime('%Y%m%d-%H%M%S')}-{preset}"
@@ -99,10 +97,8 @@ class Server:
         if file is not None:
             (out / "start.wild").write_bytes(file)
         self.control(world, speed=1.0, stop=False)
-        if rules:  # a scenario the visitor changed: its rules over the preset's
-            (out / "rules.json").write_text(json.dumps(rules))
         self.note(world, world=world, preset=preset, name=name or preset, created=time.time(), speed=1.0,
-                  state="waiting", file=file is not None, seed=1 + secrets.randbelow(10**6), rules=bool(rules))
+                  state="waiting", file=file is not None, seed=1 + secrets.randbelow(10**6))
         self.step()
         return self.status(world)
 
@@ -136,8 +132,6 @@ class Server:
             shutil.rmtree(out / "frames", ignore_errors=True)
             args += ["--seed", str(int(w.get("seed") or 1)),
                      "--config", str(ROOT / "configs" / f"{w['preset']}.json")]
-            if (out / "rules.json").exists():
-                args += ["--rules", (out / "rules.json").read_text()]
         env = {**os.environ, "RAYON_NUM_THREADS": str(self.threads)}
         log = (out / "run.log").open("ab")
         self.procs[world] = subprocess.Popen(args, cwd=str(ROOT), stdout=log, stderr=subprocess.STDOUT, env=env)
@@ -162,8 +156,7 @@ class Server:
                     shutil.rmtree(self.dir / world, ignore_errors=True)
                     self.forget(world)
                     continue
-                state = "paused" if w.get("state") == "pausing" else "stopped" if asked.get("stop") else "done" if code == 0 else "failed"
-                self.note(world, state=state, code=code)
+                self.note(world, state="stopped" if asked.get("stop") else "done" if code == 0 else "failed", code=code)
             for world, w in sorted(self.worlds().items(), key=lambda kv: kv[1].get("created", 0)):
                 if len(self.procs) >= self.slots:
                     break
@@ -207,33 +200,6 @@ class Server:
         elif w.get("state") not in ENDED:
             self.note(world, state="stopping")
         return self.status(world)
-
-    def pause(self, world: str) -> dict[str, Any]:
-        """The world writes its checkpoint and its run ends; it waits, using no CPU, to be resumed."""
-        w = self.worlds().get(world, {})
-        if w.get("state") == "waiting":
-            self.note(world, state="paused")
-        elif w.get("state") == "running":
-            self.control(world, stop=True)
-            self.note(world, state="pausing")
-        return self.status(world)
-
-    def resume(self, world: str) -> dict[str, Any]:
-        """A paused world goes on from its newest checkpoint (when a slot is free)."""
-        w = self.worlds().get(world, {})
-        if w.get("state") in ("paused", "stopped"):
-            self.control(world, stop=False)
-            self.note(world, state="waiting")
-            self.step()
-        return self.status(world)
-
-    def hardware(self) -> dict[str, Any]:
-        mem = 0.0
-        try:
-            mem = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30
-        except (ValueError, OSError, AttributeError):
-            pass
-        return {"cores": os.cpu_count() or 0, "memory_gb": round(mem, 1), "worlds_at_once": self.slots, "threads": self.threads}
 
     def delete(self, world: str) -> dict[str, Any]:
         self.control(world, stop=True)
@@ -318,13 +284,13 @@ def handler(server: Server, token: str, origins: list[str]) -> type[BaseHTTPRequ
             route, _, qs = self.path.partition("?")
             query = dict(p.split("=", 1) for p in qs.split("&") if "=" in p)
             if route in ("/", "/health"):
-                self.reply(200, {"wild": "world server", "name": "Wildlife compute server", "worlds": "/worlds", **server.hardware()})
+                self.reply(200, {"wild": "world server", "worlds": "/worlds"})
                 return
             if not route.startswith("/worlds"):
                 self.reply(404, {"error": "no such path"})
                 return
             if not self.allowed(query):
-                self.reply(401, {"error": "the access key is missing or wrong"})
+                self.reply(401, {"error": "the token is missing or wrong"})
                 return
             length = int(self.headers.get("Content-Length") or 0)
             body = self.rfile.read(length) if length else b""
@@ -336,8 +302,7 @@ def handler(server: Server, token: str, origins: list[str]) -> type[BaseHTTPRequ
                         self.reply(200, server.list())
                     else:
                         p = json.loads(body or b"{}")
-                        rules = p.get("rules") if isinstance(p.get("rules"), dict) else None
-                        self.reply(200, server.new(str(p.get("preset") or "default"), name=str(p.get("name") or ""), rules=rules))
+                        self.reply(200, server.new(str(p.get("preset") or "default")))
                     return
                 if rest == "import" and method == "POST":
                     from urllib.parse import unquote
@@ -350,7 +315,6 @@ def handler(server: Server, token: str, origins: list[str]) -> type[BaseHTTPRequ
                 elif method == "POST":
                     p = json.loads(body or b"{}")
                     act = {"speed": lambda: server.speed(world, p.get("speed", 1.0)), "stop": lambda: server.stop(world),
-                           "pause": lambda: server.pause(world), "resume": lambda: server.resume(world),
                            "delete": lambda: server.delete(world)}.get(what)
                     if act is None:
                         self.reply(404, {"error": "no such act"})
@@ -412,8 +376,8 @@ def main() -> None:
     signal.signal(signal.SIGINT, server.shutdown)
     threading.Thread(target=server.run, daemon=True).start()
     url = a.url or f"http://localhost:{a.port}"
-    print(f"Wildlife compute server: {url}", flush=True)
-    print(f"access key: {token}", flush=True)
+    print(f"Wild world server: {url}", flush=True)
+    print(f"token: {token}", flush=True)
     print(f"{server.slots} worlds at once, {server.threads} threads each; data in {data}", flush=True)
     httpd = ThreadingHTTPServer((a.host, a.port), handler(server, token, [o.strip() for o in a.origins.split(",")]))
     httpd.daemon_threads = True
