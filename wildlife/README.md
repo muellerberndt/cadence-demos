@@ -24,10 +24,12 @@ the brain of a living being. Three things happen in one world at once:
   how it learns. No score selects anyone: animals that find food, escape and survive bear more
   young, and their genes spread.
 
-The promise test (`tools/promise_test.py`, evidence in `evidence/promise_test-20261117.json`)
+The promise test (`tools/promise_test.py`, evidence in `evidence/promise_test-20261118.json`)
 checks these on the real page: founders' brains take more lessons as they live, a young one is
 born a generation deeper with its parent's genes, most of them moved by a small step (its looks by
-larger jumps), and a young one watches its parent.
+larger jumps), and a young one watches its parent. It also saves two species from that world and
+puts them in the Arena (the results rank both, and the Story tells what passed between them), and
+opens Conversations, where a speech bubble shows what a word means.
 
 ## What is evolved and what is designed
 

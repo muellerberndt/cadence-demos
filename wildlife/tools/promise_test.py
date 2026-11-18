@@ -53,14 +53,15 @@ def main() -> int:
         results.append({"ok": bool(ok), "claim": what, **detail})
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(headless=True)
+        gpu = ["--enable-gpu", "--ignore-gpu-blocklist"] + (["--use-angle=metal"] if sys.platform == "darwin" else [])
+        browser = pw.chromium.launch(headless=True, args=gpu)  # 3D on the machine's GPU where it has one
         page = browser.new_page(viewport={"width": 1280, "height": 760})
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("request", lambda r: fetched.append(r.url))
+        page.add_init_script("try { localStorage.setItem('wild.toured', '1'); localStorage.setItem('wild.story', 'true'); } catch (e) {}")  # no first-visit tour
         page.goto(f"http://127.0.0.1:{a.port}/")
         page.wait_for_function("window.wildMinimal && !document.querySelector('#m-picker').hidden", timeout=180_000)
-        page.evaluate("try { localStorage.setItem('wild.toured', '1'); localStorage.setItem('wild.story', 'true'); } catch (e) {}")
 
         def scenario(key: str) -> None:  # a card runs its world here (the page asks where only with a server)
             if page.evaluate("(() => { const b = document.querySelector('#m-run-here'); return !!b && b.getClientRects().length > 0; })()"):
