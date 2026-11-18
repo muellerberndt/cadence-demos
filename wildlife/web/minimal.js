@@ -481,6 +481,8 @@ export function mountMinimal(hooks) {
   $('m-large-server').onclick = () => { $('m-large').hidden = true; startOn('server', $('m-server'), $('m-server-note')); };
   $('m-large-setup').onclick = (e) => { e.preventDefault(); $('m-large').hidden = true; picker(false); openSettings(); };
   $('m-server-setup').onclick = (e) => { e.preventDefault(); picker(false); openSettings(); };
+  // a file's bytes as base64 for a JSON body (a species file can be megabytes: a stretch at a time)
+  const b64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
   async function startOn(kind, button, note) {
     const c = choice; button.disabled = true; const was = note.textContent; note.textContent = 'Starting…';
     try {
