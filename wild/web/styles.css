@@ -258,3 +258,16 @@ html.embedded #minimal [data-standalone] { display: none; }
 #minimal #sound.muted .waves { display: none; }
 /* the visitor's page draws in 3D only: no 2D/3D switch */
 body.minimal .r3d-toggle { display: none !important; }
+.player-track .player-ticks { position: absolute; inset: 0; pointer-events: none; }
+.player-track .player-ticks i { position: absolute; top: -4px; width: 3px; height: 16px; margin-left: -1px; background: var(--ice); border-radius: 2px; pointer-events: auto; cursor: pointer; }
+.player-track .player-ticks i:hover { background: var(--ink); }
+#minimal .m-start .m-place { min-height: 120px; }
+#minimal .m-power { margin: 14px 0 0; }
+#minimal .m-power a { color: var(--ice); }
+#minimal .m-power[hidden], #minimal .m-back[hidden] { display: none; }
+#minimal .m-replays { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+#minimal .m-replay-card { display: flex; flex-direction: column; gap: 4px; padding: 0 0 10px; overflow: hidden; }
+#minimal .m-replay-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #0d1119; display: block; }
+#minimal .m-replay-card b, #minimal .m-replay-card span { padding: 0 10px; }
+#minimal .m-replay-card .m-len { color: var(--ice); font-size: 11px; }
+#minimal .m-tag.replay { color: var(--gold); border-color: rgba(242, 193, 78, .5); }

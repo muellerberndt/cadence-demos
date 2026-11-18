@@ -165,7 +165,16 @@ export class Player {
       const lag = this.end() - this.head; const want = this.lagWanted();
       return this.runSpeed() * (1 + 0.25 * Math.max(-1, Math.min(1, (lag - want) / want)));
     }
-    return state.speed >= 1000 ? Math.max(this.runSpeed(), 20) : state.speed || 1;
+    let rate = state.speed >= 1000 ? Math.max(this.runSpeed(), 20) : state.speed || 1;
+    // a replay's speed ramp: at its chapters (a few seconds before to some after) at most its own clock
+    if (this.src.ramp && this.chapters().some((c) => this.head > c.t - 6 && this.head < c.t + 12)) rate = Math.min(rate, 1);
+    return rate;
+  }
+  chapters() { return this.src.chapters || []; }
+  nextChapter() {  // the first chapter after the playhead, a few seconds before it
+    const c = this.chapters().find((x) => x.t > this.head + 4);
+    if (c) { this.seek(Math.max(this.first(), c.t - 3)); if (this.page.onChapter) this.page.onChapter(c); }
+    return c || null;
   }
 
   async loop() {
@@ -247,12 +256,14 @@ export class Player {
   bar() {
     const el = this.el = document.createElement('div'); el.className = 'player-bar'; el.id = 'player-bar';
     el.innerHTML = '<div class="player-row"><b class="player-label"></b><span class="player-time"></span><span class="player-note"></span>'
-      + '<button type="button" class="player-live" title="Jump to the newest frames and follow them">Live</button>'
+      + (this.src.replay ? '<button type="button" class="player-next" title="Go to the next chapter">Next chapter</button>'
+        : '<button type="button" class="player-live" title="Jump to the newest frames and follow them">Live</button>')
       + (this.page.dev ? '<button type="button" class="player-continue" title="Open the nearest checkpoint here and live on from it, with a hand">Continue from here</button>'
         + '<button type="button" class="player-close" title="Stop playing this run">Close</button>' : '') + '</div>'
       + '<div class="player-track" title="Click to go to that moment"><div class="player-buffer"></div><div class="player-head"></div></div>';
     el.querySelector('.player-label').textContent = this.src.label;
-    el.querySelector('.player-live').onclick = () => this.live();
+    if (this.src.replay) el.querySelector('.player-next').onclick = () => this.nextChapter();
+    else el.querySelector('.player-live').onclick = () => this.live();
     if (this.page.dev) {
       el.querySelector('.player-continue').onclick = () => this.continueHere().catch((e) => this.tellNote(e.message));
       el.querySelector('.player-close').onclick = () => this.page.close();
@@ -262,6 +273,7 @@ export class Player {
       const r = track.getBoundingClientRect(); const [lo, hi] = this.span();
       this.seek(lo + (hi - lo) * (ev.clientX - r.left) / Math.max(1, r.width));
     };
+    this.ticks = document.createElement('div'); this.ticks.className = 'player-ticks'; track.appendChild(this.ticks);
     (this.page.barHost || document.getElementById('world-wrap')).appendChild(el);
   }
   span() { const lo = this.first(); return [lo, Math.max(lo + 1, this.end())]; }
@@ -273,8 +285,18 @@ export class Player {
     this.el.querySelector('.player-head').style.left = `${from.toFixed(2)}%`;
     const m = (s) => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600); return h ? `${h}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
     const behind = this.end() - this.head;
-    const where = this.ended() ? (this.head >= this.end() - 0.5 ? 'the end' : `${m(behind)} before the end`) : this.following ? 'live' : `${m(behind)} behind live`;
+    const where = this.src.replay ? `of ${m(this.end() - this.first())}` : this.ended() ? (this.head >= this.end() - 0.5 ? 'the end' : `${m(behind)} before the end`) : this.following ? 'live' : `${m(behind)} behind live`;
     this.el.classList.toggle('following', this.following);
-    this.el.querySelector('.player-time').textContent = `${m(this.head)} · ${where}${this.waiting ? ' · buffering' : ''}`;
+    const marks = this.chapters().map((c) => `${c.t}`).join(',');
+    if (this.ticks && marks !== this.ticksDrawn) {  // the chapters as ticks on the track, each titled
+      this.ticksDrawn = marks; this.ticks.textContent = '';
+      for (const c of this.chapters()) {
+        const t = document.createElement('i'); t.style.left = `${w(c.t).toFixed(2)}%`; t.title = c.title;
+        t.onclick = (ev) => { ev.stopPropagation(); this.seek(Math.max(this.first(), c.t - 3)); if (this.page.onChapter) this.page.onChapter(c); };
+        this.ticks.appendChild(t);
+      }
+    }
+    const at = this.src.replay ? m(this.head - this.first()) : m(this.head);
+    this.el.querySelector('.player-time').textContent = `${at} · ${where}${this.waiting ? ' · buffering' : ''}`;
   }
 }

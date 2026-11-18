@@ -328,7 +328,7 @@ async function start() {
 // page server's AWS worlds played as a stream; no native engine, no panels (minimal.js)
 async function startMinimal() {
   minimal = mountMinimal({ state, $, public: PUBLIC, engine: () => engine, player: () => player, say: (t) => setRuntime(t, 'bad'), jump: (line) => director.jump(line),
-    openBrowser: openBrowserWorld, watchAws, leave: () => closePlayer(false), exportBytes: () => engine.exportFile() });
+    openBrowser: openBrowserWorld, watchAws, watchReplay, leave: () => closePlayer(false), exportBytes: () => engine.exportFile() });
   $('loading-text').textContent = 'Loading the engine…';
   engine = new RustTab({ state, params, PACK, onEvent, applySnapshot, showClock, drawCharts, showRate, wallNow, fail, unbase64, status: (t) => { $('loading-text').textContent = t; } });
   await engine.init(); state.engine = engine.name;
@@ -359,6 +359,14 @@ async function watchAws(world, name, atLive, host, remote) {
     exportFile: async () => { const r = await fetch(remote.url(`${world}/export`), { cache: 'no-store', headers: remote.headers }); if (!r.ok) throw new Error((await r.json()).error || r.status); return new Uint8Array(await r.arrayBuffer()); } };
   if (host) host.textContent = '';
   await playRun(source, atLive, host);
+}
+
+// a replay (tools/make_cut.py): a cut of a world, its frames played like a video, with chapters
+async function watchReplay(base, slug, manifest, host) {
+  const source = { label: manifest.title, replay: true, chapters: manifest.chapters || [], ramp: !!manifest.ramp,
+    file: (path) => `${base}${slug}/${path}` };
+  if (host) host.textContent = '';
+  await playRun(source, false, host);
 }
 
 async function openWorld(payload) {
@@ -532,6 +540,7 @@ let speciesView = null;  // the species panel (species.js)
 // the Director's camera and the Story's lines (director.js, story.js), in both views and every engine
 const story = mountStory({ jump: (line) => director.jump(line) });
 const director = mountDirector(state, { view3d: () => view3d, select: (uid) => select(uid), story: (line) => { story.add(line); if (minimal) minimal.caption(line); } });
+window.wildJump = (line) => director.jump(line);  // (tools/make_cut.py frames its poster so)
 window.wildDirector = director;  // for the page's own checks
 const motion2d = createMotion(state);  // the events' animations, for this canvas (render3d.js has its own)
 import('./render3d.js').then((m) => { view3d = m.mount({ state, wrap: $('world-wrap'), canvas, rays: (uid) => engine.rays(uid), visitor: !DEV }); })
@@ -1569,7 +1578,7 @@ async function playRun(source, atLive, barHost) {
   const was = engine; Promise.resolve().then(() => was.control({ playing: false })).catch(() => { /* an engine that is gone */ });
   for (const id of ['export', 'checkpoints']) $(id).disabled = true;
   player = new Player({ state, applySnapshot, onEvent, drawCharts, openPlayed, setRuntime,
-    continueFrom, close: () => closePlayer(true), barHost, dev: DEV }, source);
+    continueFrom, close: () => closePlayer(true), barHost, dev: DEV, onChapter: (c) => minimal && minimal.chapter(c) }, source);
   engine = player; window.wildPlayer = player;  // for the page's own checks
   await player.start(atLive);
 }

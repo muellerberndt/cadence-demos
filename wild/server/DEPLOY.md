@@ -150,3 +150,30 @@ The volume keeps the worlds and the token; each running world goes on from its n
   worlds (`WILD_WORLDS`) or give each more threads (`WILD_THREADS`).
 - **A world stopped by itself**: its animals died out (a world ends when none is left) or its run
   failed; `/data/worlds/<world>/run.log` says which.
+
+## Hosting the replays
+
+The page's **Watch a replay** reads its replays from a base address: `?replays=` in the page's
+address, else `<meta name="wild-replays" content="...">` in `web/index.html`, else `replays/` beside
+the page. At that address lie `catalogue.json` and one folder a replay (`manifest.json`,
+`poster.jpg`, `frames/`), as `tools/make_cut.py` writes them. Replays are a few megabytes each and
+stay out of git.
+
+**S3 with CloudFront.** Make a bucket (public access blocked), copy the replays into it, and put a
+CloudFront distribution in front of it with an origin access control:
+
+```
+aws s3 sync replays/ s3://my-wild-replays/replays/ --cache-control "public, max-age=3600"
+```
+
+Give the bucket a CORS rule that allows `GET` from the page's origin, and the distribution a response
+headers policy that passes it on (the managed *CORS-With-Preflight* policy does). Then set the page's
+base to `https://<distribution>.cloudfront.net/replays/`. A replay's files never change once made;
+a new cut gets a new folder name, and `catalogue.json` is the one file to refresh (a CloudFront
+invalidation of `/replays/catalogue.json`, or a short max-age on it).
+
+**GitHub.** A release's assets are downloaded through a redirect that sends no CORS headers, so a
+page on another origin cannot read them; GitHub Pages can. Put the replays in a repository (or a
+`gh-pages` branch) with Pages turned on, and set the base to
+`https://<user>.github.io/<repository>/replays/`. Pages serves files up to 100 MB and sends
+`Access-Control-Allow-Origin: *`.

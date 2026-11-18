@@ -112,8 +112,15 @@ export function mountMinimal(hooks) {
   </footer>
   <div class="m-sheet" id="m-picker" hidden>
     <div class="m-card-box">
-      <div class="m-head"><h2 id="m-step">Choose a scenario</h2><button type="button" class="m-x" id="m-picker-close" aria-label="Close">×</button></div>
-      <div class="m-grid" id="m-cards"></div>
+      <div class="m-head"><h2 id="m-step">Wild</h2><button type="button" class="m-x" id="m-picker-close" aria-label="Close">×</button></div>
+      <div class="m-where m-start" id="m-start">
+        <button type="button" class="m-place" id="m-run-here"><b>Run it here</b><span>Choose a scenario and watch it live in this tab: every animal’s brain runs in your browser.</span></button>
+        <button type="button" class="m-place" id="m-replay"><b>Watch a replay</b><span>Cuts of things that happened in worlds like these, played like a video with chapters.</span></button>
+      </div>
+      <div class="m-grid" id="m-cards" hidden></div>
+      <div class="m-grid m-replays" id="m-replays" hidden></div>
+      <button type="button" class="m-back" id="m-start-back" hidden>Back</button>
+      <p class="m-dim m-power" id="m-power">Worlds that keep running while nobody watches: <a href="#" id="m-power-link">connect a world server of your own</a>.</p>
       <div class="m-where" id="m-where-step" hidden>
         <button type="button" class="m-place" id="m-browser"><b>Browser</b><span>Runs in this tab while you watch it; one at a time.</span></button>
         <button type="button" class="m-place" id="m-aws" disabled hidden><b>AWS</b><span id="m-aws-note">Checking AWS…</span></button>
@@ -155,17 +162,32 @@ export function mountMinimal(hooks) {
   for (const [key, name, about] of shown) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'm-card'; b.dataset.preset = key;
     b.innerHTML = `${ICONS[key] || ''}<b></b><span></span>`; b.querySelector('b').textContent = name; b.querySelector('span').textContent = about;
-    b.onclick = () => { chosen = key; $('m-step').textContent = `${name}: where should it live?`; $('m-cards').hidden = true; $('m-where-step').hidden = false; };
+    b.onclick = () => {
+      chosen = key;
+      if (PUBLIC && !lists.server && !lists.aws) { picker(false); openBrowser(key); return; }  // only here: no second question
+      view('where'); $('m-step').textContent = `${name}: where should it live?`;
+    };
     $('m-cards').appendChild(b);
   }
+  // the sheet's views: the start (run it here, or a replay), the scenarios, where it lives, the replays
+  function view(name) {
+    for (const [id, v] of [['m-start', 'start'], ['m-cards', 'cards'], ['m-where-step', 'where'], ['m-replays', 'replays']]) $(id).hidden = v !== name;
+    $('m-start-back').hidden = name === 'start' || name === 'where';
+    $('m-power').hidden = !PUBLIC || !(name === 'start' || name === 'cards');  // a server of one's own: for those who want it
+    $('m-step').textContent = { start: 'Wild', cards: 'Choose a scenario', replays: 'Watch a replay' }[name] || $('m-step').textContent;
+  }
   const picker = (open) => {
-    $('m-picker').hidden = !open; $('m-cards').hidden = false; $('m-where-step').hidden = true; $('m-step').textContent = 'Choose a scenario';
+    $('m-picker').hidden = !open; view(catalogue.length ? 'start' : 'cards');
     $('m-picker-close').hidden = !current;
     if (open) refresh();
   };
   $('m-new').onclick = () => picker(true);
   $('m-picker-close').onclick = () => picker(false);
-  $('m-back').onclick = () => picker(true);
+  $('m-back').onclick = () => view('cards');
+  $('m-start-back').onclick = () => view('start');
+  $('m-run-here').onclick = () => view('cards');
+  $('m-replay').onclick = () => view('replays');
+  $('m-power-link').onclick = (e) => { e.preventDefault(); picker(false); openWorlds(); };
   $('m-browser').onclick = async () => { const p = chosen; picker(false); await openBrowser(p); };
   async function startOn(kind, button, note) {
     const p = chosen; button.disabled = true; const was = note.textContent; note.textContent = 'Starting…';
@@ -200,7 +222,8 @@ export function mountMinimal(hooks) {
     $('m-aws').hidden = $('m-import-aws').hidden = !aws;
     $('m-aws').disabled = !awsOk; $('m-import-aws').disabled = !awsOk; $('m-import-server').disabled = !server;
     $('m-aws-note').textContent = awsOk ? `Always on, on an AWS box; about ${money(aws.per_world_hour)} an hour per world (spot price, ${aws.slots} worlds a box).` : 'AWS needs the page server with AWS set up.';
-    $('m-server').hidden = !PUBLIC && !remotes.server;
+    $('m-server').hidden = !remotes.server;  // the second question offers a server only where one is connected
+    $('m-list').hidden = PUBLIC && !remotes.server;  // the public page: the server's list once one is connected
     $('m-server-note').textContent = server ? `Keeps running on your server while nobody watches (${server.slots} worlds at once, ${server.threads} threads each).`
       : 'Keeps running while nobody watches, on a world server of your own (a Docker image). Connect one first.';
     if (server) $('m-server-state').textContent = `Connected: ${server.worlds.length} world${server.worlds.length === 1 ? '' : 's'} on it.`;
@@ -254,8 +277,44 @@ export function mountMinimal(hooks) {
   setInterval(() => { if (!$('m-worlds').hidden || !$('m-picker').hidden) refresh(); }, 5000);
   setInterval(refresh, 30000);
 
+  // -- replays: cuts of worlds, played like a video (tools/make_cut.py writes them; the page reads them
+  // from a base address: ?replays=, else <meta name="wild-replays">, else replays/ beside the page) --
+  const REPLAYS = (() => {
+    const b = new URLSearchParams(location.search).get('replays') || document.querySelector('meta[name="wild-replays"]')?.content || 'replays/';
+    return b.endsWith('/') ? b : `${b}/`;
+  })();
+  let catalogue = [];
+  async function loadCatalogue() {
+    try {
+      const r = await fetch(`${REPLAYS}catalogue.json`, { cache: 'no-store' });
+      catalogue = r.ok ? ((await r.json()).replays || []) : [];
+    } catch { catalogue = []; }
+    const grid = $('m-replays'); grid.textContent = '';
+    for (const c of catalogue) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'm-card m-replay-card'; b.dataset.replay = c.slug;
+      b.innerHTML = '<img alt="" loading="lazy"><b></b><span class="m-len"></span><span></span>';
+      b.querySelector('img').src = `${REPLAYS}${c.slug}/${c.poster || 'poster.jpg'}`;
+      b.querySelector('b').textContent = c.title; b.querySelector('.m-len').textContent = `${clock(c.seconds)} of world time${c.speed > 1 ? `, played at ${c.speed}x` : ''}`;
+      b.querySelector('span:last-child').textContent = c.blurb || '';
+      b.onclick = () => { picker(false); openReplay(c.slug); };
+      grid.appendChild(b);
+    }
+    $('m-replay').disabled = !catalogue.length;
+  }
+  async function openReplay(slug) {
+    const manifest = await (await fetch(`${REPLAYS}${slug}/manifest.json`, { cache: 'no-store' })).json();
+    current = { where: 'replay', slug, name: manifest.title };
+    remember(); show(); setSpeed(manifest.speed || 1, true);
+    await hooks.watchReplay(REPLAYS, slug, manifest, $('m-timeline'));
+    $('play').disabled = false; $('m-export').disabled = true;
+  }
+  function chapter(c) {  // a chapter gone to: its title over the world for a moment
+    const el = $('m-caption'); el.textContent = c.title; el.classList.add('shown');
+    clearTimeout(chapter.t); chapter.t = setTimeout(() => el.classList.remove('shown'), 4000);
+  }
+
   // -- opening a world ------------------------------------------------------------------------------
-  function remember() { store.set('wild.current', current && current.where !== 'browser' ? current : null); }
+  function remember() { store.set('wild.current', current && current.where !== 'browser' && current.where !== 'replay' ? current : null); }
   async function openBrowser(preset, bytes, label) {
     current = { where: 'browser', preset, name: label || names.get(preset) || preset };
     remember(); show(); setSpeed(1, true);
@@ -271,7 +330,7 @@ export function mountMinimal(hooks) {
   }
   function show() {
     $('m-name').textContent = current ? current.name : 'no world yet';
-    $('m-where').textContent = current ? { aws: 'AWS', server: 'Server', browser: 'Browser' }[current.where] : '';
+    $('m-where').textContent = current ? { aws: 'AWS', server: 'Server', browser: 'Browser', replay: 'Replay' }[current.where] : '';
     $('m-where').className = `m-tag ${current ? current.where : ''}`;
     $('m-timeline').hidden = !current || current.where === 'browser';
   }
@@ -281,6 +340,7 @@ export function mountMinimal(hooks) {
     state.speed = v;
     for (const b of document.querySelectorAll('#m-speeds button')) b.setAttribute('aria-pressed', String(Number(b.dataset.speed) === v));
     if (quiet) return;
+    if (current && current.where === 'replay') return;  // a replay: the page plays it at that speed
     if (current && current.where !== 'browser') post(current.where, `${current.world}/speed`, { speed: v >= 1000 ? 0 : v }).catch((e) => hooks.say(`Could not set the speed: ${e.message}`));
     else hooks.engine().control({ speed: v >= 1000 ? 0 : v });
   }
@@ -383,12 +443,14 @@ export function mountMinimal(hooks) {
 
   // -- the start: the world watched last (a world on AWS or a server goes on while the page is closed), else the cards
   async function begin() {
-    await refresh();
+    await Promise.all([refresh(), loadCatalogue()]);
+    const asked = new URLSearchParams(location.search).get('replay');  // a replay by its address
+    if (asked && catalogue.some((c) => c.slug === asked)) { await openReplay(asked); return; }
     const last = store.get('wild.current');
     const list = last && lists[last.where]; const w = list && list.worlds.find((v) => v.world === last.world);
     if (w) await watch(last.world, last.name, !['stopped', 'done', 'failed'].includes(w.state), w.speed, last.where);
     else picker(true);
   }
-  window.wildMinimal = { open: openBrowser, watch, refresh, setSpeed, caption, current: () => current, aws: () => lists.aws, server: () => lists.server, lists };  // for the page's own checks
-  return { begin, caption, refresh, storyReset };
+  window.wildMinimal = { open: openBrowser, watch, openReplay, catalogue: () => catalogue, refresh, setSpeed, caption, current: () => current, aws: () => lists.aws, server: () => lists.server, lists };  // for the page's own checks
+  return { begin, caption, refresh, storyReset, chapter };
 }

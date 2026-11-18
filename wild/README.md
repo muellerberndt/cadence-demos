@@ -53,11 +53,19 @@ The page needs no build: serve `web/` with any static file server and open it.
 python -m http.server 8000 --directory wild/web
 ```
 
-Pick a scenario, then **Browser**. The world runs in this tab while the page is open, drawn in 3D
+**Run it here**: pick a scenario. The world runs in this tab while the page is open, drawn in 3D
 (WebGL; drag to turn, scroll to zoom). Speed:
 1x is the world's own clock, Max as fast as your machine goes; a larger world runs slower.
 Export saves the world (a `.wild` population file); Import opens one again, in the browser or on
 a server.
+
+### Replays
+
+**Watch a replay** plays cuts of worlds like a video, with chapters (the Story's lines) and a
+timeline. A cut is made, not recorded: worlds are deterministic, so a saved world goes on for a few
+world minutes and its frames are written (`tools/make_cut.py`, with a manifest of chapters and a
+poster; it needs the Rust crate built and the Cadence library, as the server's image has them). Replays are hosted outside git; `server/DEPLOY.md` says how, and the page reads them
+from the address in `web/index.html` (`<meta name="wild-replays">`).
 
 ### A world server
 
