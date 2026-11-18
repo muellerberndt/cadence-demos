@@ -17,6 +17,7 @@ pub mod frame;
 pub mod genes;
 pub mod hearing;
 pub mod life;
+pub mod slots;
 pub mod log;
 pub mod make;
 pub mod moving;

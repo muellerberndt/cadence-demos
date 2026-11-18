@@ -1,0 +1,29 @@
+{
+ "about": "Chatter: a small world for talk. Long dark nights where the eyes see little and the ears hear as by day, a third of the plants open only to two biting together, one hunter, and families: young near a parent feel it and watch it (Evolution v2's drives and genes).",
+ "calendar": "a day of 6 world minutes, half of it night; no seasons",
+ "speed": "decides every 2nd moment (a rest every 8th)",
+ "instinct": "instincts/forager.npz",
+ "rules": {
+  "founders": 30,
+  "cap": 90,
+  "scenarios": {
+   "two_to_open": {
+    "share": 0.3,
+    "window": 1.0
+   },
+   "darkness": {
+    "night_sight": 0.15,
+    "day": 360.0
+   },
+   "predators": {
+    "count": 1
+   }
+  },
+  "decide_every": 2,
+  "rest_every": 4,
+  "v2_genes": true,
+  "drives": true,
+  "watching": true,
+  "youth_span": 120.0
+ }
+}

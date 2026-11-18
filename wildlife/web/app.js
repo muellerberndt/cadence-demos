@@ -28,7 +28,7 @@ import { Player } from './player.js';  // a run played back from its frame log
 import { mountHand } from './hand.js';
 import { mountMinimal } from './minimal.js';
 import { mountMic } from './mic.js';  // the visitor's words taught to the animals (a world in this tab)  // the page as a visitor sees it (?dev=1: every panel)
-const PUBLIC = !!document.querySelector('meta[name="wild-public"]');  // the public demo: no AWS, no developer page
+const PUBLIC = !!document.querySelector('meta[name="wild-public"]');  // the public demo: no developer page
 const DEV = !PUBLIC && (params.get('dev') === '1' || ['engine', 'native', 'seed'].some((k) => params.has(k)));  // an address naming an engine is the developer's (the checks)
 let minimal = null;
 let mic = null;  // the microphone (mic.js), mounted beside Sound
@@ -74,7 +74,12 @@ function unbase64(text) { const s = atob(text); const out = new Uint8Array(s.len
 // -- the native engine: the world and the brains on this machine -------------------------------
 
 class Native {
-  constructor() { this.name = 'native'; this.since = 0; this.rows = 0; }
+  constructor() {
+    this.name = 'native'; this.since = 0; this.rows = 0;
+    // the page gone: the engine's world closes (its loop, its minds' threads and workers end)
+    window.addEventListener('pagehide', () => { try { navigator.sendBeacon(`${NATIVE}/close`, new Blob(['{}'], { type: 'application/json' })); } catch { /* the server ends it when the page stays quiet */ } });
+  }
+  async close() { try { await this.post('/close', {}); } catch { /* already closed */ } }
   async get(path) { const r = await fetch(NATIVE + path, { cache: 'no-store' }); if (!r.ok) throw new Error((await r.json()).error || r.status); return r; }
   async post(path, body) {
     const r = await fetch(NATIVE + path, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } });
@@ -112,7 +117,7 @@ class Native {
   }
 }
 
-// one frame of an engine elsewhere (this Mac's, or the AWS box's stream): events, snapshot, rows, rate
+// one frame of an engine elsewhere (this Mac's, or a remote server's stream): events, snapshot, rows, rate
 function nativeFrame(f, draw) {
   if (f.switching) return;  // the engine between two worlds
   if (draw) { for (const e of f.events || []) onEvent(e); applySnapshot(f.snapshot); }
@@ -280,7 +285,7 @@ async function start() {
     state.manifest = await (await fetch(new URL('manifest.json', PACK), { cache: 'no-store' })).json();
     if (!DEV) { await startMinimal(); return; }
     let native = null;
-    const { mountCloud } = await import('./cloud.js');  // the AWS engine (opt-in), the engine choice
+    const { mountCloud } = await import('./cloud.js');  // a cloud engine (opt-in, the developer's), the engine choice
     const cloud = mountCloud({ Native, state, $, say: setRuntime, base64, unbase64, applyFrame: nativeFrame, engine: () => engine });
     if (cloud.chosen) { engine = await cloud.connect(); native = await (await engine.get('/hello')).json(); }
     else if (!['tab', 'rs'].includes(params.get('engine'))) {
@@ -327,33 +332,58 @@ async function start() {
 }
 
 // the page as a visitor sees it: this tab's engine (WebAssembly) for a world in the browser, the
-// page server's AWS worlds played as a stream; no native engine, no panels (minimal.js)
+// worlds of a remote server played as a stream; no native engine, no panels (minimal.js)
 async function startMinimal() {
   minimal = mountMinimal({ state, $, public: PUBLIC, engine: () => engine, player: () => player, say: (t) => setRuntime(t, 'bad'), jump: (line) => director.jump(line),
-    openBrowser: openBrowserWorld, watchAws, watchReplay, leave: () => closePlayer(false), exportBytes: async () => (mic && !player ? mic.addTo(await engine.exportFile()) : engine.exportFile()) });
-  $('loading-text').textContent = 'Loading the engine…';
-  engine = new RustTab({ state, params, PACK, onEvent, applySnapshot, showClock, drawCharts, showRate, wallNow, fail, unbase64, status: (t) => { $('loading-text').textContent = t; } });
-  await engine.init(); state.engine = engine.name;
+    openBrowser: openBrowserWorld, watchAws, watchReplay, openArena, follow: (uid) => select(uid), leave: () => closePlayer(false), close: releaseEngine, pack: PACK, digest: () => engine.digest(), exportBytes: async () => (mic && !player ? mic.addTo(await engine.exportFile()) : engine.exportFile()) });
   const presets = state.manifest.presets || []; state.presets = new Map(presets.map((p) => [p.name, p]));
   { const reset = story.reset; story.reset = () => { reset(); minimal.storyReset(); }; }  // a new world: its Story starts again
   requestAnimationFrame(frame);
   window.wildForgetShapes = forgetShapes;
-  engine.run();
   $('loading').hidden = true;
   await minimal.begin();
 }
-async function openBrowserWorld(preset, bytes) {  // a scenario's new world, or a population file, in this tab
+// the visitor's tab engine lives only while a world runs in this tab: made when one opens, ended
+// (its workers terminated, their memory freed, the microphone closed) when a replay, a server's
+// world or nothing takes its place
+async function ensureEngine() {
+  if (engine instanceof RustTab && !engine.disposed) return;
+  $('loading').hidden = false; $('loading-text').textContent = 'Loading the engine…';
+  const e = new RustTab({ state, params, PACK, onEvent, applySnapshot, showClock, drawCharts, showRate, wallNow, fail, unbase64, status: (t) => { $('loading-text').textContent = t; } });
+  await e.init(); e.run();
   if (player) closePlayer(false);
+  engine = e; state.engine = e.name;
+}
+function releaseEngine() {
+  if (mic) mic.stop();
+  const held = beforePlay ? beforePlay.engine : engine;
+  if (held instanceof RustTab) held.dispose();
+  if (beforePlay) beforePlay.engine = null; else if (engine instanceof RustTab) { engine = null; state.opened = false; state.playing = false; $('play').textContent = 'Play'; }
+}
+// an arena (arena.js): the species' files put on a map with a seed, in this tab's engine
+async function openArena(m) {
+  if (player) closePlayer(false);
+  if (minimal) await ensureEngine();
+  state.playing = true; $('play').textContent = 'Pause';
+  await openWorld({ arena: { map: m.map, rules: m.rules || {}, seed: m.seed, minutes: m.minutes }, species: m.species.map((s) => (s instanceof Uint8Array ? s : s.bytes)), seed: m.seed });
+  await engine.control({ playing: true, speed: state.speed >= 1000 ? 0 : state.speed });
+}
+async function openBrowserWorld(preset, bytes, changed, slots) {
+  if (minimal) minimal.leaveArena();  // a scenario's new world, or a population file, in this tab
+  if (player) closePlayer(false);
+  if (minimal) await ensureEngine();
   if (!bytes) state.playing = true;  // a new world plays; a file opens as the page was (paused stays paused)
   $('play').textContent = state.playing ? 'Pause' : 'Play';
-  if (bytes) await openWorld({ checkpoint: base64(bytes) });
+  let opening = null;
+  if (bytes) opening = await openWorld({ checkpoint: base64(bytes) });
   else {
     const p = state.presets.get(preset) || {};
-    await openWorld({ seed: 1 + Math.floor(Math.random() * 1e6), rules: { ...(p.rules || {}) } });
+    opening = await openWorld({ seed: 1 + Math.floor(Math.random() * 1e6), rules: { ...(p.rules || {}), ...(changed || {}) }, ...(slots ? { slots } : {}) });  // a customized scenario: its rules over the preset's; its species slots
   }
   await engine.control({ playing: state.playing, speed: state.speed >= 1000 ? 0 : state.speed });
+  return opening;
 }
-// a world that runs elsewhere (on AWS through the page server, or on a world server of one's own)
+// a world that runs elsewhere (on a remote server of one's own, or the developer's cloud through the page server)
 // played from its frames; `remote` (minimal.js) gives its files' addresses and its requests' headers
 async function watchAws(world, name, atLive, host, remote) {
   const get = async (path) => { const r = await fetch(remote.url(`${world}${path}`), { cache: 'no-store', headers: remote.headers }); const out = await r.json(); if (!r.ok || out.error) throw new Error(out.error || r.status); return out; };
@@ -375,7 +405,7 @@ async function openWorld(payload) {
   if (mic) mic.reset(payload.checkpoint ? unbase64(payload.checkpoint) : null);  // a file's taught words, or none
   $('loading').hidden = false; $('loading-text').textContent = 'Opening the world…';
   state.opened = false;
-  if (!payload.checkpoint && !payload.path) {  // a new world (a path names a gallery file the engine reads)
+  if (!payload.checkpoint && !payload.path && !payload.arena) {  // a new world (a path names a gallery file the engine reads; an arena its own rules)
     const rules = {};
     for (const key of ['founders', 'cap', 'plants', 'width', 'height', 'regrow']) if (params.get(key)) rules[key] = Number(params.get(key));
     const lines = params.get('instinct') === 'none' ? [] : (state.manifest.instincts || []);
@@ -407,6 +437,7 @@ async function openWorld(payload) {
   $('loading').hidden = true;
   state.opened = true;
   select(firstAnimal());  // one animal is always open
+  return opening;
 }
 
 async function listPresetWorlds() {  // each preset of configs/ as a new world of this page
@@ -485,6 +516,10 @@ function applySnapshot(snapshot) {
 function onEvent(e) {
   if (mic) mic.event(e);  // a person's word: spelled as one, told as it spreads (mic.js)
   director.event(e);  // what happens, for the Director and the Story (director.js, happenings.js)
+  if (minimal) minimal.event(e, (text, where = {}) => {  // the arena's lines (arena.js): what passes between species
+    const line = { text, seconds: state.snapshot ? state.snapshot.seconds : 0, x: where.x, y: where.y, uid: where.uid ?? null, cast: where.cast || [] };
+    story.add(line); minimal.caption(line);
+  });
   { const { pcm, ...act } = e; act.at = sceneNow(); state.acts.push(act); if (state.acts.length > 600) state.acts.splice(0, 200); }  // for the animations (motion.js)
   if (e.what === 'call') {
     state.rings.push({ x: e.x, y: e.y, at: sceneNow(), notes: e.notes, loud: e.loud });
@@ -547,7 +582,7 @@ const director = mountDirector(state, { view3d: () => view3d, select: (uid) => s
 window.wildJump = (line) => director.jump(line);  // (tools/make_cut.py frames its poster so)
 window.wildDirector = director;  // for the page's own checks
 const motion2d = createMotion(state);  // the events' animations, for this canvas (render3d.js has its own)
-import('./render3d.js').then((m) => { view3d = m.mount({ state, wrap: $('world-wrap'), canvas, rays: (uid) => engine.rays(uid) }); })
+import('./render3d.js').then((m) => { view3d = m.mount({ state, wrap: $('world-wrap'), canvas, rays: (uid) => (engine ? engine.rays(uid) : Promise.resolve(null)) }); })
   .catch((e) => console.warn('The 3D view did not start:', e));
 
 function iso(x, y) {  // ground metres to screen pixels
@@ -1204,8 +1239,36 @@ function voice(e, heard) {  // a word the open animal says or hears: its bubble,
   }
   if (mic && mic.voice(e, heard)) return;  // a person's word: their own clip, higher (mic.js)
   if (e.pcm) playWord(e, false, heard);
-  else if (engine && engine.say && state.sound && e.notes && e.notes.length) engine.say(e).then((w) => playWord(w, false, heard), () => playCall(e.notes.map((n) => n % 4), e.loud, e.uid, e.x, e.y, false, heard));  // its samples made by the engine (the tab's)
-  else playCall(e.notes.map((n) => n % 4), e.loud, e.uid, e.x, e.y, false, heard);
+  else if (state.sound && e.notes && e.notes.length) {  // its samples made by the crate: the tab's world, or the voice alone for a played world
+    const said = engine && engine.say && !(engine instanceof Player) ? engine.say(e) : sayHere(e);
+    said.then((w) => playWord(w, false, heard), (error) => { sayFailed(error); playCall(e.notes.map((n) => n % 4), e.loud, e.uid, e.x, e.y, false, heard); });
+  } else playCall(e.notes.map((n) => n % 4), e.loud, e.uid, e.x, e.y, false, heard);
+}
+// the crate's voice for a world played from its frames (a remote server's, a replay): one small
+// worker (say-rs.js), made at the first word and ended with the run
+let voices = null;
+function sayHere(e) {
+  if (!voices) {
+    const w = new Worker(new URL('say-rs.js', import.meta.url), { type: 'module' });
+    const waiting = new Map(); let id = 0;
+    w.onmessage = ({ data }) => { const p = waiting.get(data.id); if (!p) return; waiting.delete(data.id); if (data.error) p.reject(new Error(data.error)); else p.resolve(data.result); };
+    const call = (msg) => new Promise((resolve, reject) => { id += 1; waiting.set(id, { resolve, reject }); w.postMessage({ id, ...msg }); });
+    const ready = (async () => {
+      const t = state.manifest.tab; const bytes = new Uint8Array(await (await fetch(new URL(t.wasm, PACK), { cache: 'force-cache' })).arrayBuffer());
+      const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((v) => v.toString(16).padStart(2, '0')).join('');
+      if (digest !== t.wasm_sha256) throw new Error('the voice engine failed its integrity check');
+      await call({ op: 'init', module: await WebAssembly.compile(bytes) });
+    })();
+    voices = { worker: w, say: async (x) => { await ready; return call({ op: 'say', notes: x.notes, voice: x.voice || {}, seed: Number(x.uid ?? 0) }); } };
+  }
+  return voices.say(e).then((got) => Object.assign(e, got));
+}
+function endVoices() { if (voices) { voices.worker.terminate(); voices = null; } }
+window.addEventListener('pagehide', endVoices);
+let sayWarned = false;
+function sayFailed(error) {  // said once in the console: the words sound as blips until it is fixed
+  if (sayWarned) return; sayWarned = true;
+  console.warn(`A word's voice could not be made (${error && error.message ? error.message : error}); the calls sound as blips.`);
 }
 window.wildListen = listen;  // for the checks
 function toast(text) {
@@ -1365,7 +1428,7 @@ function playWord(e, force, heard = null) {  // the word's own samples, made by 
   if (pan && heard) pan.pan.value = heard.pan;
   else if (pan && state.ground && e.x !== undefined) pan.pan.value = Math.max(-1, Math.min(1, ((e.x - e.y) / (state.ground.width + state.ground.height)) * 2));
   src.connect(gain); if (pan) { gain.connect(pan); pan.connect(audio.destination); } else gain.connect(audio.destination);
-  src.start(); state.wordsPlayed = (state.wordsPlayed || 0) + 1; state.lastWord = e.spelled;
+  src.start(); state.wordsPlayed = (state.wordsPlayed || 0) + 1; state.lastWord = e.spelled; state.lastWordSeconds = buffer.duration;
 }
 // The tornado's roar: a low rush, as loud as the open animal hears it (the world's rule: its
 // strength, less with distance, none past its reach; half in a cave), panned as a word is.
@@ -1430,6 +1493,7 @@ window.wildCue = cue;  // for the checks
 const PITCH = [392.0, 493.9, 587.3, 784.0];
 function playCall(notes, loud, uid, x, y, force, heard = null) {
   if (!state.sound && !force) return;
+  if (!force) state.blipsPlayed = (state.blipsPlayed || 0) + 1;
   if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
   const a = state.snapshot && state.snapshot.animals.find((v) => v.uid === uid);
   const size = a ? a.size : 1; const step = state.speed >= 1000 ? 0.09 : 0.2 / Math.max(state.speed, 0.5);
@@ -1494,17 +1558,17 @@ function drawCharts() {
 
 $('play').addEventListener('click', () => {
   state.playing = !state.playing; $('play').textContent = state.playing ? 'Pause' : 'Play';
-  engine.control({ playing: state.playing });
+  if (engine) engine.control({ playing: state.playing });
 });
 for (const b of document.querySelectorAll('#speeds button')) b.addEventListener('click', () => {
   state.speed = Number(b.dataset.speed); for (const o of document.querySelectorAll('#speeds button')) o.setAttribute('aria-pressed', String(o === b));
-  engine.control({ speed: state.speed >= 1000 ? 0 : state.speed });
+  if (engine) engine.control({ speed: state.speed >= 1000 ? 0 : state.speed });
 });
 $('fast').addEventListener('click', () => {
   state.fast = !state.fast; $('fast').setAttribute('aria-pressed', String(state.fast));
   $('fast').textContent = state.fast ? 'Show the world' : 'Fast-forward';
   $('world-wrap').classList.toggle('fast', state.fast);
-  engine.control({ speed: state.fast || state.speed >= 1000 ? 0 : state.speed });
+  if (engine) engine.control({ speed: state.fast || state.speed >= 1000 ? 0 : state.speed });
 });
 // sound turns on with the visitor's first click (a browser lets a page play only after one)
 // the visitor's page: a speaker icon; the choice is kept in this browser (a browser lets a page
@@ -1530,7 +1594,7 @@ $('sound').addEventListener('click', () => { state.soundChosen = true; setSound(
 mic = mountMic({
   state, slot: $('sound'), edit, story: (line) => { story.add(line); if (minimal) minimal.caption(line); },
   audio: () => { if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)(); return audio; },
-  // a world of this tab that plays here: not a replay, not a world on AWS or a server
+  // a world of this tab that plays here: not a replay, not a world on a remote server
   local: () => !!(state.opened && !player && !state.playback && engine && !(engine instanceof Native)
     && (!minimal || ((window.wildMinimal && window.wildMinimal.current()) || {}).where === 'browser')),
   focus: () => { const b = canvas.getBoundingClientRect(); return groundAt({ clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 }); },
@@ -1603,7 +1667,9 @@ async function playRun(source, atLive, barHost) {
   beforePlay = { engine, ground: state.ground, rules: state.rules, genes: state.genes, actions: state.actions, meta: state.meta,
     history: state.history, snapshot: state.snapshot, playing: state.playing };
   state.playback = true; state.playing = true; $('play').textContent = 'Pause';
-  const was = engine; Promise.resolve().then(() => was.control({ playing: false })).catch(() => { /* an engine that is gone */ });
+  const was = engine;
+  if (minimal) { if (mic) mic.stop(); if (was instanceof RustTab) was.dispose(); beforePlay.engine = null; }  // the visitor's page: the tab's world ends (kept by minimal.js first)
+  else Promise.resolve().then(() => was && was.control({ playing: false })).catch(() => { /* an engine that is gone */ });
   for (const id of ['export', 'checkpoints']) $(id).disabled = true;
   player = new Player({ state, applySnapshot, onEvent, drawCharts, openPlayed, setRuntime,
     continueFrom, close: () => closePlayer(true), barHost, dev: DEV, onChapter: (c) => minimal && minimal.chapter(c) }, source);
@@ -1611,6 +1677,7 @@ async function playRun(source, atLive, barHost) {
   await player.start(atLive);
 }
 function closePlayer(restore) {
+  endVoices();  // the played run's voice ends with it
   if (!player) return;
   player.stop(); player = null; state.playback = false;
   const b = beforePlay; beforePlay = null; if (!b) return;
@@ -1664,7 +1731,7 @@ async function refreshRuns() {
         pick.onchange = () => engine.post(`/jobs/${j.job}/threads`, { workers: Number(pick.value) }).then(refreshRuns).catch((e) => setRuntime(e.message, 'bad'));
         acts.appendChild(pick);
       }
-      if (engine.runActions) engine.runActions(j, add);  // the AWS box's runs: Bring back
+      if (engine.runActions) engine.runActions(j, add);  // a cloud box's runs: Bring back
       add('Delete', () => { if (confirm(`Delete the run ${j.job} and its files?`)) act('delete'); }, 'End the job and remove its folder');
       box.appendChild(row);
     }

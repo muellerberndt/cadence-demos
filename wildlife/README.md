@@ -1,16 +1,16 @@
-# Wild
+# Wildlife
 
 A world of small animals. Each animal has a Cadence brain of its own: it sees by rays, hears
 calls, keeps a map of what is around it, remembers, and learns from what its own actions bring
 while it lives. Fed animals bear young; a young one's genes are its parent's with small changes,
 and the animals that feed and survive leave more young, so the population evolves. The page
-runs the world and every brain in your browser, in WebAssembly. A world server of your own (a
-Docker image in `server/`) keeps worlds running while nobody watches, several at once, and the
-page plays them like a video.
+runs the world and every brain in your browser, in WebAssembly. A Wildlife compute server of your
+own (a Docker container in `server/`) keeps worlds running while nobody watches, several at once,
+and the page plays them like a video. [TUTORIAL.md](TUTORIAL.md) walks through the page.
 
 ## What it shows about Cadence
 
-Cadence brains are brain-inspired neural networks that learn during life. In Wild each brain
+Cadence brains are brain-inspired neural networks that learn during life. In Wildlife each brain
 has real memory, a real state that carries from one moment to the next, and runs in real time, like
 the brain of a living being. Three things happen in one world at once:
 
@@ -53,11 +53,24 @@ The page needs no build: serve `web/` with any static file server and open it.
 python -m http.server 8000 --directory wildlife/web
 ```
 
-**Choose a scenario**: a card runs it in this tab while the page is open, drawn in 3D (WebGL; drag
-to turn, scroll to zoom). **Customize** on a card changes the map's size, the animals at the start,
+**Choose a scenario**: a card asks where its world runs, in **This browser** (while the page is open)
+or on a **Remote server** (section below), drawn in 3D (WebGL; drag to turn, scroll to zoom). Every
+scenario runs in the browser; a large one runs slowly there, and the page says so before it starts. **Customize** on a card changes the map's size, the animals at the start,
 hunters, seasons, night, poison, beasts and raids, tornadoes and the speed of life; **Save as my
 scenario** keeps it as a card of its own, and a scenario exports and imports as a small JSON file.
 Speed: 1x is the world's own clock, Max as fast as your machine goes; a larger world runs slower.
+
+**Species** keeps the species you save from a world (the whole population or one clade, up to 24
+animals with their genes and their brains as they are), import or fork. Every species has a name
+made from the animals' own syllables, with a dice for another; it shows in the Story, the
+scoreboard, the Arena, the runs and the exported `.species` file, and a rename reaches a world that
+carries it from its next Story line. A species opened shows its traits in plain words, how it lived
+in its world, its words with their meanings where the world made them clear, its line of forks and
+its Arena record. A world can start with up to four species: new ones, or forks of library species
+(a fork has a name of its own and remembers what it was forked from).
+
+**Arena** puts two to four species against each other on one map; the same species files, map and
+seed give the same match on every computer.
 **Runs** lists your worlds: pausing a world in the browser, or opening another, keeps it in the
 browser (IndexedDB) to resume later. Export saves the world (a `.wild` population file); Import
 opens one again, in the browser or on a server.
@@ -82,8 +95,8 @@ In the page, open **Settings** (the gear), give the server's URL and access key,
 **Test**. A new world can then run on the server: it keeps running with the page closed, several
 at once, and the page plays it from its frames with a timeline (go back in time within the newest
 two world hours, or follow Live). **Runs** pauses, resumes, exports and deletes them.
-`server/DEPLOY.md` walks through AWS (EC2, spot, a launch template, a security group, HTTPS),
-other clouds and a home machine, with sizing and costs.
+`server/DEPLOY.md` walks through starting one on a cloud machine or a computer at home, with HTTPS,
+sizing and costs.
 
 ## Limits
 
@@ -109,5 +122,5 @@ other clouds and a home machine, with sizing and costs.
 | `tools/` | `promise_test.py`, `server_check.py` (the page with a running server) |
 | `evidence/` | The promise test, the server check, measured speeds |
 
-Wild runs on [Cadence](https://github.com/muellerberndt/cadence) (GPL-3.0); this folder is
+Wildlife runs on [Cadence](https://github.com/muellerberndt/cadence) (GPL-3.0); this folder is
 GPL-3.0 as well (`LICENSE`). three.js (MIT, `web/vendor/three/`) draws the 3D view.

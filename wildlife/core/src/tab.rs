@@ -129,7 +129,8 @@ impl Tab {
             }
             return Ok(out);
         }
-        let sensed = self.world.sense(Some(&set), true)?;  // the eyes kept until a birth (`World._eyes`)
+        let mut sensed = self.world.sense(Some(&set), true)?;  // the eyes kept until a birth (`World._eyes`)
+        sensed.taught = self.world.talk_requests(&sensed.slots);  // `Sim.begin`'s scenario requests
         let mut requests = sensed.rows();
         if !crate::mind::TEACHES {  // the core holds no lesson: a young one watches and learns nothing of it
             for r in &mut requests {
@@ -1024,6 +1025,103 @@ pub unsafe extern "C" fn wild_tab_who(handle: i64, uid: i64, out: *mut *mut u8, 
         t.newcomers(&slots, &mut out, "");
         Ok(out)
     }), out, out_len)
+}
+
+/// A world of species slots made in the crate, for its gate (`world::make::call_species`).
+///
+/// # Safety
+/// The pointers are the caller's buffers of the given lengths.
+#[no_mangle]
+pub unsafe extern "C" fn wild_world_species(input: *const u8, len: usize, out: *mut *mut u8, out_len: *mut usize) -> i32 {
+    let named = match read(input, len) {
+        Ok(x) => x,
+        Err(code) => return code,
+    };
+    answer(Some(crate::world::make::call_species(&named)), out, out_len)
+}
+
+/// The tab's world started from species slots (`world::slots::place`, the slots as
+/// `world::slots::read` reads them). The tab was made from the slots' rules
+/// (`wild.slots.slot_rules`); each file animal's mind is then adopted under the uid its founder
+/// slot holds (the files' animals take the first founder slots, in slot order: the k-th of them
+/// uid k). 0, or a negative code (-2 unreadable, -4 no such tab).
+///
+/// # Safety
+/// `input` is the caller's buffer of `len` bytes.
+#[no_mangle]
+pub unsafe extern "C" fn wild_tab_species(handle: i64, input: *const u8, len: usize) -> i32 {
+    let named = match read(input, len) {
+        Ok(x) => x,
+        Err(code) => return code,
+    };
+    let Ok(slots) = crate::world::slots::read(&named) else { return -2 };
+    with_tab(handle, |t| {
+        crate::world::slots::place(&mut t.world, &slots);
+        0
+    }).unwrap_or(-4)
+}
+
+/// Lineage ``k`` of the tab's world named anew (``text``: UTF-8, its first 24 characters). 0, or a
+/// negative code (-2 unreadable, -3 no such lineage, -4 no such tab).
+///
+/// # Safety
+/// `text` is the caller's buffer of `len` bytes.
+#[no_mangle]
+pub unsafe extern "C" fn wild_tab_rename(handle: i64, k: i64, text: *const u8, len: usize) -> i32 {
+    let Ok(name) = std::str::from_utf8(std::slice::from_raw_parts(text, len)) else { return -2 };
+    with_tab(handle, |t| if crate::world::slots::rename(&mut t.world, k.max(0) as usize, name) { 0 } else { -3 })
+        .unwrap_or(-4)
+}
+
+/// A species name a seed suggests (`wild.species.suggest_name`): two or three of the voice's
+/// syllables, the first letter capital; UTF-8 text.
+///
+/// # Safety
+/// `out` and `out_len` receive the caller's bytes, released with `core_release`.
+#[no_mangle]
+pub unsafe extern "C" fn wild_name(seed: i64, out: *mut *mut u8, out_len: *mut usize) -> i32 {
+    match crate::world::slots::suggest_name(seed) {
+        Ok(text) => {
+            give(text.into_bytes(), out, out_len);
+            0
+        }
+        Err(_) => -2,
+    }
+}
+
+/// An arena's world made in the crate, for its gate (`world::make::call_arena`).
+///
+/// # Safety
+/// The pointers are the caller's buffers of the given lengths.
+#[no_mangle]
+pub unsafe extern "C" fn wild_world_arena(input: *const u8, len: usize, out: *mut *mut u8, out_len: *mut usize) -> i32 {
+    let named = match read(input, len) {
+        Ok(x) => x,
+        Err(code) => return code,
+    };
+    answer(Some(crate::world::make::call_arena(&named)), out, out_len)
+}
+
+/// The tab's world made an arena: the species (named arrays, as `scenarios::arena::samples`
+/// reads them) put in the founders' slots, each in its corner (`scenarios::arena::place`). The tab
+/// was made from the arena's rules (`wild.arena.arena_rules`); each mind is then adopted under
+/// its new uid (the k-th placed animal's uid is k). 0, or a negative code (-2 unreadable, -3 not
+/// an arena, -4 no such tab).
+///
+/// # Safety
+/// `input` is the caller's buffer of `len` bytes.
+#[no_mangle]
+pub unsafe extern "C" fn wild_tab_arena(handle: i64, input: *const u8, len: usize) -> i32 {
+    let named = match read(input, len) {
+        Ok(x) => x,
+        Err(code) => return code,
+    };
+    let Ok((samples, counts)) = crate::world::scenarios::arena::samples(&named) else { return -2 };
+    with_tab(handle, |t| {
+        let Some(cfg) = t.world.rules.scenarios.iter().find(|s| s.name == "arena").cloned() else { return -3 };
+        crate::world::scenarios::arena::place(&mut t.world, &cfg, &samples, &counts);
+        0
+    }).unwrap_or(-4)
 }
 
 /// A world made in the crate, for the gates (`world::make::call_make`).

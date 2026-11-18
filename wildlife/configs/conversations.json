@@ -1,0 +1,32 @@
+{
+ "about": "Conversations: families in long dark nights, plants that open only to two biting together, and one hunter, with the calls other animals are born with (born_calls): an alarm call at the hunter (vervet monkeys), a food call at food (chickens, chimpanzees), a young one's 'where are you?' far from its parent with the parent's answer (contact calls), and a call for each animal that its parents use to call it (dolphins' signature whistles). The calls' forms and the urge to give them are born; when to use them, how to answer them and every other word are learned. The bubbles show what each word goes with, read from the world's own calls.",
+ "calendar": "a day of 6 world minutes, half of it night; no seasons",
+ "speed": "decides every 2nd moment (a rest every 8th)",
+ "instinct": "instincts/forager.npz",
+ "rules": {
+  "founders": 30,
+  "cap": 90,
+  "scenarios": {
+   "two_to_open": {
+    "share": 0.3,
+    "window": 1.0
+   },
+   "darkness": {
+    "night_sight": 0.15,
+    "day": 360.0
+   },
+   "predators": {
+    "count": 1
+   },
+   "born_calls": {
+    "drive": 0.6
+   }
+  },
+  "decide_every": 2,
+  "rest_every": 4,
+  "v2_genes": true,
+  "drives": true,
+  "watching": true,
+  "youth_span": 120.0
+ }
+}

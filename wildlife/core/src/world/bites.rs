@@ -307,6 +307,18 @@ fn attack(world: &mut World, s: usize, strength: f64, heading: f64, x: f64, y: f
     world.f_mut("life")[v] -= harm;
     pain[index[v]] += harm / py_max(health, 1e-9);
     world.log.add("attacks", 1);
+    if world.columns.contains_key("extra/tally/by") {  // the last that bit it: its kill if it dies of it
+        let us = world.i("uid")[s];
+        world.i_mut("extra/tally/by")[v] = us;
+    }
+    if super::life::lineages_apart(world, s, v) {  // a bite across species
+        let (us, uv) = (world.i("uid")[s], world.i("uid")[v]);
+        let (ls, lv) = (world.i("extra/lineage/of")[s], world.i("extra/lineage/of")[v]);
+        let killed = world.f("life")[v] <= 0.0;
+        let (vx, vy) = (world.f("x")[v], world.f("y")[v]);
+        world.log.event(vec![("what", json!("raid")), ("uid", json!(us)), ("victim", json!(uv)), ("by", json!(ls)),
+                             ("on", json!(lv)), ("killed", json!(killed)), ("x", json!(vx)), ("y", json!(vy))]);
+    }
     if attack_cost > 0.0 {  // a fight costs the biter too
         world.f_mut("energy")[s] -= attack_cost;
     }

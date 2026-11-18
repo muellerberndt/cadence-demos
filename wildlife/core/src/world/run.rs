@@ -130,7 +130,8 @@ pub fn run_framed(world: &mut World, herd: &mut Herd, moments: i64, stop_at_newb
         }
         if !due.is_empty() {
             let began = Instant::now();
-            let sensed = herd.install(|| world.sense(Some(&due), true))?;
+            let mut sensed = herd.install(|| world.sense(Some(&due), true))?;
+            sensed.taught = world.talk_requests(&sensed.slots);  // `Sim.begin`'s scenario requests
             let requests = sensed.rows();
             t.sense += began.elapsed().as_secs_f64();
             let began = Instant::now();

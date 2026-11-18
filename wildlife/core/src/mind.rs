@@ -294,6 +294,16 @@ impl Mind {
     /// `_shown`: watching (`rules.watching`). A young one shown a parent's action of the moment
     /// takes it as the moment's lesson with its weight; None where nothing is shown.
     fn shown(&self, r: &Request) -> Option<(i64, f64)> {
+        if r.taught() && r.taught_lesson && self.kind == LEARNER {
+            // taught_words: the listening lesson for a word heard, else the naming lesson where a
+            // concept is salient (the action call)
+            if r.taught_hear >= 0 && r.taught_listen > 0.0 {
+                return Some((r.taught_hear, r.taught_listen));
+            }
+            if !r.taught_say.is_empty() && r.taught_strength > 0.0 {
+                return Some((self.call, r.taught_strength));
+            }
+        }
         // a NaN weight is no lesson
         (r.observed >= 0 && r.observed_weight > 0.0 && self.kind == LEARNER)
             .then_some((r.observed, r.observed_weight))
@@ -367,6 +377,17 @@ impl Mind {
                 let notes = self.speaker.notes(&r.heard);
                 self.tell(store, &notes)?;
             }
+        }
+        if !r.taught_say.is_empty() && self.said_for <= 0 && self.rng.random() < r.taught_strength {
+            // taught_words or born_calls: the concept's word, said now
+            let notes = r.taught_say.clone();
+            self.said_from = 2;  // "kept", as the Python names it
+            self.tell(store, &notes)?;
+            self.said_for = notes.len() as i64;
+            self.saying = notes.clone();
+            self.boredom = 0.0;
+            self.calls += 1;
+            return Ok(Some(notes));
         }
         let urged = self.rng.random() < 0.05 * self.genes.urge * self.boredom;
         let mut call = None;

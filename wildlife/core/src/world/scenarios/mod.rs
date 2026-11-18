@@ -5,11 +5,15 @@
 //! world is made, in Python. Each module's docstring gives its draws; the ports draw them in
 //! that order.
 
+pub mod arena;
 pub mod feast;
 pub mod hazards;
 pub mod herd;
+pub mod labyrinth;
 pub mod predators;
 pub mod seasons;
+pub mod talk;
+pub mod tides;
 pub mod tornado;
 pub mod two_to_open;
 
@@ -32,7 +36,10 @@ pub fn phase(world: &mut World, m: &mut Option<Scratch>) -> Result<(), Error> {
             "tornado" => tornado::moment(world, &slots, &mut m.pain, &cfg),
             "herd" => herd::moment(world, &slots, &mut m.pain, &cfg),
             "feast" => feast::moment(world, &slots, &mut m.pain, &cfg),
-            "darkness" | "two_to_open" => {} // no moment hook
+            "tides" => tides::moment(world, &slots, &mut m.gained, &mut m.pain, &cfg),
+            "arena" => arena::moment(world, &slots, &cfg),
+            "labyrinth" => labyrinth::moment(world, &slots, &mut m.pain, &cfg),
+            "darkness" | "two_to_open" | "taught_words" | "born_calls" => {} // no moment hook
             name => return Err(Error::Missing(format!("the scenario {name}"))),
         }
     }
@@ -40,6 +47,21 @@ pub fn phase(world: &mut World, m: &mut Option<Scratch>) -> Result<(), Error> {
 }
 
 impl World {
+    /// `World._on_land(x, y)`: whether a body may be put at a place: every scenario with a
+    /// ``land`` hook agrees (tides' sea is not).
+    pub fn on_land(&self, x: f64, y: f64) -> bool {
+        for cfg in &self.rules.scenarios {
+            let ok = match cfg.name.as_str() {
+                "tides" if self.columns.contains_key("extra/tides/cx") => tides::land(self, x, y, cfg),
+                _ => true,
+            };
+            if !ok {
+                return false;
+            }
+        }
+        true
+    }
+
     /// `World._planted(k)`: plant ``k`` added to the world (a berry sprouted); each scenario's
     /// plant hook, in the rules' order (two_to_open's alone has one, with one draw).
     pub fn planted(&mut self, k: usize) {

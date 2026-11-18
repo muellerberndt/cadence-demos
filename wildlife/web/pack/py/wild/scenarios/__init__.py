@@ -1,7 +1,7 @@
 """Scenarios: variants of the world that plug in without editing its core.
 
 A scenario is a module here with ``NAME``, ``KEYS`` (its config keys and their defaults) and any
-of six hooks the world calls:
+of eight hooks the world calls:
 
 - ``setup(world, cfg)`` once, when a world is made (its state goes in ``world.extra[NAME]`` as
   arrays, which a population file keeps);
@@ -15,7 +15,11 @@ of six hooks the world calls:
   ray's ``angle``, ``spacing`` and ``dist`` (what it met, inf for nothing) and each body's
   ``dark`` (a cave's);
 - ``bodies(world, cfg)`` the designed bodies the eyes see as animals (a herd): ``x``, ``y``,
-  ``r``, ``hue``, ``rgb`` and ``far`` (how far each is seen).
+  ``r``, ``hue``, ``rgb`` and ``far`` (how far each is seen);
+- ``land(world, x, y, cfg)`` whether a body may be put at a place (``World._free_place``: the
+  founders, the young, a reseeding): False keeps it off (the sea of an archipelago);
+- ``requests(world, sensed, requests, cfg)`` on the minds' requests of a moment (``Sim.begin``):
+  it may add what the minds take (taught_words' lessons).
 
 A world names its scenarios in its rules: ``Rules(scenarios={"hazards": {"patches": 3}})``, or
 in a run's config file under ``rules.scenarios``. ``draw(world, cfg)`` gives what a page draws.
@@ -25,7 +29,8 @@ from __future__ import annotations
 from importlib import import_module
 from typing import Any
 
-NAMES = ("hazards", "seasons", "darkness", "two_to_open", "predators", "tornado", "herd", "feast")
+NAMES = ("hazards", "seasons", "darkness", "two_to_open", "predators", "tornado", "herd", "feast", "tides", "arena",
+         "labyrinth", "taught_words", "born_calls")
 
 
 def load(name: str) -> Any:

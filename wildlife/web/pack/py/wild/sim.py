@@ -711,6 +711,10 @@ class Pool:
             proc.join(timeout=5)
             if proc.is_alive():
                 proc.terminate()
+                proc.join(timeout=3)
+            if proc.is_alive():
+                proc.kill()
+                proc.join(timeout=3)
         for thread in self.threads:
             thread.join(timeout=5)
         if self.core_host is not None and not any(t.is_alive() for t in self.threads):
@@ -773,7 +777,14 @@ class Sim:
     def begin(self, known: set[int] | None = None) -> list[dict[str, Any]]:
         """The requests of the animals whose decision falls due (``World.due``)."""
         self._sensed = self.world.sense(self.world.due())
-        return requests(self.world, self._sensed, self.minds.known() if known is None else known)
+        out = requests(self.world, self._sensed, self.minds.known() if known is None else known)
+        if self.world.rules.scenarios:
+            from . import scenarios
+
+            for module, cfg in scenarios.active(self.world):
+                if hasattr(module, "requests"):
+                    module.requests(self.world, self._sensed, out, cfg)
+        return out
 
     def finish(self, replies: list[dict[str, Any]]) -> list[int]:
         """Apply one reply an animal, in the order of the requests; gives the uids that died."""

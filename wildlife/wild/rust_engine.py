@@ -95,8 +95,23 @@ class RustSim(Sim):
             host.minds[uid] = cores.mind_of(host, cores.with_who(self.world, uid, cores.pack(state)))
             host.core.held.add(uid)
 
+    def claim(self) -> None:
+        """Each living mind the crate made (a founder or a newborn of a stretch) marked as held,
+        so ``Host.cores`` takes its core entry; one whose first moment is ahead has none yet."""
+        host = self.minds
+        known = host.known() | host.core.held
+        for uid in (int(u) for u in self.world.uid[self.world.alive]):
+            if uid in known:
+                continue
+            try:
+                host.core.state_bytes(uid)
+            except RuntimeError:  # born, its first moment ahead: its mind is made then
+                continue
+            host.core.held.add(uid)
+
     def save(self, path: str | Path, note: dict[str, Any] | None = None) -> Path:
         # each mind's core entry straight from the crate (Host.cores): no Python object made for it
+        self.claim()
         return super().save(path, note)
 
     def digest(self) -> str:

@@ -48,7 +48,7 @@ export function records(u8) {
   return out;
 }
 
-function joined(recs) {
+export function joined(recs) {
   const out = new Uint8Array(8 + recs.reduce((t, [, r]) => t + r.length, 0));
   out.set(encoder.encode('CAD1'), 0);
   new DataView(out.buffer).setUint32(4, recs.length, true);
@@ -101,6 +101,20 @@ export function compactCore(entry, lines) {
 
 // a mind's whole core entry from its difference and the starting brains' entries, to the byte;
 // an entry that is whole already as it is
+// a whole core entry with its `mind.uid` record set to `uid` (each element), every other byte as it
+// was (wild/cores.py with_uid: a species' animal put into an arena under a new uid)
+export function withUid(entry, uid) {
+  return joined(records(entry).map(([name, rec]) => {
+    if (name !== 'mind.uid') return [name, rec];
+    const v = new DataView(rec.buffer, rec.byteOffset, rec.byteLength);
+    const length = v.getUint16(0, true); const ndim = rec[2 + length + 1];
+    let n = 1; for (let d = 0; d < ndim; d++) n *= Number(v.getBigUint64(4 + length + 8 * d, true));
+    const out = rec.slice(); const w = new DataView(out.buffer); const start = 4 + length + 8 * ndim;
+    for (let k = 0; k < n; k++) w.setBigInt64(start + 8 * k, BigInt(uid), true);
+    return [name, out];
+  }));
+}
+
 export function expandCore(entry, lines) {
   const recs = records(entry);
   if (!recs.length || recs[0][0] !== BASE[0]) return entry;

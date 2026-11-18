@@ -1,0 +1,33 @@
+{
+ "about": "Chatter with a TAUGHT vocabulary (taught_words): the chatter world, and a lesson the world gives. One word for food, the beast, 'where are you?', 'here', a mate and young, and a name for each animal; an animal says the word when the thing is near and takes a lesson to call there, and a listener takes a lesson to answer the word (walk to food, run from the beast, call back to 'where?' or its name). A taught language, not one the animals found.",
+ "calendar": "a day of 6 world minutes, half of it night; no seasons",
+ "speed": "decides every 2nd moment (a rest every 8th)",
+ "instinct": "instincts/forager.npz",
+ "rules": {
+  "founders": 30,
+  "cap": 90,
+  "scenarios": {
+   "two_to_open": {
+    "share": 0.3,
+    "window": 1.0
+   },
+   "darkness": {
+    "night_sight": 0.15,
+    "day": 360.0
+   },
+   "predators": {
+    "count": 1
+   },
+   "taught_words": {
+    "strength": 1.0,
+    "listen": 1.0
+   }
+  },
+  "decide_every": 2,
+  "rest_every": 4,
+  "v2_genes": true,
+  "drives": true,
+  "watching": true,
+  "youth_span": 120.0
+ }
+}

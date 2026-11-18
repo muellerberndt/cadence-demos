@@ -9,6 +9,8 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { createMotion, iconAtlas, herdEdge } from './motion.js';
 import { shapeOf, DEFAULT as SHAPE_DEFAULT, cladeOf, cladesOf, cladeHue } from './shapes.js';
 import { feast3d } from './feast3d.js';
+import { tides3d } from './tides3d.js';
+import { labyrinth3d } from './labyrinth3d.js';
 import { FORMS, geometries as formGeometries, surface, depth, legs, girth, ROUND } from './forms.js';
 
 const TAU = Math.PI * 2;
@@ -262,6 +264,8 @@ export function mount({ state, wrap, canvas, rays, visitor: visitorPage = false 
   const world = new THREE.Group(); scene.add(world);  // the ground and what stands on it
   const statics = new THREE.Group(); world.add(statics);
   const feast = feast3d(THREE, world);  // Feast and Fear: sites, beasts, the rumble, the huts' signs
+  const tides = tides3d(THREE, world);  // Tides and islands: the islands, the causeways, the sea
+  const maze = labyrinth3d(THREE, world);  // the labyrinth: walls, doors, tunnels, the garden, the minotaur
 
   // materials
   const M = {
@@ -1058,6 +1062,7 @@ export function mount({ state, wrap, canvas, rays, visitor: visitorPage = false 
     const rocks = snap.rocks || g.rocks;
     L.rocks.begin(rocks.length);
     rocks.forEach(([x, y, r], i) => {
+      if (x < 0 && y < 0) { tmp.m.makeScale(0, 0, 0); L.rocks.put(tmp.m, tmp.c); return; }  // a stone set aside off the ground (an open door's)
       tmp.q.setFromAxisAngle(UP, hash(i, 7) * TAU);
       tmp.m.compose(tmp.p.set(x, r * 0.32, -y), tmp.q, tmp.s.set(r * 1.05, r * (0.72 + 0.2 * hash(i, 3)), r * 0.98));
       L.rocks.put(tmp.m, tmp.c.setHSL(0.6, 0.05, 0.5 + 0.1 * hash(i, 5)));
@@ -1182,7 +1187,8 @@ export function mount({ state, wrap, canvas, rays, visitor: visitorPage = false 
     }
     L.debris.end();
   }
-  function rise(x, y) {  // the ground's height at a place: a plateau's top, or 0
+  function rise(x, y) {  // the ground's height at a place: an island's or a causeway's top, the sea's surface, a plateau's top, or 0
+    const sea = tides.rise(x, y); if (sea !== null) return sea;
     const snap = state.snapshot; if (!snap || !snap.plateaus) return 0;
     for (const [px, py, pr] of snap.plateaus) if ((x - px) ** 2 + (y - py) ** 2 < pr * pr) return PLATEAU;
     return 0;
@@ -1492,7 +1498,8 @@ export function mount({ state, wrap, canvas, rays, visitor: visitorPage = false 
       const k = 0.12 * mo.shake * clamp(camera.position.distanceTo(look) / 6, 0.5, 4);
       camera.position.x += (Math.random() - 0.5) * k; camera.position.y += (Math.random() - 0.5) * k; camera.position.z += (Math.random() - 0.5) * k; camera.updateMatrixWorld();
     }
-    const quake = feast.draw(snap, now);
+    tides.draw(snap, now, state.ground);
+    const quake = feast.draw(snap, now); maze.draw(snap, now);
     if (quake > 0) {  // the ground shakes as raiders come
       const k = 0.05 * quake * clamp(camera.position.distanceTo(look) / 6, 0.5, 4);
       camera.position.x += (Math.random() - 0.5) * k; camera.position.y += (Math.random() - 0.5) * k; camera.updateMatrixWorld();

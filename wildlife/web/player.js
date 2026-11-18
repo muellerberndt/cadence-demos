@@ -1,15 +1,15 @@
 // A run played back from its frame log (wild/framelog.py): a headless run's frames, from this
-// Mac's engine (a local run) or from S3 through the page server (a world on an AWS box), fetched
+// Mac's engine (a local run) or from S3 through the page server (a world on a cloud box), fetched
 // as the run writes them and played like a streaming video: play and pause on the page's own
 // controls, a timeline of the run's frames with the part fetched, seek anywhere on it, and "live".
 // Watched live it plays at the run's own speed, a few seconds behind its newest frame; seeked
 // back it plays at the page's speed. The run's frames are a window (its newest two world hours, an
-// AWS world): the player fetches the chunks from where it plays, ahead of it, and lets go of those
+// remote world): the player fetches the chunks from where it plays, ahead of it, and lets go of those
 // far behind. The Story and the Director read the played events; "Continue from here" (the
 // developer page) opens the nearest checkpoint to live on with a hand.
 //
 // `source`: { label, file(path) -> URL of a file of the run (frames/index.json, frames/c000000.z,
-// checkpoint-*.wild), status() -> what the run's box says (an AWS run), aws }.
+// checkpoint-*.wild), status() -> what the run's box says (a remote run), aws }.
 // `page`: the page's hands { state, applySnapshot, onEvent, drawCharts, openPlayed, setRuntime,
 // continueFrom, close, barHost (an element for the timeline), dev }.
 

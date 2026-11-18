@@ -8,7 +8,7 @@
 // leaves them (births=exact, the Python's life: wild.core.decide), or beside the loop while the
 // newborn waits for it (births=late, at most `late` moments; the world goes on meanwhile).
 import { Core, unpack, list, text, int64s, pack, raw } from './named.js';
-import { readWild, readZip, readNpy, writeNpy, writeZip, compactCore, deflate } from './wildfile.js';
+import { readWild, readZip, readNpy, writeNpy, writeZip, compactCore, expandCore, withUid, deflate } from './wildfile.js';
 
 const encoder = new TextEncoder();
 let core = null;
@@ -405,11 +405,148 @@ async function openHere(buffer) {
     blobs: [null, ...uids.map((u) => f.cores[u].slice().buffer)] };
 }
 
+// An arena (wild/arena.py open_arena, in the tab): the map's rules with as many founders as the
+// species bring, made in the crate; the species put in the founders' slots, each in its corner
+// (wild_tab_arena); each species animal's mind adopted under its new uid (the k-th placed is k).
+// Species whose starting brains or senses differ are refused, as the Python refuses them.
+async function readSpecies(bytes) {
+  const z = await readZip(new Uint8Array(bytes));
+  const header = JSON.parse(new TextDecoder().decode(z['species.json']));
+  const s = await readZip(z['sample.npz']); const arr = (k) => (s[`${k}.npy`] ? readNpy(s[`${k}.npy`]) : null);
+  const lines = []; const instincts = [];
+  for (let i = 0; z[`instinct/${i}.core`]; i++) { lines.push(z[`instinct/${i}.core`]); instincts.push(z[`instinct/${i}.npz`]); }
+  const uids = arr('uid').data.map(Number);
+  return { header, lines, instincts, uids, genome: arr('genome'), mind: arr('mind'), species: arr('species'), generation: arr('generation'),
+    cores: uids.map((u) => expandCore(z[`mind/${u}.core`], lines)) };
+}
+async function arenaHead(payload) {
+  const sps = [];
+  for (const b of payload.species) sps.push(await readSpecies(b));
+  if (sps.length < 2) throw new Error('an arena takes two species at least');
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  for (const sp of sps.slice(1)) {
+    if (!same(sp.header.instincts, sps[0].header.instincts)) throw new Error(`the ${sp.header.name} grew from another starting brain than the ${sps[0].header.name}; an arena puts together species of one starting brain`);
+    if (!same(sp.header.rules, sps[0].header.rules)) throw new Error(`the ${sp.header.name}'s brains read different senses than the ${sps[0].header.name}'s (their worlds' rules differ)`);
+  }
+  const counts = sps.map((sp) => sp.uids.length);
+  const a = payload.arena; const out = JSON.parse(JSON.stringify(a.rules || {}));
+  out.founders = counts.reduce((t, n) => t + n, 0);
+  out.cap = Math.max(Number(out.cap ?? (defaults.rules || {}).cap ?? 0), out.founders + 10);
+  out.tallies = true;
+  Object.assign(out, sps[0].header.rules || {});
+  out.scenarios = { ...(out.scenarios || {}), arena: { ...((out.scenarios || {}).arena || {}), ...(a.minutes ? { minutes: Number(a.minutes) } : {}) } };
+  // the starting brain: the pack's line of the same file (the tab's newborns are made from it)
+  const sha = sps[0].header.instincts[0];
+  const file = (packInstincts.find((i) => i.sha256 === sha) || {}).file;
+  if (!file || !lineStates[file]) throw new Error('these species grew from a starting brain this page does not hold');
+  return { sps, counts, rules: out, file };
+}
+async function openArena(payload) {
+  const { sps, counts, rules, file } = await arenaHead(payload);
+  const head = makeHere({ rules, seed: payload.arena.seed ?? payload.seed ?? 1 }, [file]);
+  if (!head) throw new Error('the crate refused the arena\'s rules');
+  const named = { 'arena/count': { kind: 'i64', shape: [], data: [sps.length] } };
+  sps.forEach((sp, j) => {
+    const id = parseInt(sp.header.id, 16); const name = Array.from(sp.header.name || '').slice(0, 24).map((c) => c.codePointAt(0));
+    while (name.length < 24) name.push(0);
+    const n = sp.uids.length; const G = sp.genome.shape[1];
+    named[`arena/${j}/id`] = { kind: 'i64', shape: [], data: [id] };
+    named[`arena/${j}/name`] = { kind: 'i64', shape: [24], data: name };
+    named[`arena/${j}/hue`] = { kind: 'f64', shape: [], data: [Number(sp.header.hue ?? 0.5)] };
+    named[`arena/${j}/genome`] = { kind: 'f64', shape: [n, G], data: Array.from(sp.genome.data, Number) };
+    for (const k of ['mind', 'species', 'generation']) named[`arena/${j}/${k}`] = { kind: 'i64', shape: [n], data: Array.from(sp[k].data, Number) };
+    named[`arena/${j}/founders`] = { kind: 'i64', shape: [], data: [counts[j]] };
+  });
+  const code = core.give('wild_tab_arena', pack(named), tab);
+  if (code < 0) throw new Error(`the arena refused its species (${code})`);
+  // the k-th placed animal's uid is k: each species animal's mind under it
+  const blobs = [null]; const uids = [];
+  let k = 0;
+  for (const sp of sps) for (const c of sp.cores) { uids.push(k); blobs.push(withUid(c, k).buffer); k += 1; }
+  written = { pack: file, lines: [lineStates[file]], parts: sps[0].header.parts ?? null };
+  return { head: { ...head, uids }, blobs, file };
+}
+
+// A world of species slots (wild/slots.py open_species, in the tab): any preset's rules with as
+// many founders as the slots bring; a slot is a new species (the preset's own founders, made from
+// its starting brain) or a species file (its sample's genes and minds). The crate tags each slot's
+// animals with its lineage (wild_tab_species), places them (one slot: the preset's own placement;
+// more: a turn of the ground's middle each), and keeps the lineage table (names, hues, parents).
+// The file animals take the first founder slots in slot order (the k-th of them has uid k).
+async function slotsHead(payload) {
+  const slots = [];
+  for (const sl of payload.slots) slots.push(sl.kind === 'file' ? { ...sl, sp: await readSpecies(sl.bytes) } : { ...sl });
+  const files = slots.filter((x) => x.sp);
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  for (const x of files.slice(1)) {
+    if (!same(x.sp.header.instincts, files[0].sp.header.instincts)) throw new Error(`the ${x.name} grew from another starting brain than the ${files[0].name}; one world holds species of one starting brain`);
+  }
+  // wild/slots.py counts_of and slot_rules: a new species brings the preset's founders, a file its
+  // sample (or `founders` of it); the rules get as many founders and room for them
+  const base = { ...(defaults.rules || {}), ...(payload.rules || {}) };
+  const counts = slots.map((x) => (x.sp ? Math.max(1, Math.min(Number(x.founders) || x.sp.uids.length, x.sp.uids.length)) : Number(base.founders)));
+  const out = JSON.parse(JSON.stringify(payload.rules || {}));
+  out.founders = counts.reduce((t, n) => t + n, 0);
+  out.cap = Math.max(Number(base.cap ?? 0), out.founders + 10);
+  out.tallies = true;
+  let file = (packInstincts[0] || {}).file;
+  if (files.length) {
+    const sha = files[0].sp.header.instincts[0];
+    file = (packInstincts.find((i) => i.sha256 === sha) || {}).file;
+    if (!file || !lineStates[file]) throw new Error('these species grew from a starting brain this page does not hold');
+  }
+  return { slots, counts, rules: out, file };
+}
+// a fork's lineage id (wild/species.py fork_id): the start of sha256("<source>:<seed>:<slot>")
+async function forkId(source, seed, k) { return (await hex(encoder.encode(`${source}:${Math.trunc(seed)}:${Math.trunc(k)}`))).slice(0, 12); }
+async function openSlots(payload) {
+  const { slots, counts, rules, file } = await slotsHead(payload);
+  const seed = Number(payload.seed ?? 1);
+  const head = makeHere({ rules, seed }, [file]);
+  if (!head) throw new Error('the crate refused the world\'s rules');
+  const named = { 'species/count': { kind: 'i64', shape: [], data: [slots.length] } };
+  const ids = [];
+  for (const [j, x] of slots.entries()) {
+    const sid = await forkId(x.sp ? x.sp.header.id : 'generated', seed, j); ids.push(sid);
+    const name = Array.from(String(x.name || '')).slice(0, 24).map((c) => c.codePointAt(0)); while (name.length < 24) name.push(0);
+    named[`species/${j}/kind`] = { kind: 'i64', shape: [], data: [x.sp ? 1 : 0] };
+    named[`species/${j}/id`] = { kind: 'i64', shape: [], data: [parseInt(sid, 16)] };
+    named[`species/${j}/parent`] = { kind: 'i64', shape: [], data: [x.sp ? parseInt(x.sp.header.id, 16) : 0] };
+    named[`species/${j}/name`] = { kind: 'i64', shape: [24], data: name };
+    named[`species/${j}/hue`] = { kind: 'f64', shape: [], data: [Number(x.hue ?? 0.5)] };
+    named[`species/${j}/founders`] = { kind: 'i64', shape: [], data: [counts[j]] };
+    if (x.sp) {
+      const n = x.sp.uids.length; const G = x.sp.genome.shape[1];
+      named[`species/${j}/genome`] = { kind: 'f64', shape: [n, G], data: Array.from(x.sp.genome.data, Number) };
+      for (const k of ['mind', 'species', 'generation']) named[`species/${j}/${k}`] = { kind: 'i64', shape: [n], data: Array.from(x.sp[k].data, Number) };
+    }
+  }
+  if (!core.x.wild_tab_species) throw new Error('this engine has no species slots yet');
+  const code = core.give('wild_tab_species', pack(named), tab);
+  if (code < 0) throw new Error(`the world refused its species (${code})`);
+  // the file animals take the first founder slots in slot order: the k-th of them has uid k
+  const blobs = [null]; const uids = [];
+  let k = 0;
+  slots.forEach((x, j) => { if (x.sp) for (let i = 0; i < counts[j]; i++) { uids.push(k); blobs.push(withUid(x.sp.cores[i], k).buffer); k += 1; } });
+  written = { pack: file, lines: [lineStates[file]], parts: (files0(slots) || {}).parts ?? null };
+  return { head: { ...head, uids, ids }, blobs, file };
+}
+const files0 = (slots) => { const f = slots.find((x) => x.sp); return f ? f.sp.header : null; };
+// a lineage's name changed (wild_tab_rename): the next frames and Story lines read it
+function rename(k, name) {
+  if (!core.x.wild_tab_rename) throw new Error('this engine cannot rename a species yet');
+  const code = core.give('wild_tab_rename', encoder.encode(String(name).slice(0, 24)), tab, BigInt(k));
+  if (code < 0) throw new Error(`the rename was refused (${code})`);
+  post(true);
+  return { k, name };
+}
+
 async function open(payload, checkpoint) {
   run.generation += 1; run.opened = false;
   await chain;
   composing.clear();
   written = null;
+  if (payload.arena || payload.slots) return openPlaced(payload);
   // a new world with a starting brain is made in the crate, its founders' minds with it
   const files = checkpoint ? [] : (payload.instinct_files || []);
   const line = files.length ? lineStates[files[0]] : null;
@@ -458,6 +595,30 @@ async function open(payload, checkpoint) {
   return { ...head.page, meta: head.meta, snapshot: JSON.parse(frame()), python: pythonAsked };
 }
 
+// an arena's world opened: as `open` does for a world made here, with the species' minds adopted
+async function openPlaced(payload) {
+  const { head, blobs, file } = payload.slots ? await openSlots(payload) : await openArena(payload);
+  opened = { files: [file], parts: written.parts }; attached = null; crate = true;
+  if (defaultsText) core.give('wild_tab_defaults', encoder.encode(defaultsText), tab);
+  crate = core.give('wild_tab_line', new Uint8Array(lineStates[file]), tab, 0n, 1) === 0;
+  where.clear();
+  load = local() ? [0] : herds.map(() => 0);
+  await Promise.all(herds.map((h) => h.call('reset', { seed: head.seed, actions: head.page.actions.length })));
+  if (crate && !local()) {
+    const lines = check('wild_tab_lines_out', core.take('wild_tab_lines_out', tab));
+    await Promise.all(herds.map((h) => h.call('lines', { lines: lines.slice().buffer })));
+  }
+  for (const [k, uid] of head.uids.entries()) await adopt(uid, blobs[k + 1]);
+  run.tickMs = 1000 * head.page.rules.dt;
+  genesOf = head.page.genes;
+  tick = Number(core.x.wild_tab_tick(tab)); decisions = 0; events = []; rows = [];
+  for (const key of Object.keys(time)) time[key] = 0;
+  run.opened = true;
+  const generation = run.generation;
+  loop(generation).catch((e) => self.postMessage({ kind: 'failed', error: e.message || String(e) }));
+  return { ...head.page, meta: head.meta, snapshot: JSON.parse(frame()), python: pythonAsked, lineage_ids: head.ids || null };
+}
+
 // The population file of the tab's world written here, with no Python (wild/sim.py's
 // write_population with core entries alone: world.npz, each living mind's mind/<uid>.core, each
 // starting brain's instinct/<i>.npz and instinct/<i>.core); null where the page's Python writes it
@@ -498,6 +659,74 @@ async function writeHere(note) {
     entries.push([`instinct/${i}.core`, lines[i], await deflate(lines[i])]);
   }
   return writeZip(entries).buffer;
+}
+
+// A species file (.species, wild/species.py's layout) of a sample of the tab's world, written here
+// with no Python: species.json, sample.npz (uid, genome, mind, species, generation, lineage, a row an
+// animal), each mind's core entry (its difference from its starting brain's, deflated) and the
+// starting brains. The sample: `n` living animals (at most 24) of census clade `clade` (all where
+// null), drawn by the tab with its own seeded draw (the id covers whatever was drawn).
+const CARRIED = ['seen_looks', 'watching', 'exact_sums', 'v2_genes', 'drives', 'nursing', 'brain_mutation',
+  'mate_distance', 'mate_edge', 'hybrid_cost', 'decide_every', 'rest_every', 'pace'];
+const hex = async (bytes) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((v) => v.toString(16).padStart(2, '0')).join('');
+async function startingBrains() {
+  if (written.instincts) return written.instincts.map((b) => new Uint8Array(b));
+  const one = packInstincts.find((i) => i.file === written.pack);
+  if (!one) throw new Error('this world\'s starting brain is not in the pack');
+  const bytes = new Uint8Array(await (await fetch(new URL(`instincts/${one.file}`, packBase), { cache: 'no-store' })).arrayBuffer());
+  if (await hex(bytes) !== one.sha256) throw new Error(`Integrity check failed for ${one.file}.`);
+  return [bytes];
+}
+function draw(seed) {  // mulberry32: a small seeded draw for the sample
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+async function speciesFile({ n = 20, clade = null, name = 'A species', hue = 0.5, hue2 = null, pattern = null, scenario = '', by = '', seed = 1, more = {} }) {
+  return exclusive(async () => {
+    if (!written || !crate) throw new Error('a species is taken from a world this page runs in its own engine');
+    const state = unpack(check('wild_tab_world', core.take('wild_tab_world', tab)));
+    const col = (k) => state[`state/${k}`];
+    const alive = col('alive').data; const uid = col('uid').data; const genome = col('genome');
+    const G = genome.shape[1] || (genome.data.length / alive.length);
+    const cladeCol = state['state/extra/census/clade'] || state['state/census/clade'];
+    let slots = []; for (let s = 0; s < alive.length; s++) if (alive[s] && (clade === null || clade === undefined || (cladeCol && Number(cladeCol.data[s]) === Number(clade)))) slots.push(s);
+    if (!slots.length) throw new Error('no living animal of that kind');
+    n = Math.max(1, Math.min(24, Number(n) || 20));
+    if (slots.length > n) {  // a seeded draw, kept in slot order
+      const rnd = draw(seed); const pool = slots.slice(); const got = [];
+      while (got.length < n) got.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+      slots = got.sort((a, b) => a - b);
+    }
+    const uids = slots.map((s) => Number(uid[s]));
+    const pick = (k, kind) => { const c = col(k); return { kind, shape: [slots.length], data: slots.map((s) => (c ? Number(c.data[s]) : 0)) }; };
+    const g = []; for (const s of slots) for (let j = 0; j < G; j++) g.push(Number(genome.data[s * G + j]));
+    const genomeArr = { kind: 'f64', shape: [slots.length, G], data: g };
+    const sample = [['uid.npy', writeNpy({ kind: 'i64', shape: [uids.length], data: uids })], ['genome.npy', writeNpy(genomeArr)],
+      ['mind.npy', writeNpy(pick('mind', 'i64'))], ['species.npy', writeNpy(pick('species', 'i64'))],
+      ['generation.npy', writeNpy(pick('generation', 'i64'))], ['lineage.npy', writeNpy(pick('lineage', 'i64'))]];
+    // the id: sha256 of the sample's genomes (float64, C order), then each whole core entry's sha256
+    const wholes = []; for (const u of uids) wholes.push(new Uint8Array(await exportMind(u)));
+    const parts = [new Uint8Array(new Float64Array(g).buffer)];
+    for (const w of wholes) parts.push(new Uint8Array(await crypto.subtle.digest('SHA-256', w)));
+    const joined = new Uint8Array(parts.reduce((t, p) => t + p.length, 0)); let at = 0; for (const p of parts) { joined.set(p, at); at += p.length; }
+    const id = (await hex(joined)).slice(0, 12);
+    const m = JSON.parse(new TextDecoder().decode(check('wild_tab_manifest', core.take('wild_tab_manifest', tab))));
+    const rules = JSON.parse(m.rules); const carried = {}; for (const k of CARRIED) if (k in rules) carried[k] = rules[k];
+    const instincts = await startingBrains();
+    const gens = pick('generation', 'i64').data;
+    const header = { format: 'wild-species/1', id, name, hue, ...(hue2 !== null ? { hue2 } : {}), ...(pattern !== null ? { pattern } : {}),
+      origin: { scenario, seed: m.seed, world_seconds: Math.round(m.tick * (rules.dt || 0.2) * 10) / 10, generation_max: Math.max(...gens), made: new Date().toISOString().slice(0, 10), ...(by ? { by } : {}) },
+      sample: uids, clade: clade ?? null, rules: carried, parts: written.parts, instincts: await Promise.all(instincts.map((b) => hex(b))),
+      ...more };  // the page's: its identity (sid), forks, the world's readings, the vocabulary
+    const lines = written.lines.map((l) => new Uint8Array(l));
+    const entries = [['species.json', encoder.encode(JSON.stringify(header, null, 1))], ['sample.npz', writeZip(sample)]];
+    for (const [k, u] of uids.entries()) { const e = compactCore(wholes[k], lines); entries.push([`mind/${u}.core`, e, await deflate(e)]); }
+    for (const [i, data] of instincts.entries()) {
+      entries.push([`instinct/${i}.npz`, data]);
+      entries.push([`instinct/${i}.core`, lines[i], await deflate(lines[i])]);
+    }
+    return writeZip(entries).buffer;
+  });
 }
 
 async function exportFile(note) {
@@ -571,7 +800,7 @@ function rays(uid) {
 }
 
 async function control(c) {
-  if ('playing' in c) run.playing = c.playing;
+  if ('playing' in c) { run.playing = c.playing; if (!c.playing) await exclusive(() => {}); }  // paused: the moment under way finished first
   if ('speed' in c) run.speed = c.speed;
   if ('draw' in c) run.draw = c.draw;
   if ('births' in c) options.births = c.births;
@@ -737,7 +966,8 @@ function say(notes, voice, seed) {
 
 const calls = {
   open: (m) => open(m.payload, m.checkpoint), control: (m) => control(m.control), edit: (m) => edit(m.change),
-  read: (m) => read(m.uid), rays: (m) => rays(m.uid), export: (m) => exportFile(m.note), digest: () => digest(),
+  read: (m) => read(m.uid), rays: (m) => rays(m.uid), export: (m) => exportFile(m.note), digest: () => digest(), rename: (m) => exclusive(() => rename(m.k, m.name)),
+  species: (m) => speciesFile(m.options || {}),
   gateBorn: (m) => gateBorn(m.n || 50, m.seed || 1),
   gateMake: (m) => gateMake(m.given, m.seeds),
   digestWorld: () => digestWorld(),

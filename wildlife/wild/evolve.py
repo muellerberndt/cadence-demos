@@ -64,14 +64,44 @@ class Signals:
         signal.signal(signal.SIGTERM, lambda *_: setattr(self, "stop", True))
 
 
+def slotted(rules: Rules, seed: int, path: Path, instincts: list[bytes]) -> tuple[World, dict[int, bytes]]:
+    """``--slots``: the world of ``rules`` started from the slots in the JSON file ``path``
+    (``wild.slots.start``), each species file named by ``file`` beside it (by its name alone); a file whose starting
+    brains are not this run's is refused. Gives the world and each file animal's mind's core entry
+    by its uid."""
+    import hashlib
+
+    from . import slots as SL
+    from . import species as SP
+
+    given = json.loads(path.read_text())
+    ours = [hashlib.sha256(bytes(b)).hexdigest() for b in instincts]
+    slots = []
+    for k, slot in enumerate(given):
+        s = {key: v for key, v in slot.items() if key != "file"}
+        if slot.get("file"):
+            data = (path.parent / Path(str(slot["file"])).name).read_bytes()  # beside it, by name
+            theirs = SP.read_species(data)["meta"]["instincts"]
+            if theirs != ours[:len(theirs)] or not theirs:
+                raise SystemExit(f"slot {k}: {slot['file']} grew from other starting brains than this run's")
+            s["species"] = data
+        else:
+            s["generated"] = True
+        slots.append(s)
+    return SL.start(rules.to_dict(), seed, slots)
+
+
 class Control:
-    """A page's say over a run on a box: ``{"speed": x, "stop": bool}`` in a file the box's agent
-    (``wild.boxagent``) writes from S3; read every half second at most. Speed 0: as fast as it goes."""
+    """A page's say over a run on a box: ``{"speed": x, "stop": bool, "rename": {"<lineage index>":
+    "name"}}`` in a file the box's agent (``wild.boxagent``) or a world server writes; read every half
+    second at most. Speed 0: as fast as it goes. ``rename`` is the whole map of the names the page
+    gave its species (``apply_renames``)."""
 
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
         self.speed = 0.0
         self.stop = False
+        self.rename: dict[int, str] = {}
         self.at = 0.0
         self.stamp = None
         self.read(force=True)
@@ -90,6 +120,25 @@ class Control:
             return
         self.speed = max(0.0, float(got.get("speed") or 0.0))
         self.stop = bool(got.get("stop"))
+        self.rename = {int(k): str(v) for k, v in (got.get("rename") or {}).items()}
+
+    def apply_renames(self, world: Any) -> list[dict[str, Any]]:
+        """Each species the map names under its new name (``species.rename_lineage``), where its
+        name differs; a ``renamed`` event (``lineage``, ``name``, ``was``) each, into the world's
+        events and given back. Again and again changes nothing."""
+        lineage = world.extra.get("lineage") if hasattr(world, "extra") else None
+        if lineage is None or not self.rename:
+            return []
+        from .species import name_codes, name_of, rename_lineage
+
+        made = []
+        for k, name in sorted(self.rename.items()):
+            if 0 <= k < len(lineage["id"]) and not np.array_equal(lineage["name"][k], name_codes(name)):
+                was = name_of(lineage["name"][k])
+                rename_lineage(world, k, name)
+                made.append({"what": "renamed", "lineage": k, "name": name_of(lineage["name"][k]), "was": was})
+        world.events.extend(made)
+        return made
 
     def wait_until(self, due: Any, speed: float) -> None:
         """Sleep until the wall time ``due()`` names, while the speed stays ``speed``."""
@@ -147,6 +196,12 @@ def run(sim: Sim, out: Path, *, hours: float | None, world_seconds: float | None
             control.read()
             if control.stop:
                 break
+            renamed = control.apply_renames(sim.world)
+            if renamed and frames is not None:  # with the next frame's events
+                if hasattr(sim, "frame_events"):
+                    sim.frame_events.extend(renamed)
+                else:
+                    sim._frame_events = getattr(sim, "_frame_events", []) + renamed  # type: ignore[attr-defined]
             if control.speed != pace[2]:
                 pace = (world.tick, time.perf_counter(), control.speed)
                 if frames is not None:
@@ -349,6 +404,10 @@ def main() -> None:
                         help="python: the world in Python, minds in workers; rust: the world and the "
                              "minds in the core crate (built with --features spine), --workers its threads")
     parser.add_argument("--open-ended", action="store_true", help="run until stopped")
+    parser.add_argument("--slots", default=None,
+                        help="a JSON file of species slots the world starts from (wild.slots): a list of "
+                             '{"generated": true, "name", "hue"} or {"file": "x.species", "name", "hue", '
+                             '"founders"}, each file beside the JSON')
     parser.add_argument("--frames", type=float, default=0.0,
                         help="the page's frames a world second written for a player (frames/); 0: none")
     parser.add_argument("--chunk", type=float, default=10.0, help="world seconds a chunk of frames")
@@ -397,13 +456,21 @@ def main() -> None:
         if fixed:
             rules.fixed = {**fixed, **rules.fixed}
         parts = tuple(config["parts"]) if config.get("parts") else None
+        entries: dict[int, bytes] = {}
+        if args.slots:  # the world from species slots: the preset's founders and species files
+            world, entries = slotted(rules, args.seed, Path(args.slots), instincts)
+        else:
+            world = World(rules, seed=args.seed)
         if args.engine == "rust":
             from .rust_engine import rust_sim
 
-            sim = rust_sim(World(rules, seed=args.seed), threads=args.workers, parts=parts, instincts=instincts)
+            sim = rust_sim(world, threads=args.workers, parts=parts, instincts=instincts)
         else:
-            sim = Sim(World(rules, seed=args.seed), workers=args.workers, parts=parts,
-                      instincts=instincts, brains=args.brains)
+            sim = Sim(world, workers=args.workers, parts=parts, instincts=instincts, brains=args.brains)
+        if entries:  # the species files' minds, under the uids their animals hold
+            from . import cores
+
+            sim.minds.load({u: cores.with_who(world, u, c) for u, c in entries.items()}, entries)
         out.mkdir(parents=True, exist_ok=True)
         (out / "run.json").write_text(json.dumps(
             {"seed": args.seed, "rules": sim.world.rules.to_dict(), "workers": args.workers,

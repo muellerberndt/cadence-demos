@@ -19,6 +19,8 @@
 
 import { cladeOf, cladesOf, speciesName, STUB } from './shapes.js';
 import { feastStory } from './feast-story.js';
+import { tidesStory } from './tides-story.js';
+import { labyrinthStory } from './labyrinth-story.js';
 import { Glosses, featuresOf } from './glosses.js';
 
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
@@ -112,6 +114,8 @@ export function createHappenings(state, { story = () => {} } = {}) {
   }
   const pairKey = (a, b) => (a < b ? `${a}:${b}` : `${b}:${a}`);
   const feast = feastStory({ scene, tell, one, edge, caveName, number, cap });
+  const tides = tidesStory({ scene, tell, one, number, cap, state });
+  const maze = labyrinthStory({ scene, tell, one, number, cap });
 
   // -- events -----------------------------------------------------------------------------------------------
   function event(e) {
@@ -201,6 +205,7 @@ export function createHappenings(state, { story = () => {} } = {}) {
       case 'gift': scene(`gift:${e.uid}`, 'gift', 3, { x: e.x, y: e.y, cast: [e.uid, e.to], lead: e.uid, caption: `${cap(one(e.uid))} sets food before ${one(e.to)}` }); break;
       case 'call': call(e, now); break;
       case 'heard': {
+        state.glosses.heard(e.uid, (e.by || []).map(([u]) => u));  // for the answers that name an animal
         const w = lastWord.get(e.uid) || (e.notes || []).join('·');
         for (const [listener] of e.by || []) {
           if (listener === e.uid) continue;
@@ -210,7 +215,7 @@ export function createHappenings(state, { story = () => {} } = {}) {
         }
         break;
       }
-      default: feast.event(e); break;  // Feast and Fear (feast-story.js)
+      default: feast.event(e); tides.event(e); maze.event(e); break;  // Feast and Fear, Tides and islands, the labyrinth (feast-story.js, tides-story.js, labyrinth-story.js)
     }
   }
 

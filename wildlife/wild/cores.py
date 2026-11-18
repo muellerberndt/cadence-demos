@@ -90,6 +90,22 @@ def _records(data: bytes) -> list[tuple[str, bytes]]:
     return out
 
 
+def with_uid(entry: bytes, uid: int) -> bytes:
+    """A whole core entry with its ``mind.uid`` record's value set to ``uid`` (each element), every
+    other byte as it was (a species' animal put into an arena under a new uid)."""
+    out = []
+    for name, rec in records(entry):
+        if name == "mind.uid":
+            length = struct.unpack_from("<H", rec, 0)[0]
+            ndim = rec[2 + length + 1]
+            shape = struct.unpack_from(f"<{ndim}Q", rec, 4 + length)
+            start = 4 + length + 8 * ndim
+            n = int(np.prod(shape, dtype=np.int64))
+            rec = rec[:start] + struct.pack(f"<{n}q", *([int(uid)] * n)) + rec[start + 8 * n:]
+        out.append((name, rec))
+    return joined(out)
+
+
 def joined(recs: list[tuple[str, bytes]]) -> bytes:
     """Records as named arrays."""
     return b"CAD1" + struct.pack("<I", len(recs)) + b"".join(r for _, r in recs)
@@ -318,5 +334,10 @@ def mind_of(host: Any, data: bytes) -> Any:
                             uid=uid, seed=host.seed, parts=host.parts,
                             instinct=host.instinct(genome, line if line >= 0 else None),
                             family=int(np.asarray(named["who.family"]).reshape(-1)[0]))
+    seed = named.get("voice.config.seed")
+    if mind.voice is not None and seed is not None and int(np.asarray(seed).reshape(-1)[0]) != int(mind.voice.store.seed):
+        # a mind of another world (a species in an arena): its voice's store under its own seed
+        mind.voice = type(mind.voice)(int(mind.voice.store.capacity), seed=int(np.asarray(seed).reshape(-1)[0]),
+                                      speaker=mind.voice.speaker)
     pull(mind, {k: v for k, v in named.items() if not k.startswith("who.")})
     return mind

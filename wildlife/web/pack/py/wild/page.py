@@ -80,6 +80,18 @@ class _Minds:
 LOOK_PARTS = ("ear", "horn", "tail", "crest")
 
 
+def lineages(w) -> list[dict[str, Any]]:
+    """The species of the world's animals (``extra/lineage``): each one's id (12 hex), name and hue,
+    in the order an animal's ``sp`` counts them."""
+    from .species import name_of
+
+    lin = w.extra["lineage"]
+    return [{"id": format(int(lin["id"][k]), "012x"), "name": name_of(lin["name"][k]),
+             "hue": round(float(lin["hue"][k]), 3),
+             "parent": format(int(lin["parent"][k]), "012x") if int(lin["parent"][k]) else None}
+            for k in range(len(lin["id"]))]
+
+
 def v2_animal(w: Any, s: int) -> dict[str, Any]:
     """What a page draws of an animal in a v2 world: its look (each look gene, rounded to 3;
     ears, horns, tails and crests as [size, form]), its parents, whether it is young, and, with
@@ -328,6 +340,7 @@ class WorldHost:
                                np.hypot(w.item_vx, w.item_vy) > 0.0], axis=1).round(3),
             "winter": w.winter(),
             **(v2_world(w) if "census" in w.extra else {}),
+            **({"lineages": lineages(w)} if "lineage" in w.extra else {}),
             "animals": [{
                 "uid": int(w.uid[s]), "x": float(w.x[s]), "y": float(w.y[s]),
                 "heading": float(w.heading[s]), "size": float(w.gene("size", s)),
@@ -348,6 +361,9 @@ class WorldHost:
                           float(eyes["range"][s, e])] for e in range(int(eyes["count"][s]))],
                 "mode": (modes or {}).get(int(w.uid[s]), ""),
                 **(v2_animal(w, int(s)) if w.rules.v2_genes or w.rules.watching or "census" in w.extra else {}),
+                **({"sp": int(w.extra["lineage"]["of"][s])} if "lineage" in w.extra else {}),
+                **({"raised": int(w.extra["tally"]["young"][s]), "kills": int(w.extra["tally"]["kills"][s]),
+                    "born": int(w.born[s])} if "tally" in w.extra else {}),
             } for s in slots],
         }
 

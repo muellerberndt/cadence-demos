@@ -36,6 +36,8 @@ export function mountDirector(state, hooks) {
       const extra = (snap && snap.extra) || {};
       if (sc.track === 'tornado' && extra.tornado && extra.tornado.alive) return [extra.tornado.x, extra.tornado.y];
       const raiders = (extra.feast && extra.feast.beasts) || [];  // Feast and Fear: the beasts
+      const minos = (extra.labyrinth && extra.labyrinth.minotaurs) || [];  // the labyrinth: its minotaur
+      if (sc.track === 'minotaur' && minos.length && !sc.cast.length) return [minos[0][0], minos[0][1]];
       if (sc.track === 'beasts' && raiders.length && !sc.cast.length) return [raiders.reduce((v, b) => v + b[0], 0) / raiders.length, raiders.reduce((v, b) => v + b[1], 0) / raiders.length];
       if (sc.track === 'herd' && !sc.cast.length && (extra.herd || []).length) {
         const g = state.ground || { width: 1e9, height: 1e9 }; let sx = 0, sy = 0, n = 0;

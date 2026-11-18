@@ -401,12 +401,28 @@ pub struct Request {
     /// lesson's weight.
     pub observed: i64,
     pub observed_weight: f64,
+    /// A word to say and the naming lesson (the scenarios taught_words and born_calls; empty for
+    /// none): its notes, the probability it is said now (and the lesson's weight), whether a
+    /// lesson goes with it (born calls: none).
+    pub taught_say: Vec<i64>,
+    pub taught_strength: f64,
+    pub taught_lesson: bool,
+    /// The listening lesson for a word heard (taught_words): the response's action, -1 for none,
+    /// and its weight.
+    pub taught_hear: i64,
+    pub taught_listen: f64,
 }
 
 impl Request {
-    /// A request's fields beyond the first rows' (the seen width, watching) at their defaults.
+    /// A request's fields beyond the first rows' (the seen width, watching, a taught word) at
+    /// their defaults.
     pub fn plain() -> Request {
-        Request { seen_width: 4, observed: -1, ..Default::default() }
+        Request { seen_width: 4, observed: -1, taught_lesson: true, taught_hear: -1, ..Default::default() }
+    }
+
+    /// Whether a scenario gave this request a word or a lesson (``wild.sim``'s ``taught``).
+    pub fn taught(&self) -> bool {
+        !self.taught_say.is_empty() || self.taught_hear >= 0
     }
 }
 

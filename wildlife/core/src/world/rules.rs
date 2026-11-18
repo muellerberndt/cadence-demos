@@ -27,7 +27,7 @@ impl Scenario {
 }
 
 /// The scenarios a crate knows, in `wild.scenarios.NAMES`'s order.
-pub const SCENARIOS: &[&str] = &["hazards", "seasons", "darkness", "two_to_open", "predators", "tornado", "herd", "feast"];
+pub const SCENARIOS: &[&str] = &["hazards", "seasons", "darkness", "two_to_open", "predators", "tornado", "herd", "feast", "tides", "arena", "labyrinth", "taught_words", "born_calls"];
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Rules {
@@ -164,6 +164,8 @@ pub struct Rules {
     pub mate_edge: f64,
     pub hybrid_cost: f64,
     pub refusals: bool,
+    pub species_mate: bool,
+    pub tallies: bool,
     pub census: f64,
     pub census_link: f64,
     pub clade_min: i64,
@@ -321,6 +323,8 @@ impl Rules {
             mate_edge: num(named, "rules/mate_edge")?,
             hybrid_cost: num(named, "rules/hybrid_cost")?,
             refusals: flag(named, "rules/refusals")?,
+            species_mate: flag(named, "rules/species_mate")?,
+            tallies: flag(named, "rules/tallies")?,
             census: num(named, "rules/census")?,
             census_link: num(named, "rules/census_link")?,
             clade_min: int(named, "rules/clade_min")?,
@@ -478,6 +482,8 @@ impl Rules {
         out.put("rules/mate_edge", Array::scalar_f64(self.mate_edge));
         out.put("rules/hybrid_cost", Array::scalar_f64(self.hybrid_cost));
         out.put("rules/refusals", Array::from_bool(&[], &[self.refusals]));
+        out.put("rules/species_mate", Array::from_bool(&[], &[self.species_mate]));
+        out.put("rules/tallies", Array::from_bool(&[], &[self.tallies]));
         out.put("rules/census", Array::scalar_f64(self.census));
         out.put("rules/census_link", Array::scalar_f64(self.census_link));
         out.put("rules/clade_min", Array::scalar_i64(self.clade_min));

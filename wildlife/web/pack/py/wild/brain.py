@@ -621,6 +621,21 @@ class Mind:
                 "mode": mode}
 
     def _shown(self, r: dict[str, Any]) -> tuple[np.ndarray, list[float]] | None:
+        taught = r.get("taught")
+        if taught and taught.get("lesson", True) and self.kind == LEARNER and self.brain is not None:
+            # taught_words (a taught vocabulary): the listening lesson for a word just heard, else
+            # the naming lesson where a concept is salient (the action call)
+            if taught.get("hear_action") is not None and float(taught.get("listen", 0.0)) > 0.0:
+                targets = np.zeros((1, len(ACTIONS)))
+                targets[0, int(taught["hear_action"])] = 1.0
+                return targets, [float(taught["listen"])]
+            if taught.get("say") and float(taught.get("strength", 0.0)) > 0.0:
+                targets = np.zeros((1, len(ACTIONS)))
+                targets[0, CALL] = 1.0
+                return targets, [float(taught["strength"])]
+        return self._watching(r)
+
+    def _watching(self, r: dict[str, Any]) -> tuple[np.ndarray, list[float]] | None:
         """Watching (``rules.watching``): a young one that sees a parent is shown the parent's
         action of the moment (``observed``) with a weight (``observed_weight``: the gene
         ``imitate``, fading with its youth). The lesson its brain takes in the moment it lives
@@ -687,6 +702,15 @@ class Mind:
             young = 2.0 if self.moments < 1500 else 1.0
             if self.rng.random() < g["mimic"] * young / 2.0:
                 self.voice.tell(self.speaker.notes(heard))  # said back in its own voice
+        taught = r.get("taught") or {}
+        if taught.get("say") and self.said_for <= 0 and self.rng.random() < float(taught.get("strength", 0.0)):
+            notes = [int(v) for v in taught["say"]]  # taught_words: the concept's word, said now
+            self.said_from = "kept"  # the state the crate holds knows "records" and "kept"
+            self.voice.tell(notes)
+            self.saying, self.said_for = notes, len(notes)
+            self.boredom = 0.0
+            self.calls += 1
+            return notes
         urged = self.rng.random() < 0.05 * g["urge"] * self.boredom
         if (action == CALL or urged) and self.said_for <= 0:
             notes = self.said(observation) if observation is not None else []

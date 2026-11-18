@@ -308,6 +308,11 @@ pub fn request(s: &Named, prefix: &str) -> Result<Request, Error> {
         holding: f("holding")?,
         observed: s.i64(&format!("{prefix}.observed")).unwrap_or(-1),
         observed_weight: s.f64(&format!("{prefix}.observed_weight")).unwrap_or(0.0),
+        taught_say: s.f64s(&format!("{prefix}.taught_say")).map(|v| v.iter().map(|&x| x as i64).collect()).unwrap_or_default(),
+        taught_strength: s.f64(&format!("{prefix}.taught_strength")).unwrap_or(0.0),
+        taught_lesson: s.f64(&format!("{prefix}.taught_lesson")).ok().is_none_or(|v| v != 0.0),
+        taught_hear: s.f64(&format!("{prefix}.taught_hear")).map_or(-1, |v| v as i64),
+        taught_listen: s.f64(&format!("{prefix}.taught_listen")).unwrap_or(0.0),
     })
 }
 

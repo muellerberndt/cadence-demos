@@ -129,7 +129,22 @@ def request_of(r: Mapping[str, Any]) -> dict[str, Any]:
             "holding": (np.asarray(r["holding"], dtype=np.float64).reshape(-1)
                         if "holding" in r else np.zeros(4)),
             "observed": np.int64(r.get("observed", -1)),
-            "observed_weight": np.float64(r.get("observed_weight", 0.0))}
+            "observed_weight": np.float64(r.get("observed_weight", 0.0)),
+            **taught_of(r)}
+
+
+def taught_of(r: Mapping[str, Any]) -> dict[str, Any]:
+    """A request's taught word and lessons (the scenarios taught_words, born_calls) as the crate
+    reads them (``crate::senses::Request::taught_*``): none where the request carries none."""
+    t = r.get("taught") or {}
+    if not t:
+        return {}
+    hear = t.get("hear_action")
+    return {"taught_say": np.asarray(t.get("say", []), dtype=np.float64).reshape(-1),
+            "taught_strength": np.float64(t.get("strength", 0.0)),
+            "taught_lesson": np.float64(1.0 if t.get("lesson", True) else 0.0),
+            "taught_hear": np.float64(-1 if hear is None else int(hear)),
+            "taught_listen": np.float64(t.get("listen", 0.0))}
 
 
 def _seen(seen: Any) -> np.ndarray:
@@ -289,6 +304,15 @@ def batch_of(batch: list[Mapping[str, Any]]) -> dict[str, Any]:
     out["seen_width"] = np.array([row["seen"].shape[1] for row in rows], dtype=np.float64)
     out["observed"] = np.array([row["observed"] for row in rows], dtype=np.float64)
     out["observed_weight"] = np.array([row["observed_weight"] for row in rows], dtype=np.float64)
+    if any("taught_say" in row for row in rows):  # a word and its lessons (crate::herd::TAUGHT)
+        none = {"taught_say": np.zeros(0), "taught_strength": 0.0, "taught_lesson": 1.0, "taught_hear": -1.0,
+                "taught_listen": 0.0}
+        rows = [{**none, **row} for row in rows]
+        for field in ("taught_strength", "taught_lesson", "taught_hear", "taught_listen"):
+            out[field] = np.array([float(row[field]) for row in rows], dtype=np.float64)
+        parts = [np.asarray(row["taught_say"], dtype=np.float64).reshape(-1) for row in rows]
+        out["taught_say"] = np.concatenate(parts) if parts else np.zeros(0)
+        out["taught_say.at"] = np.concatenate([[0], np.cumsum([len(x) for x in parts])]).astype(np.int64)
     return out
 
 

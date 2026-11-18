@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Wild · Help</title>
+  <title>Wildlife · Help</title>
   <meta name="description" content="Small animals whose Cadence brains learn while they live, whose young watch and learn, and whose genes evolve.">
   <link rel="stylesheet" href="cadence-help.css">
   <script src="cadence-explain.js"></script>
 </head>
 <body>
-  <header class="help-bar"><span class="crumb">cadence / <b>Wild</b> / help</span><span class="spacer"></span><a href="./">Back to the demo</a></header>
+  <header class="help-bar"><span class="crumb">cadence / <b>Wildlife</b> / help</span><span class="spacer"></span><a href="./">Back to the demo</a></header>
   <main class="help">
-    <h1>Wild</h1>
+    <h1>Wildlife</h1>
     <p class="lede">A world of small animals seen from above: sand, tall grass, rocks, berry plants, and animals that walk, eat, call to each other, court, raise young and die. Each one is driven by a brain of its own.</p>
     <p class="shows"><b>What it shows about Cadence</b>Cadence brains learn during life. Every animal here has a Cadence brain with real memory and a real state, running in real time like the brain of a living being: it learns from what its own actions bring, the young of Evolution v2 watch a parent and learn from it, and the genes that shape body and brain pass to the young with small changes, so the animals that feed and survive leave their genes behind.</p>
     <nav class="toc" aria-label="On this page"><a href="#see">What you see</a><a href="#why">Why it matters</a><a href="#do">What you can do</a><a href="#how">How it works</a><a href="#numbers">The numbers</a><a href="#limits">Limits</a></nav>
@@ -25,13 +25,16 @@
     </ul>
 
     <h2 id="why">Why it matters</h2>
-    <p>Most neural networks are trained once and then frozen. A Cadence brain keeps learning while it acts, from its own experience, one moment at a time, with a memory that carries over from one moment to the next. Wild puts many such brains in one world and lets evolution work on the genes that build them: a body, its senses and its brain are inherited and varied, and life decides which survive. Learning within a life and evolution across lives happen together, as they do in animals. For a builder of games or robots this is a way to grow behaviour that nobody scripted.</p>
+    <p>Most neural networks are trained once and then frozen. A Cadence brain keeps learning while it acts, from its own experience, one moment at a time, with a memory that carries over from one moment to the next. Wildlife puts many such brains in one world and lets evolution work on the genes that build them: a body, its senses and its brain are inherited and varied, and life decides which survive. Learning within a life and evolution across lives happen together, as they do in animals. For a builder of games or robots this is a way to grow behaviour that nobody scripted.</p>
 
     <h2 id="do">What you can do</h2>
     <ul>
-      <li><b>Choose a scenario</b>: each card says what to watch for; a click runs it in this tab while you watch.</li>
-      <li><b>Customize</b> (on every card): the map's size, the animals at the start, and switches for hunters, seasons, night, poison, beasts and raids, and tornadoes, and the speed of life. Each setting has a question mark that says what it does. <b>Save as my scenario</b> keeps it in this browser as a card of its own; <b>Export</b> saves it as a small .json file, and <b>Import a scenario</b> opens one. In the browser a world holds about 300 animals on 80 by 80 m at most; a server runs larger ones.</li>
+      <li><b>Choose a scenario</b>: each card says what to watch for; a click asks where it runs: <b>This browser</b> (while you watch) or <b>Remote server</b> (also while nobody watches; with no server set up the choice is off and links to Settings). Every scenario runs in the browser; a large one runs slowly there, and the page says so before it starts.</li>
+      <li><b>Customize</b> (on every card): the map's size, the animals at the start, and switches for hunters, seasons, night, poison, beasts and raids, and tornadoes, and the speed of life. Each setting has a question mark that says what it does. <b>Save as my scenario</b> keeps it in this browser as a card of its own; <b>Export</b> saves it as a small .json file, and <b>Import a scenario</b> opens one. A browser tab runs a world at its own speed or faster up to about 120 animals on 80 by 80 m; a remote server runs larger ones at speed.</li>
       <li><b>Runs</b> (top bar): your worlds, in this browser and on your server, each with its world time, the animals alive and a small graph of them. <b>Watch</b>, <b>Pause</b>, <b>Resume</b>, <b>Export</b> and <b>Delete</b> each. In the browser one world runs at a time; pausing it, or opening another, keeps it in this browser to go back to later. On a server several run at once, also with the page closed; a paused one keeps its checkpoint and uses no CPU.</li>
+      <li><b>Species</b> (top bar): the species you saved from a world (Export, A species: the whole population or one clade, up to 24 animals with their genes and brains), imported or forked. Each has a name made from the animals' own syllables, with a dice for another; <b>Rename</b> changes it everywhere, in the Story and scoreboard of a world that carries it from its next line too. Open a species for its traits in plain words, how it lived, its words and their meanings, its line of forks and its Arena record; <b>Duplicate</b>, <b>Export</b>, <b>Import</b>, <b>Delete</b>, <b>Use in a new world</b>.</li>
+      <li><b>Species in a world</b>: before a world starts, under Customize, each slot is a species: a <b>New species</b> (the scenario's founders under a name of their own) or a fork of one from your library (a new species that remembers what it was forked from; the original stays). Up to four; with two or more each starts on its own part of the ground. The scoreboard names them; click a name to rename it.</li>
+      <li><b>Arena</b> (New world): two to four species from your library on one map, a scoreboard with a stream graph and champions, the Story of what passes between them, and the results with a <b>.match</b> file. The same species files, map and seed give the same match on every computer.</li>
       <li><b>Watch a replay</b>: cuts of things that happened in worlds like these (a word spreading, a raid, a tornado), played like a video: pause, speed, a timeline with a tick for each chapter, and <b>Next chapter</b>. Each chapter is a line the Story wrote when it happened; at a chapter the replay slows to the world's own clock.</li>
       <li><b>Speed</b>: 1x is the world's own clock; 2x to 20x; Max is as fast as the machine goes. For a server world the speed is set on the server.</li>
       <li><b>Story</b>: click a line to send the camera there. The Story button folds the sidebar away.</li>
@@ -39,7 +42,7 @@
       <li><b>Click an animal</b> to follow it. <b>Sound</b> (the speaker) lets you hear what the animal the camera follows says and hears, each word in the voice its body gives it; it starts with your first click on the page, and the page keeps your choice.</li>
       <li><b>Timeline</b> (a replay, or a world on a server): click to go to that moment.</li>
       <li><b>Export</b> saves the world as a population file (.wild) with every animal's genes and its brain as it is; <b>Import</b> opens one again, in the browser or on a server.</li>
-      <li><b>Settings</b> (the gear): the address and access key of a Wildlife compute server of your own (wildlife/server in the repository, a Docker container for AWS or any cloud, or a computer at home), and <b>Test</b>. A green dot and the server's cores and memory mean it is ready, and <b>Run on server</b> appears beside <b>Run here</b>; a failed test says why (unreachable, a wrong key, or an HTTPS page calling an HTTP server). The page tests it again at every load. Sound, captions and the Director are switched here too.</li>
+      <li><b>Settings</b> (the gear): the address and access key of a Wildlife compute server of your own (wildlife/server in the repository, a Docker container for any cloud machine or a computer at home), and <b>Test</b>. A green dot and the server's cores and memory mean it is ready, and the <b>Remote server</b> choice is active; a failed test says why (unreachable, a wrong key, or an HTTPS page calling an HTTP server). The page tests it again at every load. Sound, captions and the Director are switched here too.</li>
     </ul>
 
     <h2 id="how">How it works</h2>

@@ -403,6 +403,11 @@ pub fn make(given: &Map<String, Value>, defaults: &Value, seed: i64, minds: Opti
         b.i("extra/watching/of", vec![cap], vec![-1; cap]);
         b.i("extra/watching/copied", vec![cap], vec![-1; cap]);
     }
+    if rules.tallies {  // each animal's young born, kills, and the uid of the last that bit it
+        b.i("extra/tally/young", vec![cap], vec![0; cap]);
+        b.i("extra/tally/kills", vec![cap], vec![0; cap]);
+        b.i("extra/tally/by", vec![cap], vec![-1; cap]);
+    }
     if rules.census > 0.0 {
         b.i("extra/census/clade", vec![cap], vec![-1; cap]);
         for key in ["id", "from", "born", "count"] {
@@ -415,6 +420,7 @@ pub fn make(given: &Map<String, Value>, defaults: &Value, seed: i64, minds: Opti
 
     // -- the scenarios' state, in the order the rules name them (`setup`)
     let scenarios = rules.scenarios.clone();
+    let mut talked = false;  // taught_words and born_calls share the talk's state (`talk_setup`)
     for s in &scenarios {
         let name = s.name.as_str();
         let x = |key: &str| s.get(key);
@@ -502,6 +508,28 @@ pub fn make(given: &Map<String, Value>, defaults: &Value, seed: i64, minds: Opti
                 b.i(&format!("extra/{name}/at"), vec![n], vec![-1_000_000_000; n]);
             }
             "feast" => feast_setup(&mut b, &mut rng, s, &rules, &rocks, &caves, cap),
+            "tides" => tides_setup(&mut b, &mut rng, s, &rules, cap),
+            "arena" => {
+                // the standings' table, empty until the species are placed (`arena::place`)
+                b.i("extra/arena/table", vec![0, 6], vec![]);
+                b.i("extra/arena/contact", vec![0, 0], vec![]);
+                b.i("extra/arena/last_uid", vec![0], vec![]);
+                b.i("extra/arena/over", vec![2], vec![0, -1]);
+                b.i("extra/arena/who", vec![cap], vec![-1; cap]);
+                b.i("extra/arena/young", vec![cap], vec![0; cap]);
+                b.i("extra/arena/kills", vec![cap], vec![0; cap]);
+            }
+            "labyrinth" => labyrinth_setup(&mut b, &mut rng, s, &rules, cap),
+            "taught_words" | "born_calls" if !talked => {
+                talked = true;
+                let notes = super::consts::NOTES as usize;
+                b.i("extra/talk/owner", vec![cap], vec![-1; cap]);
+                b.i("extra/talk/heard_word", vec![cap, notes], vec![-1; cap * notes]);
+                for key in ["heard_from", "heard_at", "listened_at"] {
+                    b.i(&format!("extra/talk/{key}"), vec![cap], vec![-1; cap]);
+                }
+                b.i("extra/talk/said_at", vec![cap, 7], vec![-1; cap * 7]);
+            }
             _ => {}  // seasons, and a scenario of no state: `extra[NAME] = {}`
         }
     }
@@ -636,6 +664,110 @@ pub fn call_make(input: &Named) -> Result<Named, Error> {
     Ok(out)
 }
 
+/// `tides.setup`: the islands on a ring (the ring's turn; each island's distance and radius),
+/// the bridges' heights, the islands' food order, and the world's plants moved onto the islands
+/// by their food (an island, an angle and a distance each), in `wild/scenarios/tides.py`'s order
+/// and draws.
+fn tides_setup(b: &mut Builder, rng: &mut Pcg64, s: &super::rules::Scenario, rules: &Rules, cap: usize) {
+    let (width, height) = (rules.width, rules.height);
+    let n = (s.get("islands") as i64).max(2) as usize;
+    let side = if rules.width < rules.height { rules.width } else { rules.height };  // Python's min
+    let turn = rng.random() * 2.0 * PI;
+    let (mut cx, mut cy, mut cr) = (vec![0.0; n], vec![0.0; n], vec![0.0; n]);
+    for k in 0..n {
+        let a = turn + 2.0 * PI * k as f64 / n as f64;
+        let d = s.get("ring") * side * (0.9 + 0.2 * rng.random());
+        cr[k] = s.get("island_r") * (0.85 + 0.3 * rng.random());
+        cx[k] = width / 2.0 + d * np::cos(a);
+        cy[k] = height / 2.0 + d * np::sin(a);
+    }
+    let nb = if n == 2 { 1 } else { n };
+    let ba: Vec<i64> = (0..nb as i64).collect();
+    let bb: Vec<i64> = ba.iter().map(|&k| (k + 1) % n as i64).collect();
+    let mut heights = vec![0.0; nb];
+    for h in heights.iter_mut() {
+        *h = s.get("low_min") + (s.get("low_max") - s.get("low_min")) * rng.random();
+    }
+    let order: Vec<f64> = (0..n).map(|_| rng.random()).collect();
+    let first = np::argsort_stable(&order);
+    let ranks: Vec<f64> = np::argsort_stable(&first.iter().map(|&v| v as f64).collect::<Vec<_>>()).iter().map(|&v| v as f64).collect();
+    let food: Vec<f64> = ranks.iter().map(|&rank| s.get("richest") + (s.get("poorest") - s.get("richest")) * rank / ((n - 1).max(1)) as f64).collect();
+    let mut cum = vec![0.0; n];
+    let mut total = 0.0;
+    for k in 0..n {
+        total += food[k];
+        cum[k] = total;
+    }
+    let plants = b.columns["plant_x"].shape[0];
+    let (mut px, mut py) = (vec![0.0; plants], vec![0.0; plants]);
+    for q in 0..plants {
+        let u = rng.random() * cum[n - 1];
+        let j = cum.iter().filter(|&&c| c <= u).count().min(n - 1);
+        let a = rng.random() * 2.0 * PI;
+        let d = 0.85 * cr[j] * np::sqrt(rng.random());
+        px[q] = np::clip(cx[j] + d * np::cos(a), 0.5, width - 0.5);
+        py[q] = np::clip(cy[j] + d * np::sin(a), 0.5, height - 0.5);
+    }
+    for (name, v) in [("plant_x", px), ("plant_y", py)] {
+        if let Data::F64(old) = &mut b.columns.get_mut(name).expect("the plants' arrays").data {
+            *old = v;
+        }
+    }
+    let k = |name: &str| format!("extra/tides/{name}");
+    b.f(&k("cx"), vec![n], cx);
+    b.f(&k("cy"), vec![n], cy);
+    b.f(&k("cr"), vec![n], cr);
+    b.f(&k("food"), vec![n], food);
+    b.i(&k("ba"), vec![nb], ba);
+    b.i(&k("bb"), vec![nb], bb);
+    b.f(&k("height"), vec![nb], heights);
+    b.i(&k("open"), vec![nb], vec![0; nb]);
+    for (name, v) in [("who", -1), ("island", -1)] {
+        b.i(&k(name), vec![cap], vec![v; cap]);
+    }
+    b.f(&k("px"), vec![cap], vec![0.0; cap]);
+    b.f(&k("py"), vec![cap], vec![0.0; cap]);
+    for (name, v) in [("wet", -1), ("swam", 0), ("on", -1), ("gone", -1)] {
+        b.i(&k(name), vec![cap], vec![v; cap]);
+    }
+    b.i(&k("tally"), vec![9], vec![0; 9]);
+}
+
+/// A world of any preset started from species slots, made in the crate (`wild.slots.start`): the
+/// world of the slots' rules (``rules``, as `wild.slots.slot_rules` gives them), ``defaults`` and
+/// ``seed``, then the slots placed (`slots::place`, as `slots::read` reads them).
+pub fn call_species(input: &Named) -> Result<Named, Error> {
+    let text = |n: &str| super::named::text(input, n);
+    let given: Value = serde_json::from_str(&text("rules")?).map_err(|_| Error::Name)?;
+    let defaults: Value = serde_json::from_str(&text("defaults")?).map_err(|_| Error::Name)?;
+    let mut made = make(given.as_object().ok_or(Error::Name)?, &defaults, input.i64("seed")?, None)?;
+    let slots = super::slots::read(input)?;
+    super::slots::place(&mut made.world, &slots);
+    let mut out = Named::new();
+    made.world.write(&mut out, "");
+    super::named::put_text(&mut out, "record", &record(&made.world, &made.rules, made.garden, &json!([])));
+    super::named::put_text(&mut out, "counts", &made.world.log.counts.to_string());
+    Ok(out)
+}
+
+/// An arena's world made in the crate (`wild.arena.open_arena`): the world of the arena's rules
+/// (``rules``, as `wild.arena.arena_rules` gives them), ``defaults`` and ``seed``, then the species
+/// placed (`scenarios::arena::place`, the species as `scenarios::arena::samples` reads them).
+pub fn call_arena(input: &Named) -> Result<Named, Error> {
+    let text = |n: &str| super::named::text(input, n);
+    let given: Value = serde_json::from_str(&text("rules")?).map_err(|_| Error::Name)?;
+    let defaults: Value = serde_json::from_str(&text("defaults")?).map_err(|_| Error::Name)?;
+    let mut made = make(given.as_object().ok_or(Error::Name)?, &defaults, input.i64("seed")?, None)?;
+    let (samples, counts) = super::scenarios::arena::samples(input)?;
+    let cfg = made.world.rules.scenarios.iter().find(|s| s.name == "arena").cloned().ok_or(Error::Name)?;
+    super::scenarios::arena::place(&mut made.world, &cfg, &samples, &counts);
+    let mut out = Named::new();
+    made.world.write(&mut out, "");
+    super::named::put_text(&mut out, "record", &record(&made.world, &made.rules, made.garden, &json!([])));
+    super::named::put_text(&mut out, "counts", &made.world.log.counts.to_string());
+    Ok(out)
+}
+
 /// `feast.setup`: the feeding sites (a place clear of rocks and huts, apart from the others; a
 /// period and a first burst; plants around it, appended to the world's, unripe until the first
 /// burst) and the scenario's state, in `wild/scenarios/feast.py`'s order and draws.
@@ -754,4 +886,160 @@ fn feast_setup(b: &mut Builder, rng: &mut Pcg64, s: &super::rules::Scenario, rul
     for name in ["raid_t0", "raid_alive", "raid_in0", "raid_in5", "raid_kills", "raid_calls", "raid_gen"] {
         b.i(&k(name), vec![0], vec![]);
     }
+}
+
+/// A column of the builder grown at its end (`np.concatenate([a, more])`).
+fn grow(b: &mut Builder, name: &str, more: Data) {
+    let c = b.columns.get_mut(name).expect("an array the world holds");
+    match (&mut c.data, more) {
+        (Data::F64(v), Data::F64(w)) => { c.shape[0] += w.len(); v.extend(w); }
+        (Data::I64(v), Data::I64(w)) => { c.shape[0] += w.len(); v.extend(w); }
+        _ => unreachable!("an array of its own type"),
+    }
+}
+
+/// `labyrinth.setup`: the maze (the walk, the chamber, loops, tunnels and doors), its stones
+/// appended to the rocks, the corridor plants and the garden appended to the plants, the
+/// minotaurs' cells, and the scenario's state, in `wild/scenarios/labyrinth.py`'s order and draws.
+fn labyrinth_setup(b: &mut Builder, rng: &mut Pcg64, s: &super::rules::Scenario, rules: &Rules, cap: usize) {
+    use super::scenarios::labyrinth::{chamber, edges, in_cell, run, segment, DOOR, OPEN, TALLY_LEN, TUNNEL, WALL};
+    let n = s.get("cells") as i64 as usize;
+    let size = rules.width / n as f64;
+    let walls = edges(n);
+    let mut state = vec![WALL; walls.len()];
+    let index = |a: usize, c: usize| walls.iter().position(|&p| p == (a.min(c), a.max(c)));
+    let start = (rng.random() * (n * n) as f64) as usize;
+    let mut seen = vec![false; n * n];
+    seen[start] = true;
+    let mut stack = vec![start];
+    while let Some(&c) = stack.last() {
+        let (i, j) = (c % n, c / n);
+        let mut nbrs = Vec::new();
+        for (d, ok) in [(c + 1, i < n - 1), (c + n, j < n - 1), (c.wrapping_sub(1), i > 0), (c.wrapping_sub(n), j > 0)] {
+            if ok && !seen[d] {
+                nbrs.push(d);
+            }
+        }
+        if nbrs.is_empty() {
+            stack.pop();
+            continue;
+        }
+        let d = nbrs[(rng.random() * nbrs.len() as f64) as usize];
+        state[index(c, d).unwrap()] = OPEN;
+        seen[d] = true;
+        stack.push(d);
+    }
+    let goal = chamber(n);
+    for &a in &goal {
+        for &c in &goal {
+            if a < c {
+                if let Some(e) = walls.iter().position(|&p| p == (a, c)) {
+                    state[e] = OPEN;
+                }
+            }
+        }
+    }
+    let (loops, tunnels) = (s.get("loops"), s.get("tunnels"));
+    for e in 0..walls.len() {
+        if state[e] != WALL {
+            continue;
+        }
+        let u = rng.random();
+        if u < loops {
+            state[e] = OPEN;
+        } else if u < loops + tunnels {
+            state[e] = TUNNEL;
+        }
+    }
+    if s.get("doors") > 0.0 {
+        for e in 0..walls.len() {
+            if state[e] == OPEN && rng.random() < s.get("doors") {
+                state[e] = DOOR;
+            }
+        }
+    }
+    let (wall_r, spacing, gap) = (s.get("wall_r"), s.get("spacing"), s.get("tunnel_gap"));
+    let mut stones: Vec<(f64, f64)> = Vec::new();
+    for e in 0..walls.len() {
+        let (x0, y0, x1, y1) = segment(n, size, e);
+        if state[e] == WALL {
+            stones.extend(run(x0, y0, x1, y1, spacing));
+        } else if state[e] == TUNNEL {
+            let (mx, my) = ((x0 + x1) / 2.0, (y0 + y1) / 2.0);
+            let half = gap / 2.0 + wall_r;
+            let (ux, uy) = ((x1 - x0) / size, (y1 - y0) / size);
+            stones.extend(run(x0, y0, mx - ux * half, my - uy * half, spacing));
+            stones.extend(run(mx + ux * half, my + uy * half, x1, y1, spacing));
+        }
+    }
+    let doors: Vec<usize> = (0..walls.len()).filter(|&e| state[e] == DOOR).collect();
+    let first_door_rock = b.columns["rock_x"].shape[0] + stones.len();
+    let (mut door_first, mut door_count, mut home) = (Vec::new(), Vec::new(), Vec::new());
+    for &e in &doors {
+        let (x0, y0, x1, y1) = segment(n, size, e);
+        let row = run(x0, y0, x1, y1, spacing);
+        door_first.push((first_door_rock + home.len()) as i64);
+        door_count.push(row.len() as i64);
+        home.extend(row);
+    }
+    let all: Vec<(f64, f64)> = stones.iter().chain(home.iter()).copied().collect();
+    grow(b, "rock_x", Data::F64(all.iter().map(|p| p.0).collect()));
+    grow(b, "rock_y", Data::F64(all.iter().map(|p| p.1).collect()));
+    grow(b, "rock_r", Data::F64(vec![wall_r; all.len()]));
+    let mut plants: Vec<(f64, f64)> = Vec::new();
+    for c in 0..n * n {
+        if goal.contains(&c) {
+            continue;
+        }
+        if rng.random() < s.get("corridor") {
+            plants.push(in_cell(rng, c, n, size, wall_r));
+        }
+    }
+    let garden_first = (b.columns["plant_x"].shape[0] + plants.len()) as i64;
+    let garden = s.get("garden") as i64;
+    for k in 0..garden as usize {
+        plants.push(in_cell(rng, goal[k % goal.len()], n, size, wall_r));
+    }
+    let added = plants.len();
+    grow(b, "plant_x", Data::F64(plants.iter().map(|p| p.0).collect()));
+    grow(b, "plant_y", Data::F64(plants.iter().map(|p| p.1).collect()));
+    grow(b, "plant_kind", Data::I64(vec![0; added]));
+    grow(b, "plant_energy", Data::F64(vec![rules.plant_energy[0]; added]));
+    grow(b, "plant_ripe_at", Data::I64(vec![0; added]));
+    let mut exits = vec![0i64; n * n];
+    for (e, &(a, c)) in walls.iter().enumerate() {
+        if state[e] != WALL {
+            exits[a] += 1;
+            exits[c] += 1;
+        }
+    }
+    let m = s.get("minotaurs") as i64 as usize;
+    let mcell: Vec<i64> = (0..m).map(|_| (rng.random() * (n * n) as f64) as i64).collect();
+    let k = |name: &str| format!("extra/labyrinth/{name}");
+    let e2 = 2 * walls.len();
+    b.i(&k("state"), vec![walls.len()], state);
+    b.i(&k("exits"), vec![n * n], exits);
+    b.i(&k("goal"), vec![goal.len()], goal.iter().map(|&c| c as i64).collect());
+    b.i(&k("garden"), vec![2], vec![garden_first, garden]);
+    b.i(&k("doors"), vec![doors.len()], doors.iter().map(|&e| e as i64).collect());
+    b.i(&k("door_first"), vec![doors.len()], door_first);
+    b.i(&k("door_count"), vec![doors.len()], door_count);
+    b.f(&k("door_x"), vec![home.len()], home.iter().map(|p| p.0).collect());
+    b.f(&k("door_y"), vec![home.len()], home.iter().map(|p| p.1).collect());
+    b.i(&k("door_open"), vec![doors.len()], vec![0; doors.len()]);
+    b.i(&k("tunnel_used"), vec![walls.len()], vec![0; walls.len()]);
+    b.f(&k("mx"), vec![m], mcell.iter().map(|&c| ((c % n as i64) as f64 + 0.5) * size).collect());
+    b.f(&k("my"), vec![m], mcell.iter().map(|&c| ((c / n as i64) as f64 + 0.5) * size).collect());
+    b.f(&k("mh"), vec![m], vec![0.0; m]);
+    b.i(&k("mcell"), vec![m], mcell.clone());
+    b.i(&k("mnext"), vec![m], mcell);
+    b.i(&k("mprev"), vec![m], vec![-1; m]);
+    b.i(&k("mrest"), vec![m], vec![0; m]);
+    for (name, v) in [("who", -1), ("cell", -1), ("reached", 0), ("left_at", -1), ("exp", -1), ("dead_since", -1), ("told", 0), ("streak", 0)] {
+        b.i(&k(name), vec![cap], vec![v; cap]);
+    }
+    b.b(&k("used"), vec![cap, e2], vec![false; cap * e2]);
+    b.i(&k("tally"), vec![TALLY_LEN], vec![0; TALLY_LEN]);
+    b.i(&k("gen_n"), vec![8], vec![0; 8]);
+    b.i(&k("gen_sum"), vec![8], vec![0; 8]);
 }

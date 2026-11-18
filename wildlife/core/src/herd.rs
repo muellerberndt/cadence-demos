@@ -257,6 +257,9 @@ pub const FIELDS: [&str; 11] = ["near", "colour", "ears", "heard", "body", "pose
 /// with the world's rule seen_looks) and watching's parent's action (-1 for none) and the
 /// lesson's weight. A batch without them takes their defaults (4, -1, 0).
 pub const MORE: [&str; 3] = ["seen_width", "observed", "observed_weight"];
+/// A word and its lessons (`Request::taught_*`): one number an animal each, and the words as one
+/// run with where each begins (`taught_say.at`). A batch without them gives none.
+pub const TAUGHT: [&str; 4] = ["taught_strength", "taught_lesson", "taught_hear", "taught_listen"];
 
 pub fn requests(s: &Named) -> Result<Vec<Request>, Error> {
     let uids = s.i64s("uid")?;
@@ -280,6 +283,28 @@ pub fn requests(s: &Named) -> Result<Vec<Request>, Error> {
             more.insert(field, v);
         }
     }
+    for field in TAUGHT {
+        if s.has(field) {
+            let v = s.f64s(field)?;
+            if v.len() != n {
+                return Err(Error::Shape(field.to_string()));
+            }
+            more.insert(field, v);
+        }
+    }
+    let say = if s.has("taught_say") {
+        let data = s.f64s("taught_say")?;
+        let at = s.i64s("taught_say.at")?;
+        if at.len() != n + 1 || at.windows(2).any(|w| w[1] < w[0]) || at[0] < 0 || at[n] as usize > data.len() {
+            return Err(Error::Shape("taught_say.at".into()));
+        }
+        Some((data, at))
+    } else {
+        None
+    };
+    let said = |k: usize| -> Vec<i64> {
+        say.as_ref().map_or(Vec::new(), |(data, at)| data[at[k] as usize..at[k + 1] as usize].iter().map(|&v| v as i64).collect())
+    };
     let one = |field: &str, k: usize, default: f64| more.get(field).map_or(default, |v| v[k]);
     let take = |field: &str, k: usize| -> Vec<f64> {
         let (data, at) = &runs[field];
@@ -301,6 +326,9 @@ pub fn requests(s: &Named) -> Result<Vec<Request>, Error> {
             heard: take("heard", k), body: take("body", k), reward: reward[0], pose: [pose[0], pose[1], pose[2]],
             rays: take("rays", k), seen, seen_width, sounds: take("sounds", k), holding: take("holding", k),
             observed: one("observed", k, -1.0) as i64, observed_weight: one("observed_weight", k, 0.0),
+            taught_say: said(k), taught_strength: one("taught_strength", k, 0.0),
+            taught_lesson: one("taught_lesson", k, 1.0) != 0.0, taught_hear: one("taught_hear", k, -1.0) as i64,
+            taught_listen: one("taught_listen", k, 0.0),
         })
     }).collect()
 }

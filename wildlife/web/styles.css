@@ -271,3 +271,129 @@ body.minimal .r3d-toggle { display: none !important; }
 #minimal .m-replay-card b, #minimal .m-replay-card span { padding: 0 10px; }
 #minimal .m-replay-card .m-len { color: var(--ice); font-size: 11px; }
 #minimal .m-tag.replay { color: var(--gold); border-color: rgba(242, 193, 78, .5); }
+/* the first visit's tour (tour.js) */
+.tour { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.tour[hidden] { display: none; }
+.tour-ring { position: fixed; border: 2px solid var(--gold); border-radius: 12px; box-shadow: 0 0 0 9999px rgba(5, 7, 11, .45); transition: all .25s; }
+.tour-ring[hidden] { display: none; }
+.tour-card { position: fixed; pointer-events: auto; background: var(--panel); border: 1px solid rgba(242, 193, 78, .6); border-radius: 12px; padding: 12px 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45); transition: left .25s, top .25s; }
+.tour-step { color: var(--dim); font-size: 11px; margin-bottom: 4px; }
+.tour-title { font-size: 15px; }
+.tour-text { margin: 6px 0 10px; line-height: 1.45; color: var(--ink); }
+.tour-acts { display: flex; gap: 6px; align-items: center; }
+/* the gear and its server dot; settings; the runs panel; the scenario cards' Customize; the settings form */
+#minimal .m-gear { position: relative; display: inline-flex; align-items: center; padding: 4px 7px; }
+#minimal .m-gear svg { width: 17px; height: 17px; }
+#minimal .m-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--line); flex: none; }
+#minimal .m-dot.ok { background: #3fc1a5; box-shadow: 0 0 6px rgba(63, 193, 165, .7); }
+#minimal .m-dot.bad { background: #e5484d; }
+#minimal .m-dot.wait { background: #f2c14e; }
+#minimal .m-gear .m-dot { position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; }
+#minimal .m-gear .m-dot[hidden] { display: none; }
+#minimal .m-sub { margin: 14px 0 4px; font-size: 14px; }
+#minimal .m-sub .m-dim { font-weight: 400; }
+#minimal .m-server-state { display: flex; gap: 8px; align-items: baseline; margin: 0 0 6px; line-height: 1.4; }
+#minimal .m-switches { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0; }
+#minimal .m-switch { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+#minimal .m-switch input { accent-color: var(--gold); width: 16px; height: 16px; margin: 0; }
+#minimal .m-cardw { position: relative; display: flex; }
+#minimal .m-cardw .m-card { flex: 1; padding-bottom: 34px; }
+#minimal .m-card-acts { position: absolute; left: 64px; right: 8px; bottom: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+#minimal .m-tweak { font-size: 11px; padding: 2px 8px; border-radius: 8px; color: var(--dim); }
+#minimal .m-tweak:hover { color: var(--ink); border-color: var(--gold); }
+#minimal .m-mine .m-card { border-color: rgba(242, 193, 78, .45); }
+#minimal .m-import-card { display: flex; flex-direction: column; gap: 4px; justify-content: center; padding: 10px; border: 1px dashed var(--line); border-radius: 10px; cursor: pointer; min-height: 72px; }
+#minimal .m-import-card span { color: var(--dim); font-size: 12px; }
+#minimal .m-import-card:hover { border-color: var(--gold); }
+#minimal .m-pick-note { margin: 10px 0 0; }
+#minimal .m-pick-note[hidden], #minimal .m-where-box[hidden], #minimal .m-custom[hidden] { display: none; }
+#minimal .m-where-box { display: flex; flex-direction: column; gap: 12px; }
+#minimal .m-where-foot { display: flex; justify-content: space-between; gap: 8px; }
+#minimal .m-custom { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+#minimal .m-custom-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px 16px; }
+#minimal .m-field { display: flex; flex-direction: column; gap: 4px; color: var(--dim); font-size: 12px; }
+#minimal .m-field input, #minimal .m-field select, #minimal .m-custom-acts input { font: inherit; font-size: 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; min-width: 0; }
+#minimal .m-field input { width: 100px; }
+#minimal .m-inline { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); }
+#minimal .m-custom-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#minimal .m-custom-acts input { flex: 1 1 180px; }
+#minimal #m-c-note { margin: 4px 0 10px; }
+#minimal .m-spark { width: 96px; height: 24px; flex: none; }
+#minimal .m-row > div:first-child { flex: 1 1 240px; }
+#minimal #m-worlds-note a, #minimal .m-power a { color: var(--ice); }
+#minimal #m-runs-new { margin-left: auto; }
+#minimal .m-place:disabled { opacity: .5; cursor: not-allowed; }
+@media (max-width: 640px) { #minimal .m-card-acts { left: 8px; } #minimal .m-row .m-acts { flex-wrap: wrap; } }
+/* the species library, the slots, renames */
+#minimal .m-lib-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+#minimal .m-lib-grid[hidden], #minimal .m-lib-inspect[hidden] { display: none; }
+#minimal .m-sp-card { display: flex; gap: 10px; align-items: center; text-align: left; padding: 8px 10px; border-radius: 10px; }
+#minimal .m-sp-card canvas { width: 96px; height: 60px; flex: none; background: rgba(255, 255, 255, .03); border-radius: 8px; }
+#minimal .m-sp-card > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#minimal .m-sp-card b { font-size: 15px; }
+#minimal .m-sp-card:hover { border-color: var(--gold); }
+#minimal .m-badge { font-style: normal; font-size: 10px; color: var(--ice); border: 1px solid rgba(125, 183, 255, .5); border-radius: 8px; padding: 0 6px; vertical-align: middle; }
+#minimal .m-sp-top { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+#minimal .m-sp-top canvas { width: 160px; height: 100px; background: rgba(255, 255, 255, .03); border-radius: 10px; }
+#minimal .m-sp-name { flex: 1 1 260px; }
+#minimal .m-sp-name input { font-size: 18px; width: 220px; }
+#minimal .m-sp-acts { margin: 12px 0; flex-wrap: wrap; }
+#minimal .m-sp-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+#minimal .m-sp-cols h3 { margin: 10px 0 4px; font-size: 13px; color: var(--dim); }
+#minimal .m-sp-cols ul, #minimal .m-tree { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.5; }
+#minimal .m-dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 10px; margin: 0; font-size: 13px; }
+#minimal .m-dl dt { color: var(--dim); }
+#minimal .m-dl dd { margin: 0; }
+#minimal .m-words li span { color: var(--gold); }
+#minimal .m-tree { list-style: none; padding: 0; }
+#minimal .m-tree li::before { content: '└ '; color: var(--dim); }
+#minimal .m-tree li:first-child::before { content: ''; }
+#minimal .m-tree .m-here { color: var(--gold); font-weight: 600; }
+#minimal .m-dice { padding: 2px 7px; line-height: 1.2; }
+#minimal .m-slots { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+#minimal .m-slots-head { display: flex; gap: 8px; align-items: baseline; }
+#minimal .m-slot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#minimal .m-slot select, #minimal .m-slot input, #minimal .m-rename-in { font: inherit; font-size: 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; }
+#minimal .m-slot input { width: 150px; }
+#minimal #m-slot-add { align-self: flex-start; }
+#minimal #m-slot-add[hidden] { display: none; }
+#minimal .m-rename { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: text; text-align: left; flex: 1; }
+#minimal .m-rename:hover { text-decoration: underline dotted; }
+#minimal .m-rename-in { width: 110px; padding: 2px 6px; font-size: 12px; }
+#minimal .m-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+#minimal #m-score-stream[hidden], #minimal #m-champs-head[hidden] { display: none; }
+/* the arena and species worlds: the scoreboard (top left, over the world), the pick, the results */
+#minimal .m-score { position: fixed; left: 12px; top: 52px; z-index: 12; width: 250px; max-height: calc(100vh - 120px); overflow: auto;
+  background: rgba(14, 18, 27, .88); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+#minimal .m-score[hidden] { display: none; }
+#minimal .m-score-head { display: flex; justify-content: space-between; align-items: baseline; }
+#minimal .m-score-row { display: flex; align-items: center; gap: 8px; }
+#minimal .m-score-row.out { opacity: .5; }
+#minimal .m-score-row span { flex: 1; }
+#minimal .m-score canvas { width: 100%; height: 56px; }
+#minimal .m-score ol { margin: 0; padding: 0; list-style: none; }
+#minimal .m-score ol button { display: flex; gap: 6px; align-items: center; width: 100%; text-align: left; border: 0; background: none; padding: 2px 0; font-size: 12px; }
+#minimal .m-arena-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+#minimal .m-arena-pick[hidden] { display: none; }
+#minimal .m-arena-col { display: flex; flex-direction: column; gap: 8px; }
+#minimal .m-arena-col h3 { margin: 0; font-size: 14px; }
+#minimal .m-arena-col label { display: flex; gap: 8px; align-items: center; color: var(--dim); }
+#minimal .m-arena-col select, #minimal .m-arena-col input, #minimal .m-species-form select, #minimal .m-species-form input { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; }
+#minimal .m-species-list { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; }
+#minimal .m-species { display: grid; grid-template-columns: 12px 1fr; column-gap: 8px; text-align: left; padding: 6px 8px; border-radius: 8px; align-items: center; }
+#minimal .m-species span { grid-column: 2; }
+#minimal .m-chosen { display: flex; flex-wrap: wrap; gap: 6px; min-height: 30px; }
+#minimal .m-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 14px; padding: 2px 4px 2px 8px; }
+#minimal .m-chip button { border: 0; background: none; padding: 0 4px; }
+#minimal .m-standings { margin: 6px 0 10px; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+#minimal .m-standings li { display: list-item; }
+#minimal .m-standings b { margin: 0 6px; }
+#minimal .m-species-form { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+#minimal .m-species-form[hidden] { display: none; }
+#minimal .m-species-form label { display: flex; gap: 8px; align-items: center; color: var(--dim); flex-wrap: wrap; }
+#minimal .m-add { align-self: flex-start; }
+@media (max-width: 700px) { #minimal .m-arena-pick { grid-template-columns: 1fr; } #minimal .m-score { width: 200px; } }
+.m-tipnote { position: fixed; z-index: 60; background: #1b2130; color: #e8ecf3; border: 1px solid #39425a; border-radius: 8px; padding: 4px 8px; font-size: 12px; line-height: 1.35; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
+.m-tipnote[hidden] { display: none; }
+#minimal .m-tourb { padding: 2px 9px; border-radius: 12px; }

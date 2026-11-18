@@ -115,6 +115,8 @@ impl World {
         let flying: Vec<bool> = self.f("item_vx").iter().zip(self.f("item_vy")).map(|(&a, &b)| np::hypot(a, b) > 0.0).collect();
         let eyes = self.eyes();
         let v2 = r.v2_genes || r.watching || self.columns.contains_key("extra/census/clade");
+        let lineage = self.columns.contains_key("extra/lineage/of");
+        let tally = self.columns.contains_key("extra/tally/young");
         let living = self.living();
         let make = |s: usize| -> Value {
             let calling = self.i("calling");
@@ -146,6 +148,18 @@ impl World {
                     a.extend(more);
                 }
             }
+            if lineage {
+                if let Value::Object(a) = &mut animal {
+                    a.insert("sp".into(), json!(self.i("extra/lineage/of")[s]));
+                }
+            }
+            if tally {
+                if let Value::Object(a) = &mut animal {
+                    a.insert("raised".into(), json!(self.i("extra/tally/young")[s]));
+                    a.insert("kills".into(), json!(self.i("extra/tally/kills")[s]));
+                    a.insert("born".into(), json!(self.i("born")[s]));
+                }
+            }
             animal
         };
         // each animal's part on the herd's threads natively (a frame of hundreds of animals in a
@@ -175,6 +189,11 @@ impl World {
         if self.columns.contains_key("extra/census/clade") {
             if let (Value::Object(f), Value::Object(more)) = (&mut frame, self.v2_world()) {
                 f.extend(more);
+            }
+        }
+        if lineage {
+            if let Value::Object(f) = &mut frame {
+                f.insert("lineages".into(), self.lineages());
             }
         }
         Ok(frame)
@@ -213,6 +232,20 @@ impl World {
             out.insert("copied".into(), json!(if copied >= 0 { ACTIONS[copied as usize] } else { "" }));
         }
         Value::Object(out)
+    }
+
+    /// `page.lineages`: the species of the world's animals (``extra/lineage``): each one's id
+    /// (12 hex), name and hue, in the order an animal's ``sp`` counts them.
+    fn lineages(&self) -> Value {
+        let (ids, hues, names) = (self.i("extra/lineage/id"), self.f("extra/lineage/hue"), self.i("extra/lineage/name"));
+        let width = if ids.is_empty() { 0 } else { names.len() / ids.len() };
+        Value::Array((0..ids.len()).map(|k| {
+            let name: String = names[k * width..(k + 1) * width].iter().filter(|&&c| c > 0)
+                .filter_map(|&c| char::from_u32(c as u32)).collect();
+            let parent = self.i("extra/lineage/parent")[k];
+            json!({"id": format!("{:012x}", ids[k]), "name": name, "hue": round_to(hues[k], 3),
+                   "parent": if parent != 0 { json!(format!("{:012x}", parent)) } else { Value::Null }})
+        }).collect())
     }
 
     /// `page.v2_world`: the clades the last census found (each living clade's id, name, count,
@@ -292,6 +325,9 @@ impl World {
                                    "reach": cfg.get("reach")}})
             }
             "feast" => super::scenarios::feast::draw(self, cfg),
+            "tides" => super::scenarios::tides::draw(self, cfg),
+            "arena" => super::scenarios::arena::draw(self, cfg),
+            "labyrinth" => super::scenarios::labyrinth::draw(self, cfg),
             _ => return None,
         })
     }

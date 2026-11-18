@@ -697,6 +697,27 @@ pub struct Sensed {
     /// lesson's weight; empty without the rule.
     pub observed: Vec<i64>,
     pub observed_weight: Vec<f64>,
+    /// With the scenarios taught_words or born_calls: each animal's word and lessons
+    /// (`world::scenarios::talk`); empty without them.
+    pub taught: Vec<Taught>,
+}
+
+/// A word to say and its lessons (`wild.sim`'s request ``taught``): the word's notes (empty for
+/// none), the probability it is said now and the naming lesson's weight, whether a lesson goes
+/// with it, the response to a word heard (-1 for none) and its weight.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Taught {
+    pub say: Vec<i64>,
+    pub strength: f64,
+    pub lesson: bool,
+    pub hear: i64,
+    pub listen: f64,
+}
+
+impl Default for Taught {
+    fn default() -> Taught {
+        Taught { say: Vec::new(), strength: 0.0, lesson: true, hear: -1, listen: 0.0 }
+    }
 }
 
 /// The looks of a body the eyes take with `rules.seen_looks` (`World.looks`).
@@ -868,8 +889,12 @@ impl World {
             }
         }
         for s in &r.scenarios {
-            if s.name == "herd" || s.name == "feast" {
-                let b = if s.name == "herd" { herd_bodies(self, s) } else { super::scenarios::feast::bodies(self, s) };
+            if s.name == "herd" || s.name == "feast" || s.name == "labyrinth" {
+                let b = match s.name.as_str() {
+                    "herd" => herd_bodies(self, s),
+                    "feast" => super::scenarios::feast::bodies(self, s),
+                    _ => super::scenarios::labyrinth::bodies(self, s),
+                };
                 hunters.x.extend(b.x);
                 hunters.y.extend(b.y);
                 hunters.r.extend(b.r);
@@ -1079,6 +1104,8 @@ impl World {
                     "tornado" => tornado_sense(self, &slots, &mut view, s),
                     "herd" => herd_sense(self, &slots, &mut view, s),
                     "feast" => super::scenarios::feast::sense(self, &slots, &mut view, s),
+                    "tides" => super::scenarios::tides::sense(self, &slots, &mut view, s),
+                    "labyrinth" => super::scenarios::labyrinth::sense(self, &slots, &mut view, s),
                     _ => {}
                 }
             }
@@ -1162,7 +1189,7 @@ impl World {
         }
         Ok(Sensed {
             slots: slots.iter().map(|&s| s as i64).collect(), uids, near: c.near, colour, ears, heard, body,
-            reward, pose, rays, seen, sounds, hits: c.hits, holding, observed, observed_weight,
+            reward, pose, rays, seen, sounds, hits: c.hits, holding, observed, observed_weight, taught: Vec::new(),
             seen_width: if self.rules.seen_looks { 5 + LOOKS } else { 5 },
         })
     }
@@ -1197,6 +1224,11 @@ impl Sensed {
             seen_width: self.seen_width - 1,  // a request's rows carry no row number
             observed: self.observed.get(i).copied().unwrap_or(-1),
             observed_weight: self.observed_weight.get(i).copied().unwrap_or(0.0),
+            taught_say: self.taught.get(i).map_or(Vec::new(), |t| t.say.clone()),
+            taught_strength: self.taught.get(i).map_or(0.0, |t| t.strength),
+            taught_lesson: self.taught.get(i).is_none_or(|t| t.lesson),
+            taught_hear: self.taught.get(i).map_or(-1, |t| t.hear),
+            taught_listen: self.taught.get(i).map_or(0.0, |t| t.listen),
         }).collect()
     }
 
@@ -1255,6 +1287,20 @@ pub fn batch(requests: &[Request], out: &mut Named, prefix: &str) {
     out.put(&format!("{prefix}seen_width"), Array::from_f64(&[n], &more(|r| r.seen_width as f64)));
     out.put(&format!("{prefix}observed"), Array::from_f64(&[n], &more(|r| r.observed as f64)));
     out.put(&format!("{prefix}observed_weight"), Array::from_f64(&[n], &more(|r| r.observed_weight)));
+    if requests.iter().any(|r| r.taught()) {  // a word and its lessons (crate::herd::TAUGHT)
+        out.put(&format!("{prefix}taught_strength"), Array::from_f64(&[n], &more(|r| r.taught_strength)));
+        out.put(&format!("{prefix}taught_lesson"), Array::from_f64(&[n], &more(|r| if r.taught_lesson { 1.0 } else { 0.0 })));
+        out.put(&format!("{prefix}taught_hear"), Array::from_f64(&[n], &more(|r| r.taught_hear as f64)));
+        out.put(&format!("{prefix}taught_listen"), Array::from_f64(&[n], &more(|r| r.taught_listen)));
+        let mut data = Vec::new();
+        let mut at = vec![0i64];
+        for r in requests {
+            data.extend(r.taught_say.iter().map(|&v| v as f64));
+            at.push(data.len() as i64);
+        }
+        out.put(&format!("{prefix}taught_say"), Array::from_f64(&[data.len()], &data));
+        out.put(&format!("{prefix}taught_say.at"), Array::from_i64(&[n + 1], &at));
+    }
 }
 
 /// The sense pass on named arrays: the world, ``slots`` (the slots due; every living one where

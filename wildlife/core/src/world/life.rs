@@ -134,6 +134,10 @@ impl World {
             if !(0.6 < x && x < w - 0.6 && 0.6 < y && y < h - 0.6) {
                 continue;
             }
+            if !self.on_land(x, y) {
+                // a scenario's ground no body is put on (the sea)
+                continue;
+            }
             let clear = (0..bx.len()).all(|k| {
                 let (dx, dy) = (x - bx[k], y - by[k]);
                 dx * dx + dy * dy >= reach[k]
@@ -182,6 +186,30 @@ impl World {
             };
             let clade = bearer.map_or(-1, |k| self.i("extra/census/clade")[k]);
             self.i_mut("extra/census/clade")[slot] = clade;
+        }
+        if self.columns.contains_key("extra/lineage/of") {  // a young one is of its bearer's lineage
+            let bearer = if parent >= 0 {
+                let (alive, uid) = (self.b("alive"), self.i("uid"));
+                (0..alive.len()).find(|&k| alive[k] && uid[k] == parent)
+            } else {
+                None
+            };
+            let lineage = bearer.map_or(-1, |k| self.i("extra/lineage/of")[k]);
+            self.i_mut("extra/lineage/of")[slot] = lineage;
+        }
+        if self.columns.contains_key("extra/tally/young") {  // its own tallies from nothing; one more young for its bearer
+            let bearer = if parent >= 0 {
+                let (alive, uid) = (self.b("alive"), self.i("uid"));
+                (0..alive.len()).find(|&k| alive[k] && uid[k] == parent)
+            } else {
+                None
+            };
+            if let Some(k) = bearer {
+                self.i_mut("extra/tally/young")[k] += 1;
+            }
+            self.i_mut("extra/tally/young")[slot] = 0;
+            self.i_mut("extra/tally/kills")[slot] = 0;
+            self.i_mut("extra/tally/by")[slot] = -1;
         }
         self.b_mut("alive")[slot] = true;
         let uid = self.next_uid;
@@ -264,6 +292,14 @@ impl World {
         self.log.died(cause);
         let age = ((tick - self.i("born")[slot]) as f64) * dt;
         self.log.age(age);
+        if self.columns.contains_key("extra/tally/by") && cause == "killed" && self.i("extra/tally/by")[slot] >= 0 {
+            // the killer's kill
+            let by = self.i("extra/tally/by")[slot];
+            let (alive, uid) = (self.b("alive"), self.i("uid"));
+            if let Some(k) = (0..alive.len()).find(|&k| alive[k] && uid[k] == by) {
+                self.i_mut("extra/tally/kills")[k] += 1;
+            }
+        }
         let (x, y) = (self.f("x")[slot], self.f("y")[slot]);
         self.log.event(vec![("what", json!("death")), ("uid", json!(self.i("uid")[slot])), ("cause", json!(cause)),
                             ("heading", json!(self.f("heading")[slot])), ("slot", json!(slot)),
@@ -413,6 +449,11 @@ fn mating(world: &mut World, slots: &[usize], actions: &[i64], r: &Rules) {
             if world.kin(a, b) > r.kin || world.i("species")[a] != world.i("species")[b] {
                 continue;
             }
+            if !r.species_mate && lineages_apart(world, a, b) {  // two species: no young
+                world.log.add("refused", 1);
+                refused(world, a, b, "species", r);
+                break;
+            }
             if r.mate_distance > 0.0 {  // a genome too far bears no young with it
                 let chance = compatible(world, a, b, r);
                 if chance < 1.0 && world.rng.random() >= chance {
@@ -495,6 +536,13 @@ fn bear_pair(world: &mut World, a: usize, b: usize, r: &Rules) {
         let partner = world.i("uid")[other];
         world.i_mut("parent2")[slot] = partner;
         world.partner_of_last(partner);
+        if lineages_apart(world, a, b) {
+            // young of two species: rare, and told
+            let (la, lb) = (world.i("extra/lineage/of")[a], world.i("extra/lineage/of")[b]);
+            let (uid, x, y) = (world.i("uid")[slot], world.f("x")[slot], world.f("y")[slot]);
+            world.log.event(vec![("what", json!("hybrid")), ("uid", json!(uid)), ("a", json!(la)), ("b", json!(lb)),
+                                 ("x", json!(x)), ("y", json!(y))]);
+        }
     }
     world.f_mut("joy")[a] += r.joy;
     world.f_mut("joy")[b] += r.joy;
@@ -531,6 +579,7 @@ fn breed(world: &mut World, s: usize, r: &Rules) {
             o != s && alive[o] && minds[o] == mind && np::hypot(x[o] - xs, y[o] - ys) <= r.partner
                 && energy[o] >= 0.5 * world.store(o)
                 && (r.mate_distance <= 0.0 || compatible(world, s, o, r) > 0.0)  // one it could bear young with
+                && (r.species_mate || !lineages_apart(world, s, o))  // and of its own species
         })
     };
     if r.bud_alone > 0.0 {  // it bears alone only after a long time with no partner near
@@ -615,6 +664,15 @@ fn compatible(world: &World, a: usize, b: usize, r: &Rules) -> f64 {
         return 1.0;
     }
     if d >= r.mate_distance { 0.0 } else { (r.mate_distance - d) / (r.mate_distance - edge) }
+}
+
+/// `_lineages_apart`: whether two bodies are of two lineages (two species from files).
+pub fn lineages_apart(world: &World, a: usize, b: usize) -> bool {
+    if !world.columns.contains_key("extra/lineage/of") {
+        return false;
+    }
+    let of = world.i("extra/lineage/of");
+    of[a] >= 0 && of[b] >= 0 && of[a] != of[b]
 }
 
 /// `_refused`: a courtship refused is an event (``refusals``).

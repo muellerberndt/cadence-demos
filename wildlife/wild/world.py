@@ -219,6 +219,8 @@ class Rules:
     mate_edge: float = 0.3  # the share of mate_distance over which the chance of young falls to 0
     hybrid_cost: float = 0.5  # young of distant parents start weaker: x (1 - cost (d / mate_distance)^2)
     refusals: bool = False  # each courtship refused is an event (incompatible, choosy, unwilling)
+    species_mate: bool = True  # bodies of two lineages (species from files, extra/lineage) may bear young together
+    tallies: bool = False  # each animal's young, kills and the last that bit it (extra/tally): an arena's standings
     census: float = 0.0  # world seconds between censuses of the genome clusters (clades); 0: off
     census_link: float = 0.5  # two genomes nearer than this share of mate_distance share a clade
     clade_min: int = 3  # the fewest animals a clade of its own needs; a smaller cluster joins its nearest
@@ -457,6 +459,9 @@ class World:
         if rules.watching:  # v2: the parent each young one watched at its last sense, and its action
             self.extra["watching"] = {"of": np.full(cap, -1, dtype=np.int64),
                                       "copied": np.full(cap, -1, dtype=np.int64)}
+        if rules.tallies:  # each animal's young born, kills, and the uid of the last that bit it
+            self.extra["tally"] = {"young": np.zeros(cap, dtype=np.int64), "kills": np.zeros(cap, dtype=np.int64),
+                                   "by": np.full(cap, -1, dtype=np.int64)}
         if rules.census > 0.0:  # v2: each animal's clade, and the clades the censuses found
             self.extra["census"] = {
                 "clade": np.full(cap, -1, dtype=np.int64), "id": np.zeros(0, dtype=np.int64),
@@ -686,6 +691,8 @@ class World:
                 x, y = near[0] + d * np.cos(a), near[1] + d * np.sin(a)
             if not (0.6 < x < r.width - 0.6 and 0.6 < y < r.height - 0.6):
                 continue
+            if not self._on_land(x, y):  # a scenario's ground no body is put on (the sea)
+                continue
             bx, by, br = self._blocks() if hasattr(self, "item_kind") else (
                 self.rock_x, self.rock_y, self.rock_r)
             if not ((x - bx) ** 2 + (y - by) ** 2 >= (br + 0.65) ** 2).all():
@@ -769,6 +776,16 @@ class World:
         if census is not None:  # a young one is of its bearer's clade until the next census
             bearer = np.flatnonzero(self.alive & (self.uid == parent)) if parent >= 0 else []
             census["clade"][slot] = census["clade"][bearer[0]] if len(bearer) else -1
+        lineage = self.extra.get("lineage")
+        if lineage is not None:  # a young one is of its bearer's lineage (its species)
+            bearer = np.flatnonzero(self.alive & (self.uid == parent)) if parent >= 0 else []
+            lineage["of"][slot] = lineage["of"][bearer[0]] if len(bearer) else -1
+        tally = self.extra.get("tally")
+        if tally is not None:  # its own tallies from nothing; one more young for its bearer
+            bearer = np.flatnonzero(self.alive & (self.uid == parent)) if parent >= 0 else []
+            if len(bearer):
+                tally["young"][bearer[0]] += 1
+            tally["young"][slot], tally["kills"][slot], tally["by"][slot] = 0, 0, -1
         self.alive[slot] = True
         self.uid[slot] = self.next_uid
         self.next_uid += 1
@@ -1540,6 +1557,10 @@ class World:
             if not len(who):
                 continue
             notes = self.calling[c]
+            if "talk" in self.extra:  # the word each heard last (taught_words, born_calls)
+                from .scenarios import taught_words
+
+                taught_words.heard(self, who, notes, int(c))
             self.echo[who] = self.heard_as([int(v) for v in notes if v >= 0], int(c))
             self.echo_until[who] = self.tick + 1 + r.echo
             turn = self.rng.normal(0.0, r.hear_error, len(who))
@@ -2531,6 +2552,14 @@ class World:
             return 1.0
         return 0.0 if d >= r.mate_distance else (r.mate_distance - d) / (r.mate_distance - edge)
 
+    def _lineages_apart(self, a: int, b: int) -> bool:
+        """Whether two bodies are of two lineages (two species from files)."""
+        lineage = self.extra.get("lineage")
+        if lineage is None:
+            return False
+        la, lb = int(lineage["of"][a]), int(lineage["of"][b])
+        return la >= 0 and lb >= 0 and la != lb
+
     def _refused(self, a: int, b: int, reason: str) -> None:
         if self.rules.refusals:
             self.events.append({"what": "refused", "uid": int(self.uid[a]), "partner": int(self.uid[b]),
@@ -2661,6 +2690,17 @@ class World:
 
         return scenarios.active(self) if self.rules.scenarios else []
 
+    def _on_land(self, x: float, y: float) -> bool:
+        """Whether a body may be put at a place: every scenario with a ``land`` hook (and its
+        state made) agrees."""
+        if not self.rules.scenarios:
+            return True
+        for module, cfg in self._scenarios():
+            if hasattr(module, "land") and module.NAME in getattr(self, "extra", {}):
+                if not module.land(self, x, y, cfg):
+                    return False
+        return True
+
     def _planted(self, k: int) -> None:
         """Plant ``k`` added to the world: each scenario that keeps state per plant grows it."""
         for module, cfg in self._scenarios():
@@ -2693,6 +2733,8 @@ class World:
             fed = (d <= r.partner) & (self.energy[others] >= 0.5 * self.store(others))
             if r.mate_distance > 0.0 and fed.any():  # v2: a partner it could bear young with
                 fed[fed] = [self._compatible(s, int(o)) > 0.0 for o in others[fed]]
+            if not r.species_mate and fed.any():  # no partner of another species
+                fed[fed] = [not self._lineages_apart(s, int(o)) for o in others[fed]]
             if fed.any():
                 partner = int(others[fed][int(d[fed].argmin())])
         if r.bud_alone > 0.0:  # v2: it bears alone only after a long time with no partner near
@@ -2776,6 +2818,10 @@ class World:
             for b in others[touch][np.argsort(d[touch])]:
                 if self.kin(int(a), int(b)) > r.kin or self.species[a] != self.species[b]:
                     continue
+                if not r.species_mate and self._lineages_apart(int(a), int(b)):  # two species: no young
+                    self.counts["refused"] += 1
+                    self._refused(int(a), int(b), "species")
+                    break
                 if r.mate_distance > 0.0:  # v2: a genome too far bears no young with it
                     chance = self._compatible(int(a), int(b))
                     if chance < 1.0 and self.rng.random() >= chance:
@@ -2834,6 +2880,10 @@ class World:
                               energy=each, species=int(self.species[bearer]))
             self.parent2[slot] = self.uid[other]
             self.events[-1]["partner"] = int(self.uid[other])
+            if self._lineages_apart(a, b):  # young of two species: rare, and told
+                lineage = self.extra["lineage"]
+                self.events.append({"what": "hybrid", "uid": int(self.uid[slot]), "a": int(lineage["of"][a]),
+                                    "b": int(lineage["of"][b]), "x": float(self.x[slot]), "y": float(self.y[slot])})
         self.joy[a] += r.joy
         self.joy[b] += r.joy
         self.counts["litters"] += 1
@@ -2870,6 +2920,14 @@ class World:
         self.life[v] -= harm
         pain[self._index[v]] += harm / max(r.health, 1e-9)
         self.counts["attacks"] += 1
+        tally = self.extra.get("tally")
+        if tally is not None:  # the last that bit it: its kill if it dies of it
+            tally["by"][v] = self.uid[s]
+        if self._lineages_apart(s, v):  # a bite across species
+            lineage = self.extra["lineage"]
+            self.events.append({"what": "raid", "uid": int(self.uid[s]), "victim": int(self.uid[v]),
+                                "by": int(lineage["of"][s]), "on": int(lineage["of"][v]),
+                                "killed": bool(self.life[v] <= 0.0), "x": float(self.x[v]), "y": float(self.y[v])})
         if r.attack_cost > 0.0:  # v2: a fight costs the biter too
             self.energy[s] -= r.attack_cost
         self.events.append({"what": "attack", "uid": int(self.uid[s]), "victim": int(self.uid[v]),
@@ -2922,6 +2980,11 @@ class World:
             self.holding[slot] = -1
         self.counts["deaths"][cause] += 1
         self.counts["ages"].append(float((self.tick - self.born[slot]) * r.dt))
+        tally = self.extra.get("tally")
+        if tally is not None and cause == "killed" and tally["by"][slot] >= 0:  # the killer's kill
+            killer = np.flatnonzero(self.alive & (self.uid == tally["by"][slot]))
+            if len(killer):
+                tally["kills"][killer[0]] += 1
         self.events.append({"what": "death", "uid": int(self.uid[slot]), "cause": cause,
                             "heading": float(self.heading[slot]),
                             "slot": slot, "x": float(self.x[slot]), "y": float(self.y[slot]),

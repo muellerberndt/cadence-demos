@@ -83,6 +83,9 @@ fn hear(world: &mut World, slots: &[usize]) -> Result<(), Error> {
         if who.is_empty() {
             continue;
         }
+        if world.talks() {  // the word each heard last (taught_words, born_calls)
+            world.talk_heard(&who, &word, c);
+        }
         let code = world.heard_as(&word, c)?;
         let until = world.tick + 1 + echo;
         let heard = world.f_mut("echo");

@@ -51,6 +51,7 @@ export class RustTab {
     const asked = params.get('brains');
     this.brains = asked !== null && asked !== '' ? Math.max(0, Number(asked)) : Math.max(1, Math.min(8, cores - 1));
     const world = new Worker(new URL('world-rs.js', import.meta.url), { type: 'module' });
+    this.workers = [world];  // every worker of this engine, ended by dispose()
     this.w = new Caller(world, (data) => this.onWorld(data));
     world.onerror = (e) => this.page.fail(`The world worker failed: ${e.message || e}`);
     // the page's Python (maker-rs.js: population files, a hand's edits, the panel's reading until
@@ -58,7 +59,7 @@ export class RustTab {
     const toMaker = new MessageChannel();
     this.startPython = () => {
       if (this.maker) return;
-      this.maker = new Worker(new URL('maker-rs.js', import.meta.url), { type: 'module' });
+      this.maker = new Worker(new URL('maker-rs.js', import.meta.url), { type: 'module' }); this.workers.push(this.maker);
       this.maker.onmessage = ({ data }) => {
         if (data.error) this.page.fail(`The page's Python failed: ${data.error}`);
         else if (data.ready) this.python = data.ready;
@@ -70,7 +71,7 @@ export class RustTab {
     const herdPorts = [];
     this.herds = [];
     for (let i = 0; i < this.brains; i++) {
-      const h = new Worker(new URL('herd-rs.js', import.meta.url), { type: 'module' });
+      const h = new Worker(new URL('herd-rs.js', import.meta.url), { type: 'module' }); this.workers.push(h);
       const c = new MessageChannel();
       const ready = new Promise((resolve) => { h.onmessage = ({ data }) => { if (data.ready) resolve(); }; });
       h.onerror = (e) => this.page.fail(`A brain worker failed: ${e.message || e}`);
@@ -105,6 +106,7 @@ export class RustTab {
   }
 
   async control(c) {
+    if (this.disposed) return null;
     const { state } = this.page;
     if ('speed' in c) this.marks = [];
     const out = await this.w.call('control', { control: { ...c, draw: !state.fast } });
@@ -121,13 +123,27 @@ export class RustTab {
   async rays(uid) { return this.w.call('rays', { uid }); }
   async stats() { return this.w.call('stats'); }
   async digest() { return this.w.call('digest'); }
+  async rename(k, name) { return this.w.call('rename', { k, name }); }  // a lineage's name, from the next frame on
+
+  // a sample of this world as a species file (.species; world-rs.js speciesFile)
+  async exportSpecies(options) { return new Uint8Array(await this.w.call('species', { options })); }
 
   async exportFile() {
     const file = await this.w.call('export', { note: { engine: 'page', wall_seconds: Math.round(this.page.wallNow() * 100) / 100 } });
     return new Uint8Array(file);
   }
 
-  run() { this.started = true; }  // the world worker runs its moments from the moment a world opens
+  run() { this.started = true; }
+
+  // the engine ended: its world worker, its brain workers and the page's Python terminated, their
+  // WebAssembly memory with them (a world left: its state is in its file, or gone)
+  dispose() {
+    this.disposed = true;
+    for (const w of this.workers || []) { try { w.terminate(); } catch { /* gone already */ } }
+    this.workers = []; this.maker = null;
+    if (this.w) for (const p of this.w.waiting.values()) p.reject(new Error('the world was closed'));
+    if (window.wildEngine === this) window.wildEngine = null;
+  }  // the world worker runs its moments from the moment a world opens
 
   // what the world worker sends on its own: a frame (the snapshot, the events, chart rows), or
   // the clock alone while the page fast-forwards
