@@ -37,7 +37,7 @@ services:
     profiles: ["https"]
     restart: unless-stopped
     depends_on: [wild]
-    command: caddy reverse-proxy --from "https://${WILD_DOMAIN:?set WILD_DOMAIN to the machine's name}:443" --to wild:8851
+    command: caddy reverse-proxy --from "https://${WILD_DOMAIN:-localhost}:443" --to wild:8851
     ports:
       - "${HTTP_PORT:-80}:80"
       - "${HTTPS_PORT:-443}:443"

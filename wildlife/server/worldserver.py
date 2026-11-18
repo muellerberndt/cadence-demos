@@ -182,6 +182,7 @@ class Server:
         self.registry = data / "worlds.json"
         self.closing = False
         self.started = time.time()
+        self.warm: subprocess.Popen | None = None
         self.features = features()
 
     # -- the registry -------------------------------------------------------------------------------
@@ -316,6 +317,9 @@ class Server:
         with self.lock:
             if self.closing:
                 return
+            if self.warm is not None and self.warm.poll() is not None:
+                self.warm = None
+                shutil.rmtree(self.data / ".warmup", ignore_errors=True)
             for world, p in list(self.procs.items()):
                 code = p.poll()
                 if code is None:
@@ -364,6 +368,9 @@ class Server:
         then the server ends. The worlds keep their state, so they go on at the next start."""
         with self.lock:
             self.closing = True
+            if self.warm is not None:
+                self.warm.kill()
+                self.warm.wait()
             for p in self.procs.values():
                 p.terminate()
             ends = time.time() + float(os.environ.get("WILD_STOP_SECONDS", "50"))
@@ -383,6 +390,21 @@ class Server:
                     self.note(world, pid=None, wall=float(w.get("wall") or 0.0) + time.time() - self.began.get(world, time.time()))
             print(f"stopped: {len(self.procs)} world process(es) ended, each with its checkpoint", flush=True)
         os._exit(0)
+
+    def warm_up(self) -> None:
+        """A first start (no compiled kernels in the cache yet): a short world compiles them in the
+        background, so the first world a visitor starts plays within seconds."""
+        cache = Path(os.environ.get("NUMBA_CACHE_DIR", "")) if os.environ.get("NUMBA_CACHE_DIR") else None
+        if os.environ.get("WILD_WARMUP", "1") == "0" or cache is None or any(cache.glob("wild_*")):
+            return
+        out = self.data / ".warmup"
+        shutil.rmtree(out, ignore_errors=True)
+        args = [sys.executable, "-m", "wild.evolve", "--engine", "rust", "--workers", "2", "--frames", "5", "--chunk", "10",
+                "--world-seconds", "10", "--every", "10", "--out", str(out), "--quiet", "--seed", "1",
+                "--config", str(ROOT / "configs" / "default.json")]
+        self.warm = subprocess.Popen(args, cwd=str(ROOT), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                     stdin=subprocess.DEVNULL, env={**os.environ, "RAYON_NUM_THREADS": "2"})
+        print("first start: compiling the world's kernels in the background (under a minute)", flush=True)
 
     def run(self) -> None:
         while True:
@@ -495,7 +517,7 @@ class Server:
         everything = all_procs()
         if not everything:
             return []
-        mine = {os.getpid(), 1} | {p.pid for p in self.procs.values()}
+        mine = {os.getpid(), 1} | {p.pid for p in self.procs.values()} | ({self.warm.pid} if self.warm else set())
         kids = {q["pid"] for q in everything if q["ppid"] in mine and "wild.evolve" not in q.get("cmd", "")}
         mine |= kids  # (a request's short helper, as a species export)
         # (ppid 0: a command run from outside, as `docker exec`, is not the server's)
@@ -536,7 +558,7 @@ class Server:
                 "revision": os.environ.get("WILD_REVISION", ""), "cadence": os.environ.get("CADENCE_COMMIT", "")[:8],
                 "arch": platform.machine(), "cores": self.cores, "memory_gb": round(mem, 1),
                 "worlds_running": len(self.procs), "slots": self.slots, "worlds_at_once": self.slots,
-                "threads": self.threads, "features": self.features, "uptime_seconds": round(time.time() - self.started)}
+                "threads": self.threads, "features": self.features, "warming_up": self.warm is not None, "uptime_seconds": round(time.time() - self.started)}
 
     def full_status(self) -> dict[str, Any]:
         counts: dict[str, int] = {}
@@ -825,6 +847,7 @@ def main() -> None:
             server.forget(world)
     signal.signal(signal.SIGTERM, server.shutdown)
     signal.signal(signal.SIGINT, server.shutdown)
+    server.warm_up()
     threading.Thread(target=server.run, daemon=True).start()
     url = a.url or f"http://localhost:{a.port}"
     print(f"Wildlife compute server {VERSION}: {url}", flush=True)
