@@ -53,11 +53,14 @@ The page needs no build: serve `web/` with any static file server and open it.
 python -m http.server 8000 --directory wildlife/web
 ```
 
-**Run it here**: pick a scenario. The world runs in this tab while the page is open, drawn in 3D
-(WebGL; drag to turn, scroll to zoom). Speed:
-1x is the world's own clock, Max as fast as your machine goes; a larger world runs slower.
-Export saves the world (a `.wild` population file); Import opens one again, in the browser or on
-a server.
+**Choose a scenario**: a card runs it in this tab while the page is open, drawn in 3D (WebGL; drag
+to turn, scroll to zoom). **Customize** on a card changes the map's size, the animals at the start,
+hunters, seasons, night, poison, beasts and raids, tornadoes and the speed of life; **Save as my
+scenario** keeps it as a card of its own, and a scenario exports and imports as a small JSON file.
+Speed: 1x is the world's own clock, Max as fast as your machine goes; a larger world runs slower.
+**Runs** lists your worlds: pausing a world in the browser, or opening another, keeps it in the
+browser (IndexedDB) to resume later. Export saves the world (a `.wild` population file); Import
+opens one again, in the browser or on a server.
 
 ### Replays
 
@@ -67,18 +70,20 @@ world minutes and its frames are written (`tools/make_cut.py`, with a manifest o
 poster; it needs the Rust crate built and the Cadence library, as the server's image has them). Replays are hosted outside git; `server/DEPLOY.md` says how, and the page reads them
 from the address in `web/index.html` (`<meta name="wild-replays">`).
 
-### A world server
+### A Wildlife compute server
 
 ```
-docker build -f wildlife/server/Dockerfile -t wild-server wildlife
-docker run -d --name wild -p 8851:8851 -v wild-data:/data wild-server
-docker logs wild        # prints the address and the token
+docker build -f wildlife/server/Dockerfile -t wildlife-server wildlife
+docker run -d --name wildlife -p 8851:8851 -v wildlife-data:/data wildlife-server
+docker logs wildlife    # prints the address and the access key
 ```
 
-In the page, press **Server**, give the address and the token, and **Connect**. A new world can
-then live on the server: it keeps running with the page closed, and the page plays it from its
-frames with a timeline (go back in time within the newest two world hours, or follow Live).
-`server/DEPLOY.md` covers a home machine, a VPS, AWS, HTTPS, sizing and costs.
+In the page, open **Settings** (the gear), give the server's URL and access key, and press
+**Test**. A new world can then run on the server: it keeps running with the page closed, several
+at once, and the page plays it from its frames with a timeline (go back in time within the newest
+two world hours, or follow Live). **Runs** pauses, resumes, exports and deletes them.
+`server/DEPLOY.md` walks through AWS (EC2, spot, a launch template, a security group, HTTPS),
+other clouds and a home machine, with sizing and costs.
 
 ## Limits
 

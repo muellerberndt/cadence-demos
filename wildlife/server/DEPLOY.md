@@ -1,109 +1,163 @@
-# Deploying a Wild world server
+# Deploying a Wildlife compute server
 
-The world server runs Wild worlds that keep living while nobody watches, several at once, and
-serves their frames to the Wild page, which plays them with a timeline and Live. It is one Docker
-image. The brains in it are built from Cadence commit 1ce1c120 (github.com/muellerberndt/cadence),
-pinned by its full hash in the `Dockerfile`.
+The Wildlife compute server runs worlds that keep living while nobody watches, several at once and
+larger than a browser tab holds, and serves their frames to the Wildlife page, which plays them with
+a timeline and Live. It is one Docker container. It runs on any machine with Docker (AWS or any
+other cloud, a server you rent, a computer at home) and uses all the cores it finds: the worlds
+that run at once share them. The brains in it are built from Cadence commit 1ce1c120
+(github.com/muellerberndt/cadence), pinned by its full hash in the `Dockerfile`.
 
-## The image
+## Quick start (any machine with Docker)
 
-From a checkout of this repository:
+1. Build the image from a checkout of this repository (the Rust crate compiles in a few minutes;
+   the image is about 300 MB):
 
-```
-docker build -f wildlife/server/Dockerfile -t wild-server wildlife
-```
+   ```
+   git clone --depth 1 https://github.com/muellerberndt/cadence-demos.git
+   docker build -f cadence-demos/wildlife/server/Dockerfile -t wildlife-server cadence-demos/wildlife
+   ```
 
-The build compiles the Rust crate (a few minutes) and installs the Cadence library; the image is
-about 300 MB. Run it with a volume for the worlds:
+2. Run it, with a volume that keeps the worlds and the access key:
 
-```
-docker run -d --name wild --restart unless-stopped -p 8851:8851 -v wild-data:/data wild-server
-docker logs wild
-```
+   ```
+   docker run -d --name wildlife --restart unless-stopped -p 8851:8851 -v wildlife-data:/data wildlife-server
+   docker logs wildlife
+   ```
 
-The log prints the server's address and its token. The token is made at the first start and kept in
-the volume (`/data/token`); set `WILD_TOKEN` to choose one. In the page: **Server**, then the
-address and the token, then **Connect**.
+   The log prints the server's address and its **access key**, for example:
 
-Settings (environment variables, `-e NAME=value`):
+   ```
+   Wildlife compute server: http://localhost:8851
+   access key: 3f9c...
+   4 worlds at once, 4 threads each; data in /data
+   ```
+
+   The key is made at the first start and kept in the volume (`/data/token`); set `WILD_TOKEN` to
+   choose one yourself. `docker logs wildlife` shows it again at any time.
+
+3. In the page, open **Settings** (the gear in the top bar), give the **Server URL** and the
+   **Access key**, and press **Test**. A green dot and the server's cores and memory mean it is
+   ready; **Run on server** then appears beside **Run here** when you start a world, and **Runs**
+   lists the server's worlds beside the ones in your browser. A failed test says why: the server is
+   unreachable, the key is wrong, or the page is on HTTPS and the server on HTTP (see HTTPS below).
+
+Settings of the container (environment variables, `-e NAME=value`):
 
 | Variable | Default | What |
 | --- | --- | --- |
 | `WILD_WORLDS` | 4 | Worlds that run at once; more wait for a free slot |
-| `WILD_THREADS` | 0 | Threads a world (0: the machine's cores shared among the worlds) |
-| `WILD_TOKEN` | made at the first start | The token every request carries |
+| `WILD_THREADS` | 0 | Threads a world (0: all the machine's cores, shared among the worlds) |
+| `WILD_TOKEN` | made at the first start | The access key every request carries |
 | `WILD_ORIGINS` | `*` | The pages allowed to call the server (CORS), comma-separated, for example `https://cadence.floatingpragma.ai` |
 | `WILD_URL` | `http://localhost:8851` | The address the log prints (behind a proxy, the public one) |
 | `WILD_PORT` | 8851 | The port inside the container |
 
 Worlds live in the volume: `/data/worlds/<world>/` holds a world's frames (its newest two world
 hours) and its newest three checkpoints (one every three world minutes, a wall minute apart at
-least). When the container starts again, every world that was running goes on from its newest
-checkpoint; what it lived after that checkpoint is lived again. On `docker stop` each world writes a
-checkpoint first; give it time with `docker stop -t 30 wild`.
+least). **Pause** in the page's Runs writes a checkpoint and ends the world's process: a paused
+world uses no CPU and goes on from that checkpoint at **Resume**. **Delete** ends the world's
+process and removes its folder. When the container starts again, every world that was running goes
+on from its newest checkpoint; what it lived after that checkpoint is lived again. On
+`docker stop` each world writes a checkpoint and ends first, with no process left behind; give it
+time with `docker stop -t 30 wildlife`.
 
-## Where to run it
+## AWS, step by step
 
-### A home machine
+A spot instance is the cheapest way to run a large server for hours. Everything below is in one
+region of the EC2 console.
 
-Any machine with Docker and a few cores. Run the image as above. The page at
-`http://localhost:8000` (served from `wildlife/web`) connects to `http://localhost:8851`. A page served
-over HTTPS (the hosted demo) can call `http://localhost` in most browsers, since a browser treats
-localhost as a secure origin; another machine in your network needs HTTPS (below).
-
-### A VPS
-
-Any Linux server with Docker, from Hetzner, OVH, DigitalOcean or a similar provider. A server with
-dedicated cores runs worlds at a steadier speed than one with shared cores. Install Docker
-(`curl -fsSL https://get.docker.com | sh`), build or copy the image, run it, and put HTTPS in front
-of it (below). Open only ports 80 and 443 to the world; keep 8851 local to the machine.
-
-### AWS EC2
-
-A spot instance is the cheapest way to run a large server for hours. In one region:
-
-1. **Security group**: inbound TCP 443 (and 80, for the certificate) from anywhere, and TCP 22 from
-   your own address only. No inbound 8851.
-2. **Launch template**: Amazon Linux 2023 or Ubuntu, a compute type (for example c7a.8xlarge, 32
-   vCPUs, or c7a.24xlarge, 96), a 30 GB disk, the security group, and in *Advanced details*:
-   *Purchasing option* spot, *Shutdown behavior* stop (or terminate), and this user data:
+1. **A key pair** (*EC2, Key pairs, Create key pair*): for SSH, to read the access key from the
+   log. Keep the `.pem` file private.
+2. **A security group** (*EC2, Security groups, Create security group*):
+   - inbound TCP 443 and TCP 80 from anywhere (80 only lets the certificate be issued);
+   - inbound TCP 22 from your own address only (*My IP*);
+   - no inbound rule for 8851: the server listens on the instance itself, behind HTTPS.
+3. **A domain name** for HTTPS: an `A` record such as `wildlife.example.org` pointing at the
+   instance's address. An Elastic IP (*EC2, Elastic IPs, Allocate*) keeps the address the same
+   across stops; associate it with the instance after the first launch. Without a domain of your
+   own, use a tunnel instead (see HTTPS below).
+4. **A launch template** (*EC2, Launch templates, Create launch template*):
+   - image: Amazon Linux 2023 or Ubuntu 24.04 (64-bit x86, or Arm for a Graviton type);
+   - instance type: a compute type, for example `c7a.8xlarge` (32 vCPUs) or `c7a.24xlarge` (96);
+   - the key pair and the security group above; a 30 GB gp3 disk;
+   - *Advanced details*: *Purchasing option* spot, *Interruption behavior* stop, and this
+     *User data* (it installs Docker, builds the image, and starts the server and Caddy for HTTPS;
+     replace the domain):
 
    ```
    #!/bin/bash
    set -e
+   DOMAIN=wildlife.example.org
    dnf install -y docker git || (apt-get update && apt-get install -y docker.io git)
    systemctl enable --now docker
    git clone --depth 1 https://github.com/muellerberndt/cadence-demos.git /opt/demos
-   docker build -f /opt/demos/wildlife/server/Dockerfile -t wild-server /opt/demos/wildlife
-   docker run -d --name wild --restart unless-stopped -p 127.0.0.1:8851:8851 \
-     -e WILD_WORLDS=8 -v wild-data:/data wild-server
+   docker build -f /opt/demos/wildlife/server/Dockerfile -t wildlife-server /opt/demos/wildlife
+   docker run -d --name wildlife --restart unless-stopped -p 127.0.0.1:8851:8851 \
+     -e WILD_URL=https://$DOMAIN -v wildlife-data:/data wildlife-server
+   docker run -d --name caddy --restart unless-stopped --network host -v caddy-data:/data \
+     caddy caddy reverse-proxy --from $DOMAIN --to 127.0.0.1:8851
    ```
 
-   Add the HTTPS step below to the user data, or do it once by hand.
-3. **Launch** from the template. `docker logs wild` (over SSH) prints the token.
-4. **Saving cost**: *Stop* the instance when no world needs to run; the disk keeps the worlds, and
-   they go on from their checkpoints at the next start. *Terminate* it to stop paying for the disk
-   too (the worlds are gone; export the ones you want first). A spot instance can be taken back by
-   AWS at any time; with *Shutdown behavior* stop and a persistent spot request it starts again
-   when capacity returns, and its worlds go on from their checkpoints.
+5. **Launch** an instance from the template (*Actions, Launch instance from template*). The build
+   takes a few minutes after the first boot. Then read the key:
+
+   ```
+   ssh -i my-key.pem ec2-user@wildlife.example.org 'sudo docker logs wildlife'
+   ```
+
+   (`ubuntu@` on Ubuntu.) In the page: Settings, `https://wildlife.example.org`, the key, Test.
+6. **Cost**: *Stop* the instance when no world needs to run; its disk keeps the worlds and the key,
+   and the worlds go on from their checkpoints at the next start. *Terminate* it to stop paying for
+   the disk too (export the worlds you want to keep first: Runs, Export). AWS can take a spot
+   instance back at any time; with *Interruption behavior* stop and a persistent spot request it
+   starts again when capacity returns, and its worlds go on from their checkpoints.
+
+## Other clouds
+
+The same container runs on any Linux machine with Docker: Google Compute Engine, Azure virtual
+machines, Hetzner, OVH, DigitalOcean, Scaleway and others. On each:
+
+1. Create a Linux machine with a few cores or many (dedicated cores give a steadier speed than
+   shared ones), and open TCP 80 and 443 in its firewall (and 22 for SSH).
+2. Point a domain name at its address.
+3. Install Docker (`curl -fsSL https://get.docker.com | sh`), then run the user data script of the
+   AWS steps above as root: it builds the image and starts the server behind Caddy.
+4. Read the key with `docker logs wildlife` and connect the page as above.
+
+Most clouds offer a cheaper interruptible kind of machine (Google *Spot VMs*, Azure *Spot
+Virtual Machines*); the worlds survive an interruption the same way, from their checkpoints.
+
+## A home machine
+
+Any computer with Docker and a few cores (Docker Desktop on macOS or Windows, Docker Engine on
+Linux).
+
+1. Build and run the image as in the quick start.
+2. The page served from the same computer (`python -m http.server -d wildlife/web 8000`, then
+   `http://localhost:8000`) connects to `http://localhost:8851`. The hosted page, served over
+   HTTPS, can call `http://localhost:8851` too in most browsers, since a browser treats localhost
+   as a secure address.
+3. For another device (a laptop in the garden, a phone), the server needs an HTTPS address: a
+   tunnel gives one without opening the router (see below).
 
 ## HTTPS
 
-A page served over HTTPS (the hosted demo) can only call a server over HTTPS. Two ways:
+A page served over HTTPS (the hosted demo) can only call a server over HTTPS; the page's Test says
+so when the address starts with `http://`. Two ways:
 
-**Caddy** (a domain name pointing at the server, ports 80 and 443 open):
+**Caddy** (a domain name pointing at the server, ports 80 and 443 open), as in the AWS steps:
 
 ```
 docker run -d --name caddy --restart unless-stopped --network host \
-  -v caddy-data:/data caddy caddy reverse-proxy --from wild.example.org --to 127.0.0.1:8851
+  -v caddy-data:/data caddy caddy reverse-proxy --from wildlife.example.org --to 127.0.0.1:8851
 ```
 
-Caddy gets and renews the certificate itself. Then connect the page to `https://wild.example.org`
-and start the world server with `-e WILD_URL=https://wild.example.org`.
+Caddy gets and renews the certificate itself. Start the server with
+`-e WILD_URL=https://wildlife.example.org` so its log prints that address.
 
 **A tunnel** (no open port, no domain of your own): for example
 `cloudflared tunnel --url http://localhost:8851` prints an `https://...trycloudflare.com` address
-to connect to. A tunnel suits a home machine behind a router.
+to give the page. A tunnel suits a home machine behind a router.
 
 ## Sizing
 
@@ -131,25 +185,27 @@ monthly price; see the provider's price list. A home machine costs its electrici
 
 ```
 cd cadence-demos && git pull
-docker build -f wildlife/server/Dockerfile -t wild-server wildlife
-docker stop wild && docker rm wild
-docker run -d --name wild --restart unless-stopped -p 8851:8851 -v wild-data:/data wild-server
+docker build -f wildlife/server/Dockerfile -t wildlife-server wildlife
+docker stop -t 30 wildlife && docker rm wildlife
+docker run -d --name wildlife --restart unless-stopped -p 8851:8851 -v wildlife-data:/data wildlife-server
 ```
 
-The volume keeps the worlds and the token; each running world goes on from its newest checkpoint.
+The volume keeps the worlds and the access key; each running world goes on from its newest checkpoint.
 
 ## Troubleshooting
 
-- **The page says "Not reached"**: the address is wrong, the server is not running (`docker ps`,
-  `docker logs wild`), or a firewall closes the port.
-- **"the token is missing or wrong"**: copy the token from `docker logs wild` (or `/data/token`).
-- **The page is on HTTPS and the server on HTTP**: the browser blocks the call; put HTTPS in front
+- **Test says "Unreachable"**: the address is wrong, the server is not running (`docker ps`,
+  `docker logs wildlife`), a firewall closes the port, or `WILD_ORIGINS` leaves the page out.
+- **Test says "Wrong access key"**: copy the key from `docker logs wildlife` (or `/data/token`).
+- **Test says "Blocked"**: the page is on HTTPS and the server on HTTP, and the browser blocks the call; put HTTPS in front
   (Caddy or a tunnel) or serve the page yourself over HTTP.
 - **A CORS error in the browser's console**: set `WILD_ORIGINS` to the page's origin, or `*`.
 - **A world runs slower than asked**: the machine has too few cores for the worlds on it; run fewer
   worlds (`WILD_WORLDS`) or give each more threads (`WILD_THREADS`).
 - **A world stopped by itself**: its animals died out (a world ends when none is left) or its run
   failed; `/data/worlds/<world>/run.log` says which.
+- **The Server choice is grey**: its tooltip says why (the last Test's reason); the page tests the
+  server again quietly at every load.
 
 ## Hosting the replays
 

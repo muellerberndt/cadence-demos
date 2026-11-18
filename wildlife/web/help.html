@@ -29,7 +29,9 @@
 
     <h2 id="do">What you can do</h2>
     <ul>
-      <li><b>Run it here</b>: choose a scenario (each card says what to watch for) and it runs in this tab while you watch.</li>
+      <li><b>Choose a scenario</b>: each card says what to watch for; a click runs it in this tab while you watch.</li>
+      <li><b>Customize</b> (on every card): the map's size, the animals at the start, and switches for hunters, seasons, night, poison, beasts and raids, and tornadoes, and the speed of life. Each setting has a question mark that says what it does. <b>Save as my scenario</b> keeps it in this browser as a card of its own; <b>Export</b> saves it as a small .json file, and <b>Import a scenario</b> opens one. In the browser a world holds about 300 animals on 80 by 80 m at most; a server runs larger ones.</li>
+      <li><b>Runs</b> (top bar): your worlds, in this browser and on your server, each with its world time, the animals alive and a small graph of them. <b>Watch</b>, <b>Pause</b>, <b>Resume</b>, <b>Export</b> and <b>Delete</b> each. In the browser one world runs at a time; pausing it, or opening another, keeps it in this browser to go back to later. On a server several run at once, also with the page closed; a paused one keeps its checkpoint and uses no CPU.</li>
       <li><b>Watch a replay</b>: cuts of things that happened in worlds like these (a word spreading, a raid, a tornado), played like a video: pause, speed, a timeline with a tick for each chapter, and <b>Next chapter</b>. Each chapter is a line the Story wrote when it happened; at a chapter the replay slows to the world's own clock.</li>
       <li><b>Speed</b>: 1x is the world's own clock; 2x to 20x; Max is as fast as the machine goes. For a server world the speed is set on the server.</li>
       <li><b>Story</b>: click a line to send the camera there. The Story button folds the sidebar away.</li>
@@ -37,7 +39,7 @@
       <li><b>Click an animal</b> to follow it. <b>Sound</b> (the speaker) lets you hear what the animal the camera follows says and hears, each word in the voice its body gives it; it starts with your first click on the page, and the page keeps your choice.</li>
       <li><b>Timeline</b> (a replay, or a world on a server): click to go to that moment.</li>
       <li><b>Export</b> saves the world as a population file (.wild) with every animal's genes and its brain as it is; <b>Import</b> opens one again, in the browser or on a server.</li>
-      <li><b>A server of your own</b> (the link under the two choices): give the address and token of a world server (wildlife/server in the repository, a Docker image) to run worlds that keep living while nobody watches; they show in a list with Watch, Stop and Delete.</li>
+      <li><b>Settings</b> (the gear): the address and access key of a Wildlife compute server of your own (wildlife/server in the repository, a Docker container for AWS or any cloud, or a computer at home), and <b>Test</b>. A green dot and the server's cores and memory mean it is ready, and <b>Run on server</b> appears beside <b>Run here</b>; a failed test says why (unreachable, a wrong key, or an HTTPS page calling an HTTP server). The page tests it again at every load. Sound, captions and the Director are switched here too.</li>
     </ul>
 
     <h2 id="how">How it works</h2>
