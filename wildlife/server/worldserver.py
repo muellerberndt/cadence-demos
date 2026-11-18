@@ -44,9 +44,9 @@ The API (DEPLOY.md has examples):
 Species slots, a lineage's rename and a species saved from a world need the library's parts for them;
 ``/health`` names those the image has (``features``), and a call that needs a missing one answers 501.
 The server hands them on as: ``wild.evolve --slots <world>/slots.json`` (the page's slots, each
-species file written beside it and named by ``file``), ``"rename": {"<lineage>": name}`` in the
+species file written beside it, named by ``file``), ``"rename": {"<lineage>": name}`` in the
 world's ``control.json``, and ``python -m wild.species export CHECKPOINT --out F --n N [--clade C]
---name NAME --hue H --seed S``.
+[--lineage K] --name NAME --hue H --seed S``.
 """
 from __future__ import annotations
 
@@ -260,7 +260,7 @@ class Server:
                 if s.get("species"):
                     path = out / f"slot-{k}.species"
                     path.write_bytes(base64.b64decode(s.pop("species")))
-                    s["file"] = str(path)
+                    s["file"] = path.name  # (read beside slots.json)
                 kept.append(s)
             (out / "slots.json").write_text(json.dumps(kept))
         self.control(world, speed=speed, stop=False)
@@ -495,6 +495,8 @@ class Server:
                 "--hue", str(float(p.get("hue") if p.get("hue") is not None else 0.5)), "--seed", str(int(p.get("seed") or 0))]
         if p.get("clade") is not None:
             args += ["--clade", str(int(p["clade"]))]
+        if p.get("lineage") is not None:
+            args += ["--lineage", str(int(p["lineage"]))]
         done = subprocess.run(args, cwd=str(ROOT), capture_output=True, text=True, timeout=600)
         if done.returncode != 0 or not part.exists():
             part.unlink(missing_ok=True)

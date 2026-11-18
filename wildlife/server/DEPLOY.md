@@ -1,155 +1,276 @@
-# Deploying a Wild world server
+# The Wildlife compute server
 
-The world server runs Wild worlds that keep living while nobody watches, several at once, and
-serves their frames to the Wild page, which plays them with a timeline and Live. It is one Docker
-image. The brains in it are built from Cadence commit 1ce1c120 (github.com/muellerberndt/cadence),
-pinned by its full hash in the `Dockerfile`.
+The compute server runs Wild worlds that keep living while nobody watches, several at once and
+larger than a browser holds, and streams their frames to the Wildlife page. It is one Docker image
+for amd64 and arm64, `ghcr.io/muellerberndt/wildlife-server`. The brains in it are built from
+Cadence commit 1ce1c120 (github.com/muellerberndt/cadence), pinned by its full hash in the
+`Dockerfile`.
 
-## The image
+Each world runs as a process of its own. A paused world writes its checkpoint and its process ends,
+so it uses no CPU until it is resumed. `docker stop` checkpoints every world before the server
+ends, and the next start goes on from those checkpoints.
 
-From a checkout of this repository:
+- [Run it in 1 minute locally](#run-it-in-1-minute-locally)
+- [Deploy on AWS in 5 minutes](#deploy-on-aws-in-5-minutes)
+- [Any cloud](#any-cloud)
+- [Connect the page](#connect-the-page)
+- [The API](#the-api)
+- [Settings](#settings)
+- [Costs and sizing](#costs-and-sizing)
+- [Updating](#updating)
+- [Security](#security)
+- [Troubleshooting](#troubleshooting)
+
+## Run it in 1 minute locally
+
+With Docker installed:
 
 ```
-docker build -f wildlife/server/Dockerfile -t wild-server wildlife
+docker run -d --name wildlife -p 127.0.0.1:8851:8851 -v wildlife-data:/data \
+  ghcr.io/muellerberndt/wildlife-server:latest
+docker logs wildlife
 ```
 
-The build compiles the Rust crate (a few minutes) and installs the Cadence library; the image is
-about 300 MB. Run it with a volume for the worlds:
+The log prints the access key. Open the Wildlife page, then **Settings**: Server URL
+`http://localhost:8851`, the access key, **Test**. Chrome and Firefox let a page served over HTTPS
+call `http://localhost`; Safari does not, so in Safari serve the page yourself
+(`python -m http.server 8000 --directory wildlife/web`, then `http://localhost:8000`).
+
+From a checkout of this repository, `docker compose` does the same (`docker compose build` first
+builds the image from the checkout instead of pulling it):
 
 ```
-docker run -d --name wild --restart unless-stopped -p 8851:8851 -v wild-data:/data wild-server
-docker logs wild
+cd wildlife/server
+docker compose up -d
+docker compose logs wild          # the access key
+docker compose stop               # every world checkpointed
 ```
 
-The log prints the server's address and its token. The token is made at the first start and kept in
-the volume (`/data/token`); set `WILD_TOKEN` to choose one. In the page: **Server**, then the
-address and the token, then **Connect**.
+The first start compiles the world's kernels in the background (under a minute); a world started
+after that plays within seconds.
 
-Settings (environment variables, `-e NAME=value`):
+## Deploy on AWS in 5 minutes
+
+You need an AWS account, the AWS CLI set up with your credentials (`aws configure`), and a checkout
+of this repository. Then:
+
+```
+wildlife/server/deploy/aws.sh
+```
+
+The script asks once, then:
+
+1. launches a spot instance (c7a.8xlarge, 32 vCPUs; when AWS has no spot capacity for it, the next
+   type of a list) with Amazon Linux 2023 and a 40 GB disk;
+2. makes a security group with ports 80 and 443 open and SSH open to your own address alone, and an
+   SSH key kept in `~/.wildlife-aws/`;
+3. installs Docker, starts the server and Caddy, and gets an HTTPS certificate for
+   `<ip>.sslip.io` (a name that points at the instance's address; `--domain` sets your own);
+4. waits until the server answers and prints its URL and access key, about three minutes after
+   the command:
+
+```
+  Server URL:  https://203-0-113-7.sslip.io
+  Access key:  q3V0...
+```
+
+The instance shuts itself down after 8 hours (`--hours N`, 0 for never), and a shutdown terminates
+it. Everything the script makes is tagged `Project=wildlife`. It calls the AWS CLI, which reads your
+credentials itself; the script never prints or copies them.
+
+| Command | What |
+| --- | --- |
+| `deploy/aws.sh --type c7a.16xlarge` | a larger instance (64 vCPUs); `c7g.8xlarge` is an ARM (Graviton) one |
+| `deploy/aws.sh --status` | the instance, its URL and its health |
+| `deploy/aws.sh --stop` | every world writes its checkpoint, the newest ones are copied into `./wildlife-saved/`, the instance ends |
+| `deploy/aws.sh --destroy` | the instance ends and its security group and key pair are removed (the worlds too) |
+| `deploy/aws.sh --build` | builds the image on the instance from your checkout instead of pulling it |
+| `deploy/aws.sh --help` | every option (`--region`, `--worlds`, `--disk`, `--on-demand`, `--name`) |
+
+A spot instance cannot be stopped and started again, which is why `--stop` copies the worlds to
+your computer before it ends the instance. Import a saved checkpoint in the page (Import, then on
+the server) to go on with it. AWS can take a spot instance back at short notice; the worlds then
+end with it, so `--stop` before a long break, or use `--on-demand`.
+
+## Any cloud
+
+Any Linux machine with Docker and its ports 80 and 443 reachable: Hetzner, OVH, DigitalOcean,
+Google Cloud, a machine at work. A machine with dedicated cores runs worlds at a steadier speed than
+one with shared cores.
+
+```
+curl -fsSL https://get.docker.com | sh            # Docker, where it is missing
+mkdir wildlife && cd wildlife
+curl -fsSLO https://raw.githubusercontent.com/muellerberndt/cadence-demos/main/wildlife/server/docker-compose.yml
+IP=$(curl -fsS https://checkip.amazonaws.com)
+cat > .env <<EOF
+COMPOSE_PROFILES=https
+WILD_DOMAIN=${IP//./-}.sslip.io
+WILD_URL=https://${IP//./-}.sslip.io
+EOF
+docker compose up -d
+docker compose logs wild                           # the URL and the access key
+```
+
+With a domain of your own, point its DNS record at the machine and set `WILD_DOMAIN` (and
+`WILD_URL`) to it. Caddy gets and renews the certificate itself.
+
+**A home machine.** Run it as in [Run it in 1 minute locally](#run-it-in-1-minute-locally): the page
+on the same computer calls `http://localhost:8851`. To reach it from elsewhere without opening a
+port, a tunnel gives an HTTPS address: `cloudflared tunnel --url http://localhost:8851` prints an
+`https://...trycloudflare.com` address to give the page.
+
+## Connect the page
+
+1. In the Wildlife page, open **Settings** (the gear at the top right).
+2. **Server URL**: the address the server printed (`https://...` for a server on the internet).
+3. **Access key**: the key it printed. `docker compose logs wild`, or
+   `docker compose exec wild python server/worldserver.py show-key`, prints it again.
+4. **Test**. The page shows the server's cores, memory and worlds at once.
+5. **New world**, a scenario, then **Run on server**. The world starts on the server and the page
+   plays it. **Runs** lists every world on the server with Watch, Pause, Resume, Export and Delete.
+
+The page keeps the URL and key in this browser only.
+
+## The API
+
+Every call but `/health` carries the key: `Authorization: Bearer <key>`, or `?key=<key>` in a file's
+address. JSON in, JSON out.
+
+| Call | What |
+| --- | --- |
+| `GET /health` | no key: version, cores, memory, worlds running, slots |
+| `GET /status` | the above, the live world processes (pid, CPU, threads, memory), stray processes, disk |
+| `GET /worlds` | the worlds, the speeds, the slots, the scenarios |
+| `POST /worlds` | a new world: `{"preset", "name", "seed", "speed", "rules", "slots"}` |
+| `POST /worlds/import?name=N` | a new world from a population file (the request's body) |
+| `GET /worlds/<w>` | one world: state, world time, animals alive, speed reached, CPU, a sparkline |
+| `POST /worlds/<w>/speed` | `{"speed": 1}`: 1, 2, 5, 10, 20, or 0 for as fast as the machine goes |
+| `POST /worlds/<w>/pause` | its checkpoint written, then its process ends |
+| `POST /worlds/<w>/resume` | on from its newest checkpoint |
+| `POST /worlds/<w>/delete` | its process ended and its files removed (also `DELETE /worlds/<w>`) |
+| `GET /worlds/<w>/export` | its newest checkpoint, a `.wild` population file |
+| `GET /worlds/<w>/frames/index.json`, `opening.json`, `cNNNNNN.z` | the frame stream the page plays |
+| `GET /species`, `POST /species`, `GET /species/<id>` | the server's species library (`.species` files) |
+| `POST /species/<id>/rename`, `POST /species/<id>/delete` | |
+
+A world's state is `waiting` (for a free slot), `running`, `pausing`, `paused`, `done` (its animals
+died out) or `failed` (its `run.log` says why). Species slots, a lineage's rename while a world
+runs, and a species saved from a world answer 501 where the image's library has no part for them
+yet; `/health` lists what it has under `features`.
+
+```
+URL=https://203-0-113-7.sslip.io KEY=q3V0...
+curl $URL/health
+curl -H "Authorization: Bearer $KEY" $URL/status
+curl -H "Authorization: Bearer $KEY" -d '{"preset": "feast_fear", "speed": 0}' $URL/worlds
+curl -H "Authorization: Bearer $KEY" -X POST $URL/worlds/<w>/pause
+curl -H "Authorization: Bearer $KEY" -X POST $URL/worlds/<w>/resume
+curl -H "Authorization: Bearer $KEY" -o world.wild $URL/worlds/<w>/export
+curl -H "Authorization: Bearer $KEY" -X DELETE $URL/worlds/<w>
+```
+
+## Settings
+
+Environment variables of the `wild` service (in `.env` beside `docker-compose.yml`, or `-e` with
+`docker run`):
 
 | Variable | Default | What |
 | --- | --- | --- |
-| `WILD_WORLDS` | 4 | Worlds that run at once; more wait for a free slot |
-| `WILD_THREADS` | 0 | Threads a world (0: the machine's cores shared among the worlds) |
-| `WILD_TOKEN` | made at the first start | The token every request carries |
-| `WILD_ORIGINS` | `*` | The pages allowed to call the server (CORS), comma-separated, for example `https://cadence.floatingpragma.ai` |
-| `WILD_URL` | `http://localhost:8851` | The address the log prints (behind a proxy, the public one) |
-| `WILD_PORT` | 8851 | The port inside the container |
+| `WILD_WORLDS` | 4 | worlds that run at once; more wait for a free slot |
+| `WILD_THREADS` | 0 | threads a world (0: the cores shared among the worlds) |
+| `WILD_KEY` | made at the first start | the access key; unset, the key in the volume (`/data/key`) |
+| `WILD_ORIGINS` | `*` | the pages allowed to call the server (CORS), comma-separated |
+| `WILD_URL` | `http://localhost:8851` | the address the log prints |
+| `WILD_DOMAIN` | | the name Caddy serves and gets a certificate for (`--profile https`) |
+| `WILD_IMAGE` | `ghcr.io/muellerberndt/wildlife-server:latest` | the image compose runs |
+| `WILD_LOCAL_PORT` | 8851 | the server's port on the machine (bound to 127.0.0.1) |
+| `HTTP_PORT`, `HTTPS_PORT` | 80, 443 | Caddy's ports on the machine |
+| `WILD_ROTATE_KEY` | | `1`: a new key at this start |
 
-Worlds live in the volume: `/data/worlds/<world>/` holds a world's frames (its newest two world
-hours) and its newest three checkpoints (one every three world minutes, a wall minute apart at
-least). When the container starts again, every world that was running goes on from its newest
-checkpoint; what it lived after that checkpoint is lived again. On `docker stop` each world writes a
-checkpoint first; give it time with `docker stop -t 30 wild`.
-
-## Where to run it
-
-### A home machine
-
-Any machine with Docker and a few cores. Run the image as above. The page at
-`http://localhost:8000` (served from `wildlife/web`) connects to `http://localhost:8851`. A page served
-over HTTPS (the hosted demo) can call `http://localhost` in most browsers, since a browser treats
-localhost as a secure origin; another machine in your network needs HTTPS (below).
-
-### A VPS
-
-Any Linux server with Docker, from Hetzner, OVH, DigitalOcean or a similar provider. A server with
-dedicated cores runs worlds at a steadier speed than one with shared cores. Install Docker
-(`curl -fsSL https://get.docker.com | sh`), build or copy the image, run it, and put HTTPS in front
-of it (below). Open only ports 80 and 443 to the world; keep 8851 local to the machine.
-
-### AWS EC2
-
-A spot instance is the cheapest way to run a large server for hours. In one region:
-
-1. **Security group**: inbound TCP 443 (and 80, for the certificate) from anywhere, and TCP 22 from
-   your own address only. No inbound 8851.
-2. **Launch template**: Amazon Linux 2023 or Ubuntu, a compute type (for example c7a.8xlarge, 32
-   vCPUs, or c7a.24xlarge, 96), a 30 GB disk, the security group, and in *Advanced details*:
-   *Purchasing option* spot, *Shutdown behavior* stop (or terminate), and this user data:
-
-   ```
-   #!/bin/bash
-   set -e
-   dnf install -y docker git || (apt-get update && apt-get install -y docker.io git)
-   systemctl enable --now docker
-   git clone --depth 1 https://github.com/muellerberndt/cadence-demos.git /opt/demos
-   docker build -f /opt/demos/wildlife/server/Dockerfile -t wild-server /opt/demos/wildlife
-   docker run -d --name wild --restart unless-stopped -p 127.0.0.1:8851:8851 \
-     -e WILD_WORLDS=8 -v wild-data:/data wild-server
-   ```
-
-   Add the HTTPS step below to the user data, or do it once by hand.
-3. **Launch** from the template. `docker logs wild` (over SSH) prints the token.
-4. **Saving cost**: *Stop* the instance when no world needs to run; the disk keeps the worlds, and
-   they go on from their checkpoints at the next start. *Terminate* it to stop paying for the disk
-   too (the worlds are gone; export the ones you want first). A spot instance can be taken back by
-   AWS at any time; with *Shutdown behavior* stop and a persistent spot request it starts again
-   when capacity returns, and its worlds go on from their checkpoints.
-
-## HTTPS
-
-A page served over HTTPS (the hosted demo) can only call a server over HTTPS. Two ways:
-
-**Caddy** (a domain name pointing at the server, ports 80 and 443 open):
+**A new access key**, in use at once, the old one refused from then on:
 
 ```
-docker run -d --name caddy --restart unless-stopped --network host \
-  -v caddy-data:/data caddy caddy reverse-proxy --from wild.example.org --to 127.0.0.1:8851
+docker compose exec wild python server/worldserver.py rotate-key
 ```
 
-Caddy gets and renews the certificate itself. Then connect the page to `https://wild.example.org`
-and start the world server with `-e WILD_URL=https://wild.example.org`.
+Worlds live in the volume: `/data/worlds/<world>/` holds its frames (its newest two world hours),
+its newest three checkpoints (one every three world minutes, a wall minute apart at least), its
+`metrics.jsonl` and its `run.log`.
 
-**A tunnel** (no open port, no domain of your own): for example
-`cloudflared tunnel --url http://localhost:8851` prints an `https://...trycloudflare.com` address
-to connect to. A tunnel suits a home machine behind a router.
+## Costs and sizing
 
-## Sizing
+A world's speed depends on its size and on the cores it gets. Measured speeds, in times the
+world's own clock (more in `wildlife/evidence/speeds.json`):
 
-A world's speed depends on its size and on the cores it gets. Measured speeds (`wildlife/evidence/speeds.json`):
-
-| Scenario | Machine | Threads | Speed |
+| Scenario | Machine | Threads a world | Speed at Max |
 | --- | --- | --- | --- |
-| Feast and fear (40 founders) | AWS c7a.24xlarge, 4 worlds on it | 24 | 24.8x |
+| Foragers (`default`) | Apple M4 laptop, Docker, two worlds | 5 | 3 to 5x |
+| Foragers (`default`) | AWS c7a.4xlarge (16 vCPUs) spot, one world running | 8 | 10 to 15x |
+| Feast and fear (40 founders) | AWS c7a.24xlarge, four worlds | 24 | 24.8x |
 | Feast and fear (300 founders) | AWS c7a.24xlarge, one world | 96 | 26.6x |
-| Feast and fear (300 founders) | AWS c7i.24xlarge, one world | 96 | 23.3x |
 | Evolution v2 (240 founders) | Apple M-series laptop, one world | 4 | 0.6x |
 
-Guidance: a small scenario runs faster than its own clock on 4 to 8 cores; Evolution v2 and the
-large worlds want 16 cores or more a world for real time, and many more for Max. Set `WILD_WORLDS`
-to the worlds you want at once; the cores are shared among them.
+A small scenario runs faster than its own clock on 4 to 8 cores; Evolution v2 and the large worlds
+want 16 cores or more a world for real time, and many more for Max. `WILD_WORLDS` sets how many
+share the machine. A world takes about 1 GB of memory.
 
-## Costs
-
-On AWS the price is the instance's hourly price while it runs, plus its disk. A c7a.24xlarge spot
-instance in us-east-1 cost about $1.02 an hour on 2026-11-17 (four worlds at once: about $0.26 an
-hour a world). Spot prices change; the EC2 console shows the current ones. A VPS has a fixed
-monthly price; see the provider's price list. A home machine costs its electricity.
+On AWS the price is the instance's hourly price while it runs, plus its disk (40 GB gp3, about
+$0.13 a day). Spot prices in us-east-1 on 2026-11-18, an hour: c7a.4xlarge $0.25, c7g.8xlarge $0.39, c7a.8xlarge $0.49, c7a.16xlarge $0.74. A c7a.24xlarge spot instance
+cost about $1.02 an hour on 2026-11-17 (four worlds: about $0.26 an hour a world). `deploy/aws.sh`
+prints the current spot price before it launches; the EC2 console lists them all. A VPS has a fixed
+monthly price; a home machine costs its electricity.
 
 ## Updating
 
 ```
-cd cadence-demos && git pull
-docker build -f wildlife/server/Dockerfile -t wild-server wildlife
-docker stop wild && docker rm wild
-docker run -d --name wild --restart unless-stopped -p 8851:8851 -v wild-data:/data wild-server
+cd wildlife/server
+docker compose pull            # the newest image
+docker compose up -d           # each world checkpointed, then on from its checkpoint
 ```
 
-The volume keeps the worlds and the token; each running world goes on from its newest checkpoint.
+On AWS, `deploy/aws.sh --stop`, then `deploy/aws.sh` again, then Import the saved worlds. The volume
+keeps the worlds, the species and the key across updates.
+
+The image is built and published by `.github/workflows/wildlife-server.yml` for every change to
+`wildlife/` on main: `:latest` and a tag of the commit (`:<7 hex>`). To build it yourself:
+
+```
+docker build -f wildlife/server/Dockerfile -t wildlife-server wildlife
+docker buildx build --platform linux/amd64,linux/arm64 -f wildlife/server/Dockerfile -t <you>/wildlife-server --push wildlife
+```
+
+## Security
+
+- The access key guards every call but `/health`. Anyone with the key can start, read and delete
+  worlds; give it only to people you trust with your machine's cores. `rotate-key` replaces it.
+- Serve the server over HTTPS (Caddy above, or a tunnel) whenever it is reachable from the internet,
+  so the key travels encrypted. The compose file binds the server's own port to 127.0.0.1; only
+  Caddy's ports 80 and 443 face the internet.
+- `WILD_ORIGINS` limits which pages may call the server from a browser, for example
+  `https://cadence.floatingpragma.ai`. The key is still required.
+- `deploy/aws.sh` opens SSH to the address of the computer that ran it, and the instance ends
+  itself after `--hours`.
+- Uploads (population and species files) are limited to 512 MB (`WILD_MAX_UPLOAD_MB`).
 
 ## Troubleshooting
 
-- **The page says "Not reached"**: the address is wrong, the server is not running (`docker ps`,
-  `docker logs wild`), or a firewall closes the port.
-- **"the token is missing or wrong"**: copy the token from `docker logs wild` (or `/data/token`).
-- **The page is on HTTPS and the server on HTTP**: the browser blocks the call; put HTTPS in front
-  (Caddy or a tunnel) or serve the page yourself over HTTP.
+- **Test says "Unreachable"**: the URL is wrong, the server is not running (`docker compose ps`,
+  `docker compose logs wild`), a firewall closes ports 80 and 443, or the certificate is not there
+  yet (`docker compose logs caddy`; Caddy needs port 80 open for it).
+- **"Wrong access key"**: `docker compose exec wild python server/worldserver.py show-key` prints it.
+  With `WILD_KEY` set, that one counts.
+- **The page is on HTTPS and the server on HTTP**: the browser blocks the call. Give the server
+  HTTPS, or serve the page yourself over HTTP.
 - **A CORS error in the browser's console**: set `WILD_ORIGINS` to the page's origin, or `*`.
-- **A world runs slower than asked**: the machine has too few cores for the worlds on it; run fewer
-  worlds (`WILD_WORLDS`) or give each more threads (`WILD_THREADS`).
-- **A world stopped by itself**: its animals died out (a world ends when none is left) or its run
-  failed; `/data/worlds/<world>/run.log` says which.
+- **A world runs slower than asked**: the machine has too few cores for the worlds on it. Run fewer
+  at once (`WILD_WORLDS`) or a larger machine.
+- **A world is `done` or `failed`**: its animals died out, or its run failed;
+  `/data/worlds/<world>/run.log` says which.
+- **Leftover processes**: `GET /status` lists every world process and any stray one;
+  `docker exec <container> ps -eo pid,ppid,stat,nlwp,pcpu,args` shows them all. A paused world has none.
+- **The AWS script stops at "does not answer"**: it prints the SSH command that shows the setup log
+  and the containers' logs. `deploy/aws.sh --destroy` removes everything it made.
 
 ## Hosting the replays
 

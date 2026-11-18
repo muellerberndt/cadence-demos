@@ -137,10 +137,10 @@ if [ "$ACTION" = destroy ]; then
   terminate_all
   for g in $(ec2 describe-security-groups --filters "Name=group-name,Values=$SG_NAME" "Name=tag:$TAG,Values=$NAME" \
       --query 'SecurityGroups[].GroupId' --output text 2>/dev/null || true); do
-    ec2 delete-security-group --group-id "$g" && say "Security group $g removed."
+    ec2 delete-security-group --group-id "$g" >/dev/null && say "Security group $g removed."
   done
   if ec2 describe-key-pairs --key-names "$KEY_NAME" >/dev/null 2>&1; then
-    ec2 delete-key-pair --key-name "$KEY_NAME" && say "Key pair $KEY_NAME removed."
+    ec2 delete-key-pair --key-name "$KEY_NAME" >/dev/null && say "Key pair $KEY_NAME removed."
   fi
   rm -rf "$STATE"
   left=$(instances)
@@ -295,7 +295,7 @@ if wait_ssh 2>/dev/null; then
   KEY=$(ssh_to "$IP" 'cd /opt/wildlife/server && sudo docker compose exec -T wild python server/worldserver.py show-key' 2>/dev/null | tr -d '\r\n')
 fi
 health=$(curl -fsS --max-time 5 "https://$HOST/health")
-cores=$(echo "$health" | sed -n 's/.*"cores": \([0-9]*\).*/\1/p'); slots=$(echo "$health" | sed -n 's/.*"slots": \([0-9]*\).*/\1/p')
+cores=$(echo "$health" | sed -n 's/.*"cores": \([0-9]*\).*/\1/p'); slots=$(echo "$health" | sed -n 's/.*"worlds_at_once": \([0-9]*\).*/\1/p')
 printf 'https://%s\n' "$HOST" >"$STATE/url"
 cat <<EOF
 
