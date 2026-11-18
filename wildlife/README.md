@@ -85,11 +85,14 @@ world minutes and its frames are written (`tools/make_cut.py`, with a manifest o
 poster; it needs the Rust crate built and the Cadence library, as the server's image has them). Replays are hosted outside git; `server/DEPLOY.md` says how, and the page reads them
 from the address in `web/index.html` (`<meta name="wild-replays">`).
 
-### A Wildlife compute server
+### Remote server
+
+A **Remote server** is a Wildlife compute server: one Docker image for amd64 and arm64,
+`ghcr.io/muellerberndt/wildlife-server`, that runs on any machine or cloud.
 
 ```
-docker build -f wildlife/server/Dockerfile -t wildlife-server wildlife
-docker run -d --name wildlife -p 8851:8851 -v wildlife-data:/data wildlife-server
+docker run -d --name wildlife -p 127.0.0.1:8851:8851 -v wildlife-data:/data \
+  ghcr.io/muellerberndt/wildlife-server:latest
 docker logs wildlife    # prints the address and the access key
 ```
 
@@ -97,8 +100,9 @@ In the page, open **Settings** (the gear), give the server's URL and access key,
 **Test**. A new world can then run on the server: it keeps running with the page closed, several
 at once, and the page plays it from its frames with a timeline (go back in time within the newest
 two world hours, or follow Live). **Runs** pauses, resumes, exports and deletes them.
-`server/DEPLOY.md` walks through starting one on a cloud machine or a computer at home, with HTTPS,
-sizing and costs.
+[`server/DEPLOY.md`](server/DEPLOY.md) covers a cloud machine with HTTPS (`docker compose` with
+Caddy, or `server/deploy/aws.sh` on AWS in one command), a computer at home, the API, sizing and
+costs.
 
 ## Limits
 
