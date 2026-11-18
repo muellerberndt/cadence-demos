@@ -228,14 +228,23 @@ impl World {
                 sy.extend(std::iter::repeat_n(y, who.len()));
                 self.set_f("sound_y", sy);
                 let spelled = spell(&notes).map_err(|e| format!("{e:?}"))?;
-                self.log.event(vec![("what", json!("call")), ("uid", json!(-1)), ("notes", json!(notes)),
-                                    ("spelled", json!(spelled)), ("loud", json!(0.6)),
-                                    ("voice", json!({"pitch": 220.0, "scale": 1.0, "speed": 5.0, "accent": 0.5})),
-                                    ("x", json!(x)), ("y", json!(y))]);
+                // a person's word (the page's microphone): its id, kept with the edit and its event
+                let word = a.get("word").filter(|v| !v.is_null()).map(|_| arg_i(a, "word", 0));
+                let mut event = vec![("what", json!("call")), ("uid", json!(-1)), ("notes", json!(notes)),
+                                     ("spelled", json!(spelled)), ("loud", json!(0.6)),
+                                     ("voice", json!({"pitch": 220.0, "scale": 1.0, "speed": 5.0, "accent": 0.5})),
+                                     ("x", json!(x)), ("y", json!(y))];
+                if let Some(w) = word {
+                    event.push(("word", json!(w)));
+                }
+                self.log.event(event);
                 done.insert("x".into(), json!(x));
                 done.insert("y".into(), json!(y));
                 done.insert("notes".into(), json!(notes));
                 done.insert("heard_by".into(), json!(who.iter().map(|&s| self.i("uid")[s]).collect::<Vec<_>>()));
+                if let Some(w) = word {
+                    done.insert("word".into(), json!(w));
+                }
             }
             "stones" => {
                 let count = arg_i(a, "count", 5);

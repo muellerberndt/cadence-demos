@@ -19,6 +19,7 @@
 
 import { cladeOf, cladesOf, speciesName, STUB } from './shapes.js';
 import { feastStory } from './feast-story.js';
+import { Glosses, featuresOf } from './glosses.js';
 
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 export const number = (n) => (n >= 0 && n < WORDS.length ? WORDS[n] : String(n));
@@ -51,6 +52,9 @@ export function createHappenings(state, { story = () => {} } = {}) {
   const firsts = new Set();
   const kills = new Map(), broods = new Map(), readers = new Map();  // kills by a killer, young by a parent, readers by a sign
   const tally = { storm: null, genTop: -1, startGen: -1, spread: 0 };
+  // what each word goes with, read from this world's calls (glosses.js): display only, shown in the
+  // bubbles beside the syllables, each first meaning told
+  state.glosses = new Glosses({ story: (text) => tell(text), spell: (notes) => spelled.get(notes.join(',')) || notes.join('·') });
   let lastScan = 0;
 
   // -- naming ------------------------------------------------------------------------------------------
@@ -270,6 +274,7 @@ export function createHappenings(state, { story = () => {} } = {}) {
     if (e.uid < 0) return;  // the visitor's own call
     const w = e.spelled || (e.notes || []).join('·'); lastWord.set(e.uid, w);
     if (e.spelled) { spelled.set((e.notes || []).join(','), e.spelled); if (spelled.size > 3000) spelled.delete(spelled.keys().next().value); }
+    { const a = by.get(e.uid); if (a) state.glosses.observe(e.notes || [], { uid: e.uid, species: a.species || 0, family: a.family }, featuresOf(e.uid, snap, courting)); }
     // an exchange: it answers the one it heard last, a turn each
     const h = lastHeard.get(e.uid);
     if (h && now - h.at < 4000 && h.from !== e.uid && by.has(h.from)) {
@@ -451,6 +456,7 @@ export function createHappenings(state, { story = () => {} } = {}) {
     scenes.clear(); parentOf.clear(); courting.clear(); hits.clear(); hurtBy.clear(); lastWord.clear(); lastHeard.clear(); heardWords.clear();
     words.clear(); talks.clear(); still.clear(); met.clear(); told.clear(); firsts.clear(); kills.clear(); broods.clear(); readers.clear();
     tally.storm = null; tally.genTop = -1; tally.startGen = -1; tally.spread = 0; spelled.clear(); posts.clear(); by = new Map(); snap = null;
+    state.glosses = new Glosses({ story: (text) => tell(text), spell: (notes) => spelled.get(notes.join(',')) || notes.join('·') });
   }
   return { event, frame, list, reset, species, onlookers, one, kindOf, alive: (uid) => by.get(uid) || null, get snap() { return snap; } };
 }

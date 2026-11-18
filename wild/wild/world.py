@@ -1937,7 +1937,8 @@ class World:
         ``y``); ``food`` (berries of ``hue`` at ``x``, ``y``, ``count`` of them); ``hazard``
         (a patch that hurts at ``x``, ``y`` of ``radius``); ``wall`` (small stones from ``x0``,
         ``y0`` to ``x1``, ``y1``); ``call`` (the notes ``notes`` sounded at ``x``, ``y``, heard by
-        the animals within reach, as a call)."""
+        the animals within reach, as a call; with ``word``, the id of a word a person taught by the
+        page's microphone, kept with the edit and its event: the world hears its notes alone)."""
         r = self.rules
         x, y = float(a.get("x", 0.0)), float(a.get("y", 0.0))
         done: dict[str, Any] = {"what": what, "tick": int(self.tick)}
@@ -2005,10 +2006,13 @@ class World:
             self.sound_slot = np.concatenate([self.sound_slot, who])
             self.sound_x = np.concatenate([self.sound_x, np.full(len(who), x)])
             self.sound_y = np.concatenate([self.sound_y, np.full(len(who), y)])
-            self.events.append({"what": "call", "uid": -1, "notes": notes, "spelled": V.spell(notes),
-                                "loud": 0.6, "voice": {"pitch": 220.0, "scale": 1.0, "speed": 5.0,
-                                                       "accent": 0.5}, "x": x, "y": y})
+            event = {"what": "call", "uid": -1, "notes": notes, "spelled": V.spell(notes),
+                     "loud": 0.6, "voice": {"pitch": 220.0, "scale": 1.0, "speed": 5.0, "accent": 0.5},
+                     "x": x, "y": y}
             done.update(x=x, y=y, notes=notes, heard_by=[int(u) for u in self.uid[who]])
+            if a.get("word") is not None:  # a person's word (the page's microphone): its id
+                event["word"] = done["word"] = int(a["word"])
+            self.events.append(event)
         elif what == "stones":
             count, kind = int(a.get("count", 5)), STONE if a.get("size") == "medium" else PEBBLE
             for k in range(count):

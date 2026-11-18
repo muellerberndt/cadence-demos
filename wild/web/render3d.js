@@ -9,6 +9,7 @@ import * as THREE from './vendor/three/three.module.min.js';
 import { createMotion, iconAtlas, herdEdge } from './motion.js';
 import { shapeOf, DEFAULT as SHAPE_DEFAULT, cladeOf, cladesOf, cladeHue } from './shapes.js';
 import { feast3d } from './feast3d.js';
+import { FORMS, geometries as formGeometries, surface, depth, legs, girth, ROUND } from './forms.js';
 
 const TAU = Math.PI * 2;
 const RAYS = 12;  // the rays an animal's eyes share (wild/genes.py)
@@ -330,6 +331,11 @@ export function mount({ state, wrap, canvas, rays, visitor: visitorPage = false 
     rings: new Layer(world, DISC, M.ring, { params: true, order: 2 }),
     marks: new Layer(world, DISC, M.overlay, { params: true, order: 12 }),
   };
+  // the bodies, one layer a form (forms.js; the oval and the sphere share the sphere's)
+  const formGeos = formGeometries(); formGeos[0] = formGeos[1] = G.body;
+  const formLayers = formGeos.map((geo, f) => (f === 1 ? null : f === 0 ? L.body : new Layer(world, geo, M.body, { shadow: true })));
+  const BODIES = formLayers.map((layer, f) => layer || formLayers[f === 1 ? 0 : f]);
+  const BODY_LAYERS = formLayers.filter(Boolean);
   const sprites = new Sprites(scene);
   const motion = createMotion(state);
   const glyphs = [0, 1, 2, 3].map((n) => sprites.material(`glyph${n}`, () => glyphTexture(n)));
@@ -392,7 +398,7 @@ export function mount({ state, wrap, canvas, rays, visitor: visitorPage = false 
     zoom: { follow: 1, eyes: 1, rays: 1, map: 1 }, orbit: 0,
     from: null, t: 1, glide: 0.85, yaw: 0, yawFor: null, pose: null, lost: 0, shot: null, sc: null,
     ground: null, frames: [], gap: 200, last: null, rays: null, raysAt: 0, raysBusy: false,
-    fps: { frames: 0, cpu: 0, since: performance.now(), value: 0, ms: 0 }, lastDraw: 0,
+    fps: { frames: 0, cpu: 0, since: performance.now(), value: 0, ms: 0 }, lastDraw: 0, formCount: [], forms: {},
   };
   const tmp = { m: new THREE.Matrix4(), q: new THREE.Quaternion(), p: new THREE.Vector3(), s: new THREE.Vector3(), c: new THREE.Color(), d: new THREE.Color(), e: new THREE.Color(), f: new THREE.Color(), v: new THREE.Vector3(), w: new THREE.Vector3() };
   const UP = new THREE.Vector3(0, 1, 0);
@@ -607,13 +613,24 @@ export function mount({ state, wrap, canvas, rays, visitor: visitorPage = false 
     6: [[0.55, 0.64, 0], [0.55, -0.64, 0.5], [0, 0.68, 0.5], [0, -0.68, 0], [-0.55, 0.64, 0], [-0.55, -0.64, 0.5]],
   };
   const pxAt = (x, y, z) => { tmp.w.set(x, z, -y); return 2 * tmp.w.distanceTo(camera.position) * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / Math.max(1, view.size[1]); };
+  // A body's form (forms.js): the parts below are placed on the oval (the unit sphere scaled by the
+  // axes) and `on` moves each to the same place on the body's own form.
+  const P = [0, 0, 0]; let fForm = 0, fAx = 1, fAy = 1, fAz = 1, fCy = 0;
+  function on(x, y, z) {
+    const k = fForm > 1 ? surface(fForm, x, y, z) : 1;
+    P[0] = x * k * fAx; P[1] = fCy + y * k * fAy; P[2] = z * k * fAz; return P;
+  }
   function bodyAt(snap, a, x, y, h, p, tip, sink) {
     if (p && p.hidden) return;  // in its egg
     const sh = a.beast ? SHAPE_DEFAULT : shapeOf(a);  // its body, from its shape genes
+    const form = a.beast ? 0 : sh.form || 0;
     const r = radius(a) / (a.beast ? 1 : Math.max(1, 1.15 * sh.length, 0.95 * sh.width)); const dead = tip > 0 || sink > 0;  // its longest axis within its reach
-    const ax = 1.15 * r * sh.length, az = 0.95 * r * sh.width, ay = 0.85 * r * (0.8 + 0.2 * sh.width);
+    let ax = 1.15 * r * sh.length, az = 0.95 * r * sh.width, ay = 0.85 * r * (0.8 + 0.2 * sh.width);
+    if (form === 1) { ax = ay = az = Math.min(radius(a), 1.05 * (ax + ay + az) / 3); }  // a sphere: its three axes alike
     if (state.drawn && !dead && !a.beast) state.drawn.push([a.uid, x, y, Math.max(ax, az), p ? Math.hypot(p.dx, p.dy) + (p.fly ? 1 : 0) : 0]);  // a check's record: where it is drawn, how far it reaches
-    const legH = sh.leg * 1.0 * r, cy = ay + legH;  // long legs raise it
+    if (!dead && !a.beast) view.formCount[form]++;
+    const legH = sh.leg * 1.0 * r, cy = depth(form) * ay + legH;  // long legs raise it; its underside on them
+    fForm = form; fAx = ax; fAy = ay; fAz = az; fCy = cy;
     const fine = r / pxAt(x, y, cy) > 4;  // close enough for its spots, stripes, fins and spikes
     const col = bodyColour(a, tmp.c);
     if (p && p.flash > 0) col.lerp(p.flashKind === 'hurt' ? flashHurt : p.flashKind === 'display' ? flashDisplay : p.flashKind === 'sick' ? flashSick : flashHit, 0.75 * p.flash);
@@ -624,64 +641,74 @@ export function mount({ state, wrap, canvas, rays, visitor: visitorPage = false 
     const scale = (p ? p.scale : 1) * (dead ? 1 - 0.5 * sink : 1);
     frameOf(x, y, h, r, pitch, roll, scale, dead ? sink * 0.9 * r : p ? p.sink * r - p.hop : 0);
     if (p && (p.sx !== 1 || p.sy !== 1)) { QM.makeScale(p.sx, p.sy, 1); B.multiply(QM); }  // squash and stretch
-    partOf(L.body, 0, cy, 0, ax, ay, az, col);
+    partOf(BODIES[form], 0, cy, 0, ax, ay, az, col);
     const dc = tmp.d.copy(col).multiplyScalar(0.72);
     const c2 = sh.hue2 === null ? null : tmp.f.setHSL(sh.hue2, 0.65, 0.45);
     if (c2 && fine && sh.pattern === 1) for (const [sx2, sz2, sy2] of SPOTS.slice(0, 3 + Math.round(sh.density * 6))) {  // spots, as dense as its gene
-      partOf(L.pattern, sx2 * ax, cy + sy2 * ay * 1.0, sz2 * az * 0.95 * Math.sqrt(Math.max(0.1, 1 - sx2 * sx2)), 0.17 * r, 0.06 * r + 0.08 * r * (1 - sy2), 0.17 * r, c2);
+      on(sx2, sy2, sz2 * 0.95 * Math.sqrt(Math.max(0.1, 1 - sx2 * sx2)));
+      partOf(L.pattern, P[0], P[1], P[2], 0.17 * r, 0.06 * r + 0.08 * r * (1 - sy2), 0.17 * r, c2);
     }
-    if (c2 && fine && sh.pattern >= 2) {  // stripes (thin, many) or bands (wide, few)
+    if (c2 && fine && sh.pattern >= 2) {  // stripes (thin, many) or bands (wide, few): round a round body, dotted on a flat-sided one
       const n2 = sh.pattern === 2 ? 3 + Math.round(sh.density * 3) : 2 + Math.round(sh.density); const wd = sh.pattern === 2 ? 0.06 : 0.16;
-      for (let k = 0; k < n2; k++) { const f = -0.65 + 1.3 * (k + 0.5) / n2; const q = Math.sqrt(1 - f * f); partOf(L.pattern, f * ax, cy, 0, wd * r, ay * q * 1.04, az * q * 1.04, c2); }
+      for (let k = 0; k < n2; k++) {
+        const f = -0.65 + 1.3 * (k + 0.5) / n2;
+        if (ROUND.has(form)) { const [qy, qz] = girth(form, f); if (qy > 0) partOf(L.pattern, f * ax, cy, 0, wd * r, ay * qy * 1.04, az * qz * 1.04, c2); continue; }
+        if (k >= 4) break;
+        for (let j = 0; j < 7; j++) { const t = -1.45 + 2.9 * j / 6; on(f, Math.cos(t), Math.sin(t)); const d = 1.5 * wd * r + 0.05 * r; partOf(L.pattern, P[0], P[1], P[2], d, 0.6 * d, d, c2); }
+      }
     }
     if (a.species === 1) {  // a hunter: a longer, sharper snout and two fangs
-      partOf(L.snout, 0.97 * ax, cy - 0.29 * ay, 0, 0.5 * r, 0.24 * r, 0.27 * r, dc);
-      for (const side of [1, -1]) partRot(L.crest, 0.97 * ax + 0.26 * r, cy - 0.41 * ay, side * 0.11 * r, Math.PI, 0, 0, 0.06 * r, 0.2 * r, 0.06 * r, C.white);
-    } else partOf(L.snout, 0.87 * ax, cy - 0.27 * ay, 0, 0.36 * r, 0.32 * r, 0.36 * r, dc);
+      on(0.97, -0.29, 0); const snx = P[0], sny = P[1];
+      partOf(L.snout, snx, sny, 0, 0.5 * r, 0.24 * r, 0.27 * r, dc);
+      for (const side of [1, -1]) partRot(L.crest, snx + 0.26 * r, sny - 0.12 * ay, side * 0.11 * r, Math.PI, 0, 0, 0.06 * r, 0.2 * r, 0.06 * r, C.white);
+    } else { on(0.87, -0.27, 0); partOf(L.snout, P[0], P[1], 0, 0.36 * r, 0.32 * r, 0.36 * r, dc); }
     if (a.beast) for (const side of [1, -1]) partRot(L.crest, 0.75 * r, 1.45 * r, side * 0.35 * r, side * 0.7, 0, -0.5, 0.1 * r, 0.45 * r, 0.1 * r, C.plate);  // a beast's horns
     // the tail, wagging: a stub, long, fluffy at its end, or spiked
     const wag = p ? 0.7 * p.wag : 0; const tl = (sh.tail === 1 ? 1.5 : sh.tail === 0 ? 0.5 : 0.85) * r * (0.6 + 0.8 * sh.tailSize);
-    const tx = -ax - 0.05 * r, ty = cy + 0.12 * ay;
+    on(-1, 0.12, 0); const tx = P[0] - 0.05 * r, ty = P[1];
     if (sh.tail >= 0) partRot(L.tail, tx - tl * 0.45 * Math.cos(wag), ty + (sh.tail === 1 ? 0.15 * r : 0), tl * 0.45 * Math.sin(wag), 0, wag, sh.tail === 1 ? -0.25 : 0, tl, sh.tail === 1 ? 0.35 * r : 0.55 * r, sh.tail === 1 ? 0.35 * r : 0.55 * r, dc);
     const tipX = tx - tl * 0.95 * Math.cos(wag), tipZ = tl * 0.95 * Math.sin(wag), tipY = ty + (sh.tail === 1 ? 0.35 * r : 0);
     if (sh.tail === 2) { const fr = 0.3 * r * (0.6 + 0.8 * sh.tailSize); partOf(L.cheek, tipX, tipY, tipZ, fr, fr * 0.9, fr, c2 || tmp.e.copy(col).lerp(C.white, 0.35)); }
     if (sh.tail === 3) for (let k = 0; k < 3; k++) partRot(L.crest, tipX, tipY, tipZ, (k - 1) * 0.9, 0, 0.9, 0.06 * r, 0.32 * r, 0.06 * r, C.plate);
-    // legs and feet: two, four or six; long legs stand it up; the feet patter as it walks
+    // legs and feet: two, four or six; long legs stand it up; the feet patter as it walks; each leg
+    // meets the body's underside, drawn in under a narrow form
     const step = p ? p.step : -1, amp = p ? p.stepAmp : 0;
-    for (const [fx, fz, ph] of FEET_BY[sh.legs] || FEET_BY[4]) {
+    const feet = FEET_BY[sh.legs] || FEET_BY[4]; const meet = legs(form, feet);
+    feet.forEach(([fx, fz, ph], i) => {
+      const [s, under] = meet[i];
       const w = step >= 0 ? Math.sin((step + ph) * TAU) : 0; let up = Math.max(0, w) * 0.28 * r * amp, fwd = (step >= 0 ? Math.cos((step + ph) * TAU) : 0) * (0.16 * r + 0.2 * legH) * amp;
       if (p && p.windmill) { const q = state.clock() / 55 + ph * TAU; up = 0.3 * r + Math.sin(q) * 0.3 * r; fwd = Math.cos(q) * 0.32 * r; }  // flung: the legs windmill
-      const lx = fx * ax + fwd, lz = fz * az;
+      const lx = s * fx * ax + fwd, lz = s * fz * az;
       partOf(L.foot, lx, 0.09 * r + up, lz, 0.2 * r, 0.11 * r, 0.16 * r, C.foot);
-      if (legH > 0.05 * r) { const top = cy - 0.55 * ay, bot = 0.12 * r + up; partOf(L.leg, lx, (top + bot) / 2, lz, 0.13 * r, top - bot, 0.13 * r, dc); }
-    }
+      if (legH > 0.05 * r || cy + under * ay > 0.45 * ay + 0.1 * r) { const top = cy + under * ay, bot = 0.12 * r + up; if (top > bot) partOf(L.leg, lx, (top + bot) / 2, lz, 0.13 * r, top - bot, 0.13 * r, dc); }
+    });
     // ears: none, round, long or pointed
     const droop = p && p.ears < 0 ? -p.ears : 0, perk = p && p.ears > 0 ? p.ears : 0;  // ears down when hurt, up at a call
     if (sh.ear > 0) for (const side of [1, -1]) {
-      const ex0 = 0.55 * ax, ey0 = cy + 0.82 * ay, ez0 = side * 0.4 * az; const k = 0.6 + 0.8 * sh.earSize;
+      on(0.55, 0.82, side * 0.4); const ex0 = P[0], ey0 = P[1], ez0 = P[2]; const k = 0.6 + 0.8 * sh.earSize;
       if (sh.ear === 1) partOf(L.cheek, ex0, ey0 + (0.08 - 0.14 * droop + 0.06 * perk) * r, ez0 + side * 0.08 * droop * r, 0.22 * r * k, 0.22 * r * k * (1 - 0.3 * droop), 0.08 * r * k + 0.06 * r, dc);
       else if (sh.ear === 2) partRot(L.cheek, ex0 - 0.05 * r, ey0 + 0.35 * r * k * (1 - 0.7 * droop), ez0 + side * (0.12 + 0.2 * droop) * r * k, -side * (0.35 + 1.3 * droop - 0.25 * perk), 0, 0.25, 0.11 * r, 0.42 * r * k, 0.11 * r, dc);  // long and floppy
       else partRot(L.crest, ex0, ey0 - 0.05 * droop * r, ez0, -side * (0.45 + 1.2 * droop - 0.3 * perk), 0, 0.1, 0.13 * r, 0.45 * r * k, 0.13 * r, dc);  // pointed
     }
     // horns, from none to big and curly: three segments, each bent further back
     if (sh.horn > 0.05) for (const side of [1, -1]) {
-      let hx = 0.62 * ax, hy = cy + 0.85 * ay, theta = -0.25; const seg = 0.3 * r * (0.4 + 1.2 * sh.horn);
+      on(0.62, 0.85, side * 0.3); let hx = P[0], hy = P[1], theta = -0.25; const hz = P[2]; const seg = 0.3 * r * (0.4 + 1.2 * sh.horn);
       for (let k = 0; k < 3; k++) {
         const dxh = -Math.sin(theta), dyh = Math.cos(theta);
-        partRot(L.crest, hx, hy, side * (0.3 * az + k * 0.06 * r), -side * 0.3, 0, theta, 0.11 * r * (1 - 0.22 * k) * (0.6 + 0.6 * sh.horn), seg, 0.11 * r * (1 - 0.22 * k) * (0.6 + 0.6 * sh.horn), C.plate);
+        partRot(L.crest, hx, hy, hz + side * k * 0.06 * r, -side * 0.3, 0, theta, 0.11 * r * (1 - 0.22 * k) * (0.6 + 0.6 * sh.horn), seg, 0.11 * r * (1 - 0.22 * k) * (0.6 + 0.6 * sh.horn), C.plate);
         hx += dxh * seg * 0.9; hy += dyh * seg * 0.9; theta += 0.35 + 1.5 * sh.curl;
       }
     }
     // fins along the back, and spikes
-    if (sh.crest > 0.05 && !sh.crestHead && fine) for (const f of [0.25, -0.1, -0.45]) partRot(L.crest, f * ax, cy + ay * Math.sqrt(1 - f * f) * 0.9, 0, 0, 0, 0.35, 0.3 * r, 0.6 * r * sh.crest * (1 - Math.abs(f + 0.1)), 0.025 * r, c2 || dc);  // fins along its back
-    if (sh.crest > 0.05 && sh.crestHead) for (let k = -1; k <= 1; k++) partRot(L.crest, 0.5 * ax - 0.08 * r * Math.abs(k), cy + 0.88 * ay, k * 0.06 * r, k * 0.4, 0, 0.35, 0.08 * r, 0.75 * r * sh.crest, 0.04 * r, c2 || tmp.e.setHSL((a.hue + 0.5) % 1, 0.8, 0.55));  // a crest on its head
-    if (fine && sh.spikes > 0.05) { const n2 = 2 + Math.round(sh.spikes * 5); for (let k = 0; k < n2; k++) { const f = 0.35 - 1.05 * k / Math.max(1, n2 - 1); partRot(L.crest, f * ax, cy + ay * Math.sqrt(Math.max(0, 1 - f * f)) * 0.95, 0, 0, 0, 0.2, 0.07 * r, 0.35 * r * (0.5 + sh.spikes), 0.07 * r, C.plate); } }
+    if (sh.crest > 0.05 && !sh.crestHead && fine) for (const f of [0.25, -0.1, -0.45]) { on(f, Math.sqrt(1 - f * f) * 0.9, 0); partRot(L.crest, P[0], P[1], 0, 0, 0, 0.35, 0.3 * r, 0.6 * r * sh.crest * (1 - Math.abs(f + 0.1)), 0.025 * r, c2 || dc); }  // fins along its back
+    if (sh.crest > 0.05 && sh.crestHead) { on(0.5, 0.88, 0); const chx = P[0], chy = P[1]; for (let k = -1; k <= 1; k++) partRot(L.crest, chx - 0.08 * r * Math.abs(k), chy, k * 0.06 * r, k * 0.4, 0, 0.35, 0.08 * r, 0.75 * r * sh.crest, 0.04 * r, c2 || tmp.e.setHSL((a.hue + 0.5) % 1, 0.8, 0.55)); }  // a crest on its head
+    if (fine && sh.spikes > 0.05) { const n2 = 2 + Math.round(sh.spikes * 5); for (let k = 0; k < n2; k++) { const f = 0.35 - 1.05 * k / Math.max(1, n2 - 1); on(f, Math.sqrt(Math.max(0, 1 - f * f)) * 0.95, 0); partRot(L.crest, P[0], P[1], 0, 0, 0, 0.2, 0.07 * r, 0.35 * r * (0.5 + sh.spikes), 0.07 * r, C.plate); } }
     // eyes, on long stalks if its genes say so
     const stalk = sh.stalks * 1.3 * r;
     if (!dead) for (const [face, , range] of a.eyes || []) {
       const er = r * (0.16 + 0.07 * clamp((range - 3) / 13, 0, 1)); const phi = 0.42;
       const dx = Math.cos(face) * Math.cos(phi), dy = Math.sin(phi), dz = -Math.sin(face) * Math.cos(phi);
-      let ex = dx * ax * 0.97, ey = cy + dy * ay, ez = dz * az * 0.98;
+      on(dx * 0.97, dy, dz * 0.98); let ex = P[0], ey = P[1], ez = P[2];
       if (stalk > 0.05 * r) { partOf(L.leg, ex, ey + stalk / 2, ez, 0.07 * r, stalk, 0.07 * r, dc); ey += stalk + er * 0.5; }
       const ek = p ? p.eyes : 'open';
       if (ek === 'closed') { partOf(L.pupil, ex, ey, ez, er * 1.05, er * 0.16, er * 1.05, null); continue; }  // shut
@@ -697,30 +724,32 @@ export function mount({ state, wrap, canvas, rays, visitor: visitorPage = false 
       if (ek === 'narrow') { const side = Math.sign(dz) || 1; partRot(L.xeye, ex, ey + er * 0.85, ez, Math.PI / 2 + side * 0.5, Math.atan2(-dz, dx), 0, 0.06 * r, er * 1.6, 0.06 * r, null); }  // a frown
     } else for (const [face] of a.eyes || []) {  // X eyes
       const er = r * 0.2; const phi = 0.42; const dx = Math.cos(face) * Math.cos(phi), dy = Math.sin(phi), dz = -Math.sin(face) * Math.cos(phi);
-      for (const k of [0.785, -0.785]) partRot(L.xeye, dx * ax * 1.01, cy + dy * ay * 1.01 + stalk, dz * az * 1.02, k, Math.atan2(-dz, dx), 0, 0.05 * r, er * 1.6, 0.05 * r, null);
+      on(dx * 1.01, dy * 1.01, dz * 1.02); const xx = P[0], xy = P[1] + stalk, xz = P[2];
+      for (const k of [0.785, -0.785]) partRot(L.xeye, xx, xy, xz, k, Math.atan2(-dz, dx), 0, 0.05 * r, er * 1.6, 0.05 * r, null);
     }
-    if (p && p.mouth > 0.05) partOf(L.mouth, 1.13 * ax, cy - 0.34 * ay, 0, 0.12 * r, 0.24 * r * p.mouth, 0.2 * r, null);  // the jaw open
-    if (p && p.cheeks > 0.05) for (const side of [1, -1]) partOf(L.cheek, 0.8 * ax, cy - 0.29 * ay, side * 0.38 * az, 0.22 * r * p.cheeks, 0.2 * r * p.cheeks, 0.22 * r * p.cheeks, tmp.e.copy(col).lerp(C.white, 0.25));
-    if (p && p.blush > 0.02) for (const side of [1, -1]) partOf(L.cheek, 0.82 * ax, cy - 0.12 * ay, side * 0.6 * az, 0.15 * r, 0.09 * r, 0.15 * r, tmp.e.copy(col).lerp(C.pink, 0.4 + 0.6 * p.blush));  // a blush
-    if (p && p.crest > 0) for (let k = -2; k <= 2; k++) partRot(L.crest, 0.35 * ax, cy + 0.71 * ay, 0, k * 0.32, 0, 0.25, 0.09 * r, 0.75 * r * p.crest, 0.09 * r, tmp.e.setHSL((a.hue + 0.15 + k * 0.05 + 1) % 1, 0.9, 0.6));  // a raised fan
-    if (p && p.spikes > 0) for (let k = 0; k < 4; k++) partRot(L.crest, (0.3 - 0.28 * k) * ax, cy + 0.76 * ay - 0.05 * r * Math.abs(k - 1.5), 0, 0, 0, 0.35, 0.16 * r, 0.42 * r * p.spikes, 0.06 * r, C.plate);  // plates up
+    if (p && p.mouth > 0.05) { on(1.13, -0.34, 0); partOf(L.mouth, P[0], P[1], 0, 0.12 * r, 0.24 * r * p.mouth, 0.2 * r, null); }  // the jaw open
+    if (p && p.cheeks > 0.05) for (const side of [1, -1]) { on(0.8, -0.29, side * 0.38); partOf(L.cheek, P[0], P[1], P[2], 0.22 * r * p.cheeks, 0.2 * r * p.cheeks, 0.22 * r * p.cheeks, tmp.e.copy(col).lerp(C.white, 0.25)); }
+    if (p && p.blush > 0.02) for (const side of [1, -1]) { on(0.82, -0.12, side * 0.6); partOf(L.cheek, P[0], P[1], P[2], 0.15 * r, 0.09 * r, 0.15 * r, tmp.e.copy(col).lerp(C.pink, 0.4 + 0.6 * p.blush)); }  // a blush
+    if (p && p.crest > 0) { on(0.35, 0.71, 0); const fx0 = P[0], fy0 = P[1]; for (let k = -2; k <= 2; k++) partRot(L.crest, fx0, fy0, 0, k * 0.32, 0, 0.25, 0.09 * r, 0.75 * r * p.crest, 0.09 * r, tmp.e.setHSL((a.hue + 0.15 + k * 0.05 + 1) % 1, 0.9, 0.6)); }  // a raised fan
+    if (p && p.spikes > 0) for (let k = 0; k < 4; k++) { on(0.3 - 0.28 * k, 0.76, 0); partRot(L.crest, P[0], P[1] - 0.05 * r * Math.abs(k - 1.5), 0, 0, 0, 0.35, 0.16 * r, 0.42 * r * p.spikes, 0.06 * r, C.plate); }  // plates up
     if (p && p.shield > 0) partOf(L.shield, 0, cy, 0, 1.48 * ax, 1.65 * ay, 1.7 * az, tmp.e.copy(C.shield).lerp(C.white, p.shieldFlash || 0));
     if (p && p.kick >= 0) {  // a back leg flicks out, big
       const swing = -1.9 * Math.sin(Math.PI * p.kick); const len = 0.7 * r + legH;
-      QM.makeTranslation(-0.39 * ax, cy - 0.62 * ay, 0.34 * az); PM.copy(B).multiply(QM); QM.makeRotationZ(swing); PM.multiply(QM);
+      on(-0.39, -0.62, 0.34); QM.makeTranslation(P[0], P[1], P[2]); PM.copy(B).multiply(QM); QM.makeRotationZ(swing); PM.multiply(QM);
       QM.makeScale(0.13 * r, len, 0.13 * r); QM.setPosition(0, -len / 2, 0); tmp.m.multiplyMatrices(PM, QM); L.leg.put(tmp.m, dc);
     }
     if (dead) {  // stiff legs, up once it lies on its back
-      for (const [lx, lz] of (FEET_BY[sh.legs] || FEET_BY[4]).map(([fx, fz]) => [fx, fz])) {
-        const len = (0.5 * r + legH) * Math.min(1, tip * 1.5); if (len <= 0) break;
-        partOf(L.leg, lx * ax, cy - 0.85 * ay - len / 2, lz * az, 0.12 * r, len, 0.12 * r, dc);
-      }
+      feet.forEach(([fx, fz], i) => {
+        const len = (0.5 * r + legH) * Math.min(1, tip * 1.5); if (len <= 0) return;
+        const [s, under] = meet[i];
+        partOf(L.leg, s * fx * ax, cy + (under - 0.3) * ay - len / 2, s * fz * az, 0.12 * r, len, 0.12 * r, dc);
+      });
       return;
     }
     if (a.holding < 0) return;
     const lifting = p && p.lift >= 0 && p.liftFrom;
     const bob = p && p.step >= 0 ? 0.05 * r * Math.sin(p.step * TAU * 2) : 0;  // what it carries bobs as it walks
-    const hxm = 1.2 * ax, hym = cy - 0.35 * ay;
+    on(1.2, -0.35, 0); const hxm = P[0], hym = P[1];
     if (a.holding === 0 || a.holding === 1 || a.holding === 4) {
       const c = a.holding === 0 ? heldBerryColour(snap, { x, y }) : a.holding === 4 ? C.nut : C.meat; const q = a.holding === 1 ? 0.13 : 0.09;
       if (lifting) liftItem(L.held, p, hxm + q * 0.5, hym, q * (a.holding === 1 ? 1.4 : 1), q * 0.8, q, c);
@@ -747,8 +776,10 @@ export function mount({ state, wrap, canvas, rays, visitor: visitorPage = false 
     const n = shown.length; const ghosts = mo.ghosts;
     const herd = beasts(snap, now); const m = n + ghosts.length + herd.length;
     for (const k of ['body', 'snout', 'tail', 'held', 'heldStone', 'mouth', 'shield']) L[k].begin(m);
+    for (const layer of BODY_LAYERS) layer.begin(m);
+    view.formCount = FORMS.map(() => 0);
     for (const k of ['eye', 'pupil']) L[k].begin(m * 4);
-    L.leg.begin(m * 12); L.foot.begin(m * 6); L.pattern.begin(m * 6);
+    L.leg.begin(m * 12); L.foot.begin(m * 6); L.pattern.begin(m * 30);
     L.cheek.begin(m * 14); L.crest.begin(m * 30); L.xeye.begin(m * 12);
     for (const s of shown) {
       const a = s.a; if (a.uid === hidden) continue;
@@ -760,6 +791,8 @@ export function mount({ state, wrap, canvas, rays, visitor: visitorPage = false 
     for (const bst of herd) bodyAt(snap, bst.a, bst.x, bst.y, bst.h, bst.p, 0, 0);
     for (const g2 of ghosts) if (g2.type === 'beast') bodyAt(snap, beastBody(snap, -999), g2.x, g2.y, g2.h, null, g2.tip, g2.sink);  // a felled beast topples
     for (const k of ['body', 'snout', 'tail', 'held', 'heldStone', 'eye', 'pupil', 'leg', 'foot', 'mouth', 'cheek', 'crest', 'xeye', 'shield', 'pattern']) L[k].end();
+    for (const layer of BODY_LAYERS) if (layer !== L.body) layer.end();
+    view.forms = Object.fromEntries(FORMS.map((f, i) => [f, view.formCount[i]]).filter(([, n]) => n > 0));
     drawBits(mo, snap); drawRims();
     // passing things: food that shrinks as it is eaten, an item that falls or flies
     L.fx.begin(ghosts.length); L.fxStone.begin(ghosts.length); L.flying.begin(ghosts.length);
@@ -1523,7 +1556,8 @@ export function mount({ state, wrap, canvas, rays, visitor: visitorPage = false 
 
   const api = {
     get on() { return view.on; }, get mode() { return view.mode; }, cut, here, orbit: (a, zoom) => { view.orbit = a; if (zoom) view.zoom.follow = zoom; }, draw, animalAt, groundAt, screenOf, setMode, setOn,
-    stats: () => ({ lag: Math.min(view.gap * 1.15, 700), fps: Math.round(view.fps.value * 10) / 10, cpu_ms: Math.round(view.fps.ms * 100) / 100, animals: shown.length, mode: view.mode, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
+    formOf: (uid) => { const v = shownAt(uid); return v ? FORMS[v.a.beast ? 0 : shapeOf(v.a).form || 0] : null; },
+    stats: () => ({ lag: Math.min(view.gap * 1.15, 700), fps: Math.round(view.fps.value * 10) / 10, cpu_ms: Math.round(view.fps.ms * 100) / 100, animals: shown.length, forms: { ...(view.forms || {}) }, mode: view.mode, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
   };
   window.wild3d = api;
   // the visitor's page is 3D only (the flat view stays for the developer page, ?dev=1, and for a

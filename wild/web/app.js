@@ -26,10 +26,12 @@ import { mountDirector } from './director.js';
 import { mountStory } from './story.js';
 import { Player } from './player.js';  // a run played back from its frame log
 import { mountHand } from './hand.js';
-import { mountMinimal } from './minimal.js';  // the page as a visitor sees it (?dev=1: every panel)
+import { mountMinimal } from './minimal.js';
+import { mountMic } from './mic.js';  // the visitor's words taught to the animals (a world in this tab)  // the page as a visitor sees it (?dev=1: every panel)
 const PUBLIC = !!document.querySelector('meta[name="wild-public"]');  // the public demo: no AWS, no developer page
 const DEV = !PUBLIC && (params.get('dev') === '1' || ['engine', 'native', 'seed'].some((k) => params.has(k)));  // an address naming an engine is the developer's (the checks)
 let minimal = null;
+let mic = null;  // the microphone (mic.js), mounted beside Sound
 
 const state = {
   ground: null, rules: null, genes: [], actions: [], snapshot: null, previous: null,
@@ -328,7 +330,7 @@ async function start() {
 // page server's AWS worlds played as a stream; no native engine, no panels (minimal.js)
 async function startMinimal() {
   minimal = mountMinimal({ state, $, public: PUBLIC, engine: () => engine, player: () => player, say: (t) => setRuntime(t, 'bad'), jump: (line) => director.jump(line),
-    openBrowser: openBrowserWorld, watchAws, watchReplay, leave: () => closePlayer(false), exportBytes: () => engine.exportFile() });
+    openBrowser: openBrowserWorld, watchAws, watchReplay, leave: () => closePlayer(false), exportBytes: async () => (mic && !player ? mic.addTo(await engine.exportFile()) : engine.exportFile()) });
   $('loading-text').textContent = 'Loading the engine…';
   engine = new RustTab({ state, params, PACK, onEvent, applySnapshot, showClock, drawCharts, showRate, wallNow, fail, unbase64, status: (t) => { $('loading-text').textContent = t; } });
   await engine.init(); state.engine = engine.name;
@@ -370,6 +372,7 @@ async function watchReplay(base, slug, manifest, host) {
 }
 
 async function openWorld(payload) {
+  if (mic) mic.reset(payload.checkpoint ? unbase64(payload.checkpoint) : null);  // a file's taught words, or none
   $('loading').hidden = false; $('loading-text').textContent = 'Opening the world…';
   state.opened = false;
   if (!payload.checkpoint && !payload.path) {  // a new world (a path names a gallery file the engine reads)
@@ -480,6 +483,7 @@ function applySnapshot(snapshot) {
 }
 
 function onEvent(e) {
+  if (mic) mic.event(e);  // a person's word: spelled as one, told as it spreads (mic.js)
   director.event(e);  // what happens, for the Director and the Story (director.js, happenings.js)
   { const { pcm, ...act } = e; act.at = sceneNow(); state.acts.push(act); if (state.acts.length > 600) state.acts.splice(0, 200); }  // for the animations (motion.js)
   if (e.what === 'call') {
@@ -543,7 +547,7 @@ const director = mountDirector(state, { view3d: () => view3d, select: (uid) => s
 window.wildJump = (line) => director.jump(line);  // (tools/make_cut.py frames its poster so)
 window.wildDirector = director;  // for the page's own checks
 const motion2d = createMotion(state);  // the events' animations, for this canvas (render3d.js has its own)
-import('./render3d.js').then((m) => { view3d = m.mount({ state, wrap: $('world-wrap'), canvas, rays: (uid) => engine.rays(uid), visitor: !DEV }); })
+import('./render3d.js').then((m) => { view3d = m.mount({ state, wrap: $('world-wrap'), canvas, rays: (uid) => engine.rays(uid) }); })
   .catch((e) => console.warn('The 3D view did not start:', e));
 
 function iso(x, y) {  // ground metres to screen pixels
@@ -1099,9 +1103,11 @@ async function edit(change) {
     state.edits = out.edits; drawEdits();
     if (change.what === 'call' && out.edit) {
       const now = sceneNow(); state.heard = (out.edit.heard_by || []).map((uid) => ({ uid, at: now }));
-      if (out.sound && out.sound.pcm) playWord(out.sound, true); else playCall(change.notes.map((n) => n % 4), 0.8, null, change.x, change.y, true);
+      if (change.word !== undefined) { /* a person's word (mic.js): they have just said it */ }
+      else if (out.sound && out.sound.pcm) playWord(out.sound, true); else playCall(change.notes.map((n) => n % 4), 0.8, null, change.x, change.y, true);
     }
-  } catch (error) { setRuntime(`The edit failed: ${error.message}`, 'bad'); }
+    return out;
+  } catch (error) { setRuntime(`The edit failed: ${error.message}`, 'bad'); return null; }
 }
 function drawEdits() {
   const list = $('edits'); list.textContent = '';
@@ -1189,7 +1195,14 @@ function listen(e, level) {
 }
 function voice(e, heard) {  // a word the open animal says or hears: its bubble, and its sound
   if (!heard) return;
-  if (e.spelled) state.talk.set(e.uid, { spelled: e.spelled, at: sceneNow(), lasts: 1400 + 260 * (e.notes || []).length });
+  if (e.spelled) {  // its gloss beside the syllables where the world's calls make its meaning clear (glosses.js)
+    const a = state.snapshot && state.snapshot.animals.find((x) => x.uid === e.uid);
+    const vocab = state.snapshot && state.snapshot.extra && state.snapshot.extra.taught_words;
+    if (vocab && state.glosses) state.glosses.teach(vocab);  // a taught vocabulary: its glosses are known
+    const spelled = e.word === undefined && state.glosses && a ? state.glosses.label(e.notes || [], { uid: e.uid, species: a.species || 0, family: a.family }, e.spelled) : e.spelled;
+    state.talk.set(e.uid, { spelled, at: sceneNow(), lasts: 1400 + 260 * (e.notes || []).length });
+  }
+  if (mic && mic.voice(e, heard)) return;  // a person's word: their own clip, higher (mic.js)
   if (e.pcm) playWord(e, false, heard);
   else if (engine && engine.say && state.sound && e.notes && e.notes.length) engine.say(e).then((w) => playWord(w, false, heard), () => playCall(e.notes.map((n) => n % 4), e.loud, e.uid, e.x, e.y, false, heard));  // its samples made by the engine (the tab's)
   else playCall(e.notes.map((n) => n % 4), e.loud, e.uid, e.x, e.y, false, heard);
@@ -1514,6 +1527,21 @@ document.addEventListener('pointerdown', (e) => {
   if (!state.soundChosen && !$('sound').contains(e.target)) setSound(true);
 }, { once: true });
 $('sound').addEventListener('click', () => { state.soundChosen = true; setSound(!state.sound, true); });
+mic = mountMic({
+  state, slot: $('sound'), edit, story: (line) => { story.add(line); if (minimal) minimal.caption(line); },
+  audio: () => { if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)(); return audio; },
+  // a world of this tab that plays here: not a replay, not a world on AWS or a server
+  local: () => !!(state.opened && !player && !state.playback && engine && !(engine instanceof Native)
+    && (!minimal || ((window.wildMinimal && window.wildMinimal.current()) || {}).where === 'browser')),
+  focus: () => { const b = canvas.getBoundingClientRect(); return groundAt({ clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 }); },
+  follows: (uid) => !!(view3d && view3d.on && state.selected === uid && ['follow', 'eyes', 'rays', 'map'].includes(view3d.mode)),
+  onScreen: (uid) => {
+    if (!(view3d && view3d.on)) return true;
+    const p = view3d.screenOf(uid); const b = canvas.getBoundingClientRect();
+    return !!p && p[0] >= b.left && p[0] <= b.right && p[1] >= b.top && p[1] <= b.bottom;
+  },
+  screenX: (uid) => { const p = view3d && view3d.on ? view3d.screenOf(uid) : null; const b = canvas.getBoundingClientRect(); return p ? ((p[0] - b.left) / b.width) * 2 - 1 : 0; },
+});
 $('flip').addEventListener('click', async () => {
   const now = state.snapshot.poison.slice(); now[1] = now[1] > 0 ? 0 : 4;
   await engine.control({ poison: now });
@@ -1521,7 +1549,7 @@ $('flip').addEventListener('click', async () => {
 $('export').addEventListener('click', async () => {
   $('export').disabled = true;
   try {
-    const bytes = await engine.exportFile();
+    let bytes = await engine.exportFile(); if (mic && !player) bytes = mic.addTo(bytes);  // the words taught by the microphone
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
     const t = state.snapshot ? Math.floor(state.snapshot.seconds) : 0;
     a.download = `wild-${t}s.wild`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);

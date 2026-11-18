@@ -1,6 +1,6 @@
 {
  "schema": "wild-pack/1",
- "packed": "2026-11-17",
+ "packed": "2026-11-18",
  "kernel": {
   "cadence_kernel.wasm": "7161b238cc57581510c94922348964788d50df9ff41ec5203912c0aa53153efd",
   "cadence_wasm.py": "5fbcbac2f88cf52092f3f1802ab6a1d3eb62dac50ed018acf9224836d1f680e4"
@@ -28,7 +28,7 @@
    }
   },
   "wasm": "tab/wild_core.wasm",
-  "wasm_sha256": "27c9bf485dfcbd664fd940359ddefc339851d6d96a73fb0a553789d5d2a66b0d",
+  "wasm_sha256": "fca2962c3fe9e770d89d3ab1313da87481cdcd1838fe927604aea039eb4810aa",
   "wheel": "tab/cadence_net-0.101.0+core.1ce1c120-py3-none-any.whl",
   "wheel_sha256": "f51d728f5d91b66394802abc55ffa26166c62e2e5b5ddcc0aff90f7dfb3f1521",
   "cadence": "0.101.0+core.1ce1c120",
@@ -106,7 +106,7 @@
  "sources_sha256": {
   "__init__.py": "a05e55794d31e2a09f7f22b5ea01361c80774489c565fe309ad3b8ccd9d7c1b1",
   "genes.py": "6082e704dbd9c40cb0b0ce90d61af36f33b6f12d58f0090d426d58e959dce51c",
-  "world.py": "ab2cab12d5c3e314ba00f4bcaeeeae1f725614dc0e6baed87dbe1ebe9c788181",
+  "world.py": "320dd98fdf6b3efb264c0a3fd88509542771bb60df381d231ff14afb68fc2de9",
   "brain.py": "bd7dda675c4992e5c4d670a5f40551cfbd456784ec75c184229af91f2c53f5e3",
   "sim.py": "a801bb685bdbfbc2b59a9a3569db2bd854ae2d1d6a396f74f9e29757a6511ec2",
   "inspect.py": "87a05f67509919d900fd70bc789275f8b50e366d267e48bb2f09783e0aabd680",
