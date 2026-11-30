@@ -1,0 +1,82 @@
+{
+ "check": "server_check (the page with a Wildlife compute server)",
+ "server": "the image ghcr.io/muellerberndt/wildlife-server built from this folder (cadence-net 0.104.3, core c38c001e), on a dev port",
+ "seconds": 114.6,
+ "passed": true,
+ "failed": [],
+ "checks": [
+  {
+   "ok": true,
+   "what": "settings: an unreachable server fails with its reason (Unreachable: nothing answers at this address, or the server does not l)"
+  },
+  {
+   "ok": true,
+   "what": "settings: the Server choice is greyed, its tooltip says why (Unreachable: nothing answers at this address, or the server )"
+  },
+  {
+   "ok": true,
+   "what": "settings: a wrong key fails with its reason (Wrong access key: the server turned it down. The key is prin)"
+  },
+  {
+   "ok": true,
+   "what": "settings: the Server choice is greyed for a wrong key"
+  },
+  {
+   "ok": true,
+   "what": "settings: the right key passes, the server's hardware shown (Ready: 10 cores, 15.6 GB memory, 4 worlds at once.)"
+  },
+  {
+   "ok": true,
+   "what": "settings: the Server choice is enabled"
+  },
+  {
+   "ok": true,
+   "what": "customize: saved, and exported as a scenario file ({'width': 32, 'height': 32, 'plants': 124, 'plants_most': 249, 'founders': 20, 'cap': 100, 'hunters': 3, 'night': True})"
+  },
+  {
+   "ok": true,
+   "what": "customize: the file imported is a card of its own beside the saved one"
+  },
+  {
+   "ok": true,
+   "what": "customize: the scenario runs here with its settings ({'w': 32, 'f': 20, 'h': 3, 'n': True, 'name': 'Hunters at night'})"
+  },
+  {
+   "ok": true,
+   "what": "runs: after a reload the start offers Your runs"
+  },
+  {
+   "ok": true,
+   "what": "runs: the paused run, after a reload, is the same world (9 s, digest {'tick': 46, 'uids': [0, 1, 2, 3, 4, 5,  == {'tick': 46, 'uids': [0, 1, 2, 3, 4, 5, )"
+  },
+  {
+   "ok": true,
+   "what": "runs: resumed, it plays on"
+  },
+  {
+   "ok": true,
+   "what": "server: two runs at once ([('fault-6da0fd', 'running', 10.0), ('-care-906394', 'running', 10.0)])"
+  },
+  {
+   "ok": true,
+   "what": "server: the paused run's time stops (20.0 -> 20.0), the other's goes on (20.0 -> 40.0)"
+  },
+  {
+   "ok": true,
+   "what": "server: resumed, it goes on from where it paused (20.0 -> 30.0)"
+  },
+  {
+   "ok": true,
+   "what": "runs: Watch switches between server runs and the browser run"
+  },
+  {
+   "ok": true,
+   "what": "server: a deleted run is gone, its files too"
+  },
+  {
+   "ok": true,
+   "what": "usability: no console errors ([])"
+  }
+ ],
+ "date": "2026-12-01"
+}
