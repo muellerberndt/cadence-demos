@@ -2,7 +2,7 @@
  "about": "Grazers and hunters: two founding lines that cannot breed with each other. Grazers get food from plants only; hunters, with strong jaws, a meat gut and less body for their size, from meat only, which comes from bodies that die. On 40 x 40 m with plants that regrow, each line has its own floor, and the two population curves are what to watch: a warning call or a group may keep grazers alive, an ambush or a group may feed hunters.",
  "calendar": "a day of 4 world minutes; no seasons",
  "speed": "not measured yet; the preset decides every 2nd moment (a rest every 8th)",
- "instinct": "instincts/forager.npz",
+ "instinct": "instincts/forager-calibrated.npz",
  "hunter_instinct": "instincts/hunter.npz",
  "rules": {
   "width": 40.0,

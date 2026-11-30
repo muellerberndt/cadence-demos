@@ -5,7 +5,7 @@ edition = "2021"
 publish = false
 description = "Wild's side of an animal's moment in Rust: the senses, the mind's glue around a Cadence brain held in the native core, and the moments of many animals at once"
 
-# `cadence` beside this file is a checkout of github.com/muellerberndt/cadence (lane-0102-wasm
+# `cadence` beside this file is a checkout of github.com/muellerberndt/cadence (lane-core-0104
 # or later), or a link to one: the native core (`kernels/core`) every brain moment runs in.
 
 [lib]

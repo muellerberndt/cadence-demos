@@ -2,7 +2,7 @@
  "about": "Young that need care: for their first minute and a half a parent's young are slow and weak, bite no plant, pick nothing, and cost more to keep while they grow; what is set down right before one feeds it at once. A young one lives only if someone feeds it, so feeding one's own, one's kin's, or any young, and calling when kin are near, may pay or may not.",
  "calendar": "a day of 4 world minutes; no seasons",
  "speed": "not measured yet; the preset decides every 2nd moment (a rest every 8th)",
- "instinct": "instincts/forager.npz",
+ "instinct": "instincts/forager-calibrated.npz",
  "rules": {
   "care": 90.0,
   "young_cost": 0.08,

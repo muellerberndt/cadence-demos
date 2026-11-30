@@ -1,53 +1,62 @@
 {
  "schema": "wild-pack/1",
- "packed": "2026-11-18",
+ "packed": "2026-11-30",
  "kernel": {
-  "cadence_kernel.wasm": "7161b238cc57581510c94922348964788d50df9ff41ec5203912c0aa53153efd",
-  "cadence_wasm.py": "5fbcbac2f88cf52092f3f1802ab6a1d3eb62dac50ed018acf9224836d1f680e4"
+  "cadence_kernel.wasm": "d938a3ff37097af7a672ac21ef5efd1931260dec6f20177ca9e7ff46aeb20c5d"
  },
  "tab": {
   "defaults": {
    "file": "tab/defaults.json",
-   "sha256": "1f02b0b4c8355cf4d81715dc95488718239dd34218e21a4ac7bb946849eab6a9"
+   "sha256": "f086670964e4ff952fcc2de17a9a884009c050c409927f62e9a53a69c6ba9845"
   },
   "lines": {
+   "forager-calibrated.npz": {
+    "state": "tab/lines/forager-calibrated.state",
+    "sha256": "f9757caf846e2bf5a75d92a2b9bb0cf16e51fac9542af468fd82ae534fa605ad",
+    "instinct_sha256": "daf870f5570c4c54c2f2e19e66faef54d9fb0fffa1d5db664e9c15c7eb0adf3c"
+   },
    "forager-k4.npz": {
     "state": "tab/lines/forager-k4.state",
-    "sha256": "2c607f8c34092054f726468dbb16babd7e0788cf6a21619b76cc7709ebab8a93",
+    "sha256": "e2e31ce495a731e9acfc669df16c44a0461554ea8274d1dce0e76a651ec785b9",
     "instinct_sha256": "b47f38ac8fe3ebbbc4fb371670e274d80b8f632068f1a964a492d6f173ae3f06"
+   },
+   "forager-observed.npz": {
+    "state": "tab/lines/forager-observed.state",
+    "sha256": "c7789a78c89372dbdca6759cba7d09c0accfb64ac75ac000e3179f870dd455b2",
+    "instinct_sha256": "ddf14eb20e28684d7a4454b9c0170b0f3087c26f44a46f0b702a346c87277604"
    },
    "forager.npz": {
     "state": "tab/lines/forager.state",
-    "sha256": "c2a3577a5fb3a4dc4e69d9f66eb81d8c7f0d6817773b95ab97e0e9a5307a1984",
+    "sha256": "77c33369fb64d5efc72025979a2072d90a85dde9638d8898aa046f8e32373a24",
     "instinct_sha256": "df0747bfb8f09d8259e487f142e3b9b24e5e66493625b1a92a6a0659df04668f"
    },
    "hunter.npz": {
     "state": "tab/lines/hunter.state",
-    "sha256": "b604f892407b4a40c7d2ce2fc3fc4aaa7f0c755121fd0c5476dd3fc4a6020587",
+    "sha256": "9bed9fd0b39db7e1c6260b9d46f4127f8627894f2e890f83d045c55a268eae89",
     "instinct_sha256": "a79dbee23f509c972058edd7ccd552ffebafd59ec5e66c16b1edd71e55ca50cc"
    }
   },
   "wasm": "tab/wild_core.wasm",
-  "wasm_sha256": "1a8439a76d16e2fff9dbbcc51419425d875e4ad19cfcb1aeaf7bd06cc2dc2aaf",
-  "wheel": "tab/cadence_net-0.101.0+core.1ce1c120-py3-none-any.whl",
-  "wheel_sha256": "f51d728f5d91b66394802abc55ffa26166c62e2e5b5ddcc0aff90f7dfb3f1521",
-  "cadence": "0.101.0+core.1ce1c120",
-  "cadence_commit": "1ce1c1202188394ab9f84666faf6227edd937b01"
+  "wasm_sha256": "a326c36f2cad641a2392f33152ce788e431ba234a185a7e10e90ce2a405f06fd",
+  "wheel": "tab/cadence_net-0.104.3+core.c38c001e-py3-none-any.whl",
+  "wheel_sha256": "cf8a4346f87a2a7cd7f390ac14bb429a43f9283d7c7a9bb394bff218b62991ae",
+  "cadence": "0.104.3+core.c38c001e",
+  "cadence_commit": "c38c001e45e3a37b26cc8be8d34a298c0c09c140"
  },
  "cast": {
   "cast_kernel.wasm": "2ac13e70f6e1a6ba7fbcb909b5acc9a32f2c179a0a258f496bccea79a8e1e12b"
  },
  "instincts": [
   {
-   "file": "forager.npz",
-   "sha256": "df0747bfb8f09d8259e487f142e3b9b24e5e66493625b1a92a6a0659df04668f",
+   "file": "forager-calibrated.npz",
+   "sha256": "daf870f5570c4c54c2f2e19e66faef54d9fb0fffa1d5db664e9c15c7eb0adf3c",
    "fixed": {
     "width": 32.0,
     "recall": 16.0,
     "records": 16.0,
     "wiring": 0.5
    },
-   "minutes": 5.0,
+   "minutes": 9.95,
    "decide_every": 1
   },
   {
@@ -63,6 +72,30 @@
    "decide_every": 4
   },
   {
+   "file": "forager-observed.npz",
+   "sha256": "ddf14eb20e28684d7a4454b9c0170b0f3087c26f44a46f0b702a346c87277604",
+   "fixed": {
+    "width": 32.0,
+    "recall": 16.0,
+    "records": 16.0,
+    "wiring": 0.5
+   },
+   "minutes": 10.49,
+   "decide_every": 1
+  },
+  {
+   "file": "forager.npz",
+   "sha256": "df0747bfb8f09d8259e487f142e3b9b24e5e66493625b1a92a6a0659df04668f",
+   "fixed": {
+    "width": 32.0,
+    "recall": 16.0,
+    "records": 16.0,
+    "wiring": 0.5
+   },
+   "minutes": 5.0,
+   "decide_every": 1
+  },
+  {
    "file": "hunter.npz",
    "sha256": "a79dbee23f509c972058edd7ccd552ffebafd59ec5e66c16b1edd71e55ca50cc",
    "fixed": {
@@ -76,10 +109,10 @@
   }
  ],
  "pyodide": "314.0.7",
- "cadence": "0.101.0+wasm.5",
- "wheel": "cadence_net-0.101.0+wasm.5-py3-none-any.whl",
- "wheel_sha256": "d4d8e3153fb6b3ca5e4cf668481956ebd60b6c40894bd0e07da7771cee6d6f8f",
- "wheel_source": "cadence lane-0102-wasm, cadence_net-0.101.0+wasm.5-py3-none-any.whl",
+ "cadence": "0.104.3",
+ "wheel": "cadence_net-0.104.3-py3-none-any.whl",
+ "wheel_sha256": "d4868d561d022130f041f6da23b0394c91b57cf24653633d0116f422048c8715",
+ "wheel_source": "https://pypi.org/project/cadence-net/0.104.3/",
  "sources": [
   "__init__.py",
   "genes.py",
@@ -109,7 +142,7 @@
   "__init__.py": "a05e55794d31e2a09f7f22b5ea01361c80774489c565fe309ad3b8ccd9d7c1b1",
   "genes.py": "6082e704dbd9c40cb0b0ce90d61af36f33b6f12d58f0090d426d58e959dce51c",
   "world.py": "06af652dd422f4098406bbb5c96f22daa3d8fa247644f52e91040020caf0f4c0",
-  "brain.py": "7d2c4fa339238f96c7fba30bf21a9e2f39159d41ab2c7379f81d8b714496e081",
+  "brain.py": "5ca62b7a7d6a647728d2232cc2e6efdd17ecd0d4dbff99fa27ec3cd6b0432cef",
   "sim.py": "4f7177e146386c44ffb0fdf5db64c44ab2fb36bf0726c9d543dc6ea9eead60d6",
   "inspect.py": "87a05f67509919d900fd70bc789275f8b50e366d267e48bb2f09783e0aabd680",
   "page.py": "17b1b45b26faf34a5f9775d5a5a65493b93cf91b907b33906e14e8e542a4889e",

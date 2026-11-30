@@ -1,7 +1,7 @@
 {
  "about": "Arena, rough ground: the same 48 by 48 metres with tall grass, ridges of rock, a few caves and two plateaus, and nights. Two to four species from files start in their own corners. Two species bear no young together, and no new animals come from outside. The match ends when one species is left, or after 30 world minutes; then the species with the most alive wins.",
  "calendar": "a day of 4 world minutes with nights; no seasons",
- "instinct": "instincts/forager.npz",
+ "instinct": "instincts/forager-calibrated.npz",
  "rules": {
   "width": 48.0,
   "height": 48.0,

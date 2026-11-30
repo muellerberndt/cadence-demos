@@ -3,7 +3,7 @@
  "calendar": "a day of 6 world minutes, its night long; no seasons",
  "speed": "one core, 50 animals: 2.68 world days a wall hour deciding every moment, 9.43 deciding every 4th (with the instinct taught every moment, food -50% at the 4th); the preset decides every 2nd moment (a rest every 8th)",
  "speed_evidence": "evidence/cadence-speed-darkness.json",
- "instinct": "instincts/forager.npz",
+ "instinct": "instincts/forager-calibrated.npz",
  "rules": {
   "scenarios": {
    "darkness": {

@@ -2,7 +2,7 @@
  "about": "The labyrinth: stone walls make a maze over the whole ground, drawn anew for each world, with dead ends and a few loops. A rich garden grows in the chamber at its centre; each corridor cell holds one plant, enough to live on while exploring. The animals keep a map and learn while they live, and the young learn by watching their parents, so a route to the garden can be learned and handed down. Lives are short and young come quickly.",
  "calendar": "a day of 4 world minutes; no seasons",
  "speed": "not measured yet; the preset decides every 2nd moment (a rest every 8th)",
- "instinct": "instincts/forager.npz",
+ "instinct": "instincts/forager-calibrated.npz",
  "rules": {
   "width": 32.0,
   "height": 32.0,

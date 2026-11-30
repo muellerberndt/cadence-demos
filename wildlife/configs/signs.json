@@ -2,7 +2,7 @@
  "about": "Words that stay: a body that says a word can set it on a post where it stands (MARK); one that faces a post near enough hears the word, as if said there. A wide ground of blue berries and red ones that poison, and posts that stand for half a world hour, so a word set by a red bush may reach those who come after.",
  "calendar": "a day of 4 world minutes; no seasons",
  "speed": "not measured yet; the preset decides every 2nd moment (a rest every 8th)",
- "instinct": "instincts/forager.npz",
+ "instinct": "instincts/forager-calibrated.npz",
  "rules": {
   "width": 32.0,
   "height": 32.0,

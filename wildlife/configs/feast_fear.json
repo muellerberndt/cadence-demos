@@ -2,7 +2,7 @@
  "about": "Feast and Fear: food comes at set times and places, and huge beasts raid. Six feeding sites, each a few metres out from a hut's door, fruit in a burst of 30 world seconds every 90 to 120 world seconds, each on a schedule of its own, and bear nothing between; a few of each site's plants grow at the back of its hut. Other plants are few. Every three world minutes or so the ground rumbles for eight seconds from one edge, then three huge beasts with big teeth come in there and hunt for about forty seconds. A beast goes for what moves and what calls, and never goes into a hut. Six small huts hold a handful of bodies each, far fewer than the animals, and a heavier body can shove a lighter one out. Lives are short and births come fast, so an animal that learns when and where the food comes, heeds the rumble or a call, and gets a place in a hut leaves more young.",
  "calendar": "a day of 4 world minutes; no seasons; each site fruits every 90 to 120 world seconds; a raid about every 3 world minutes",
  "speed": "not measured yet; the preset decides every 2nd moment (a rest every 8th)",
- "instinct": "instincts/forager.npz",
+ "instinct": "instincts/forager-calibrated.npz",
  "rules": {
   "width": 32.0,
   "height": 32.0,

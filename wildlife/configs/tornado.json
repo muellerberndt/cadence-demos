@@ -3,7 +3,7 @@
  "calendar": "a day of 4 world minutes; no seasons",
  "speed": "one core, 50 animals: 4.37 world days a wall hour deciding every moment, 14.9 deciding every 4th (with the instinct taught every moment, food -48% at the 4th); the preset decides every 2nd moment (a rest every 8th)",
  "speed_evidence": "evidence/cadence-speed-tornado.json",
- "instinct": "instincts/forager.npz",
+ "instinct": "instincts/forager-calibrated.npz",
  "rules": {
   "width": 32.0,
   "height": 32.0,

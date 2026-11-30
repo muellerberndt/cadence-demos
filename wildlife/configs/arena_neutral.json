@@ -1,7 +1,7 @@
 {
  "about": "Arena, neutral ground: 48 by 48 metres of open sand with a few rocks and berry plants spread evenly. Two to four species from files start in their own corners. Two species bear no young together, and no new animals come from outside. The match ends when one species is left, or after 30 world minutes; then the species with the most alive wins.",
  "calendar": "a day of 4 world minutes; no seasons",
- "instinct": "instincts/forager.npz",
+ "instinct": "instincts/forager-calibrated.npz",
  "rules": {
   "width": 48.0,
   "height": 48.0,

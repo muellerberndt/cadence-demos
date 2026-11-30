@@ -3,7 +3,7 @@
 The compute server runs Wild worlds that keep living while nobody watches, several at once and
 larger than a browser holds, and streams their frames to the Wildlife page. It is one Docker image
 for amd64 and arm64, `ghcr.io/muellerberndt/wildlife-server`. The brains in it are built from
-Cadence commit 1ce1c120 (github.com/muellerberndt/cadence), pinned by its full hash in the
+Cadence commit c38c001e (github.com/muellerberndt/cadence, cadence-net 0.104.3 with the native core), pinned by its full hash in the
 `Dockerfile`.
 
 Each world runs as a process of its own. A paused world writes its checkpoint and its process ends,

@@ -346,12 +346,14 @@ def founders_brain(path: str | None) -> tuple[list[bytes], dict[str, float]]:
     """The founders' starting brain and the genes its shape fixes (from its evidence file)."""
     if path == "none":
         return [], {}
-    chosen = Path(path) if path else ROOT / "instincts" / "forager.npz"
+    chosen = Path(path) if path else ROOT / "instincts" / "forager-calibrated.npz"
     if not chosen.exists():
         if path:
             raise SystemExit(f"no starting brain at {chosen}")
         return [], {}
     record = ROOT / "evidence" / f"instinct-{chosen.stem}.json"
+    if not record.exists():  # a brain under study, its record beside it
+        record = chosen.with_suffix(".json")
     fixed = json.loads(record.read_text())["fixed_genes"] if record.exists() else {}
     return [chosen.read_bytes()], fixed
 
@@ -398,7 +400,7 @@ def main() -> None:
     parser.add_argument("--rules", default=None, help='rules as JSON, e.g. \'{"cap": 30}\'')
     parser.add_argument("--config", default=None, help="a config file (JSON) of the run")
     parser.add_argument("--instinct", default=None,
-                        help="the founders' starting brain (default: instincts/forager.npz)")
+                        help="the founders' starting brain (default: instincts/forager-calibrated.npz)")
     parser.add_argument("--quiet", action="store_true")
     parser.add_argument("--engine", choices=("python", "rust"), default="python",
                         help="python: the world in Python, minds in workers; rust: the world and the "

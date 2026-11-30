@@ -2,7 +2,7 @@
  "about": "Tides and islands: four islands on a ring, joined by land bridges that rise at low tide and flood at high tide. The sea falls and rises once every four world minutes; each bridge has a height of its own, so some open sooner and close later than others. The islands differ in food: one feeds many, another few. A body caught in the sea swims slowly, tires, and drowns after a while, so a crossing at the wrong time kills. Lives are short and births come fast, so an animal that learns when the bridges are dry, and which island is rich, leaves more young.",
  "calendar": "a day of 4 world minutes; no seasons; a tide every 4 world minutes, the bridges dry for one and a half to nearly three minutes of it",
  "speed": "not measured yet; the preset decides every 2nd moment (a rest every 8th)",
- "instinct": "instincts/forager.npz",
+ "instinct": "instincts/forager-calibrated.npz",
  "rules": {
   "width": 48.0,
   "height": 48.0,

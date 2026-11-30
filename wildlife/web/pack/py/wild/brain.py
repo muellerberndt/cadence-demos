@@ -56,6 +56,12 @@ SENSES: dict[str, Any] = {
 PARTS = ("map", "physics", "heads", "bound", "deep", "surprise", "calls")
 # "looks" (beside PARTS): the map carries each animal's look and the thing in focus brings it to
 # the brain (a brain for a world whose eyes see looks, rules.seen_looks)
+# "skip" (beside PARTS, with "deep"): the first region and the motor joined both ways, so the
+# motor's correction returns to the first region in one step, as it returns to the association
+# "observers" (beside PARTS): a region that reads both regions and the motor and returns its
+# influence to each inside the same settle (the library's observers, System 2)
+OBSERVERS = (16,)
+WIRED = ("skip", "observers")
 
 
 def senses_of(parts: tuple[str, ...] = PARTS) -> dict[str, Any]:
@@ -223,10 +229,32 @@ def compose(genome: np.ndarray, width: float, height: float,
                         looks="looks" in parts)
         if "surprise" in parts:
             options["surprise"] = {**options["surprise"], "reach": float(held.size.max())}
-    brain = Brain.compose(**options)
+    brain = wired(options, parts) if any(part in parts for part in WIRED) else Brain.compose(**options)
     if held is not None:
         brain.space = held
     return brain
+
+
+def wired(options: dict[str, Any], parts: tuple[str, ...]) -> Any:
+    """The brain of ``options`` on its own layout with the wiring ``parts`` name added
+    (``Genome.composed``, developed, wrapped by ``Brain.compose(connectome=)``): with neither
+    part it is the brain ``Brain.compose(**options)`` gives, to the bit."""
+    from cadence import Brain, Genome, Projection, develop
+
+    plain = Brain.compose(**options)  # the inputs its senses sum to, and what its memories add
+    memories: dict[str, Any] = {"recall": plain.recall is not None}
+    if plain.history is not None:
+        memories["history_decays"] = tuple(plain.history.decays)
+    layout = {k: v for k, v in options.items() if k not in ("senses", "actions")}
+    if "observers" in parts:
+        layout["observers"] = OBSERVERS
+    base = Genome.composed(plain.inputs, options["actions"], **memories, **layout)
+    extra = ()
+    if "skip" in parts and "deep" in parts:
+        extra = (Projection("module_0", "motor"),)
+    graph = develop(Genome(base.regions, (*base.projections, *extra), "wild"), seed=options["seed"])
+    return Brain.compose(connectome=graph, **memories,
+                         **{k: v for k, v in options.items() if k != "modules"})
 
 
 def report(space: Any, r: dict[str, Any], pose: np.ndarray) -> None:

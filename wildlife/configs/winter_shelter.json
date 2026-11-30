@@ -3,7 +3,7 @@
  "calendar": "a day of 1 world minute, a year of 10 days: 2 of spring, 2 of summer, 2 of autumn, 4 of winter",
  "speed": "one core, 50 animals: 16.6 world days a wall hour deciding every moment, 64.8 deciding every 4th (with the instinct taught every moment, food -37% at the 4th); the preset decides every 2nd moment (a rest every 8th)",
  "speed_evidence": "evidence/cadence-speed-winter_shelter.json",
- "instinct": "instincts/forager.npz",
+ "instinct": "instincts/forager-calibrated.npz",
  "rules": {
   "year": 600.0,
   "winter": 0.4,

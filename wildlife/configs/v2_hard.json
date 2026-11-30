@@ -2,7 +2,7 @@
  "about": "Evolution v2, hard poison: v2 with a poisonous bite's full pain (1.0), the variant where avoidance learned within a life must outrun a slow decline. a large world where lines can become species. 80 x 80 m with ridges, caves and tall grass; grazers and hunters both evolving, no floor (extinction is real); slow lives (a 60-minute life, 5 minutes to grow up, costly young, the D1 round's arm C); genes for drives (filial, care, pain), brain mutation and fifteen looks; young near a parent feel it, watch it and nurse from it; mates must be genetically near (a soft edge; family always), distant young start weaker, and a lone body bears alone only after a minute with no partner, at a young's usual cost; a census names the clades every minute. Founders start at 0.9 of their store. Selection: winters in which most plants rest (0.6 of them fruit on, no cold), the berries all safe in the first year (a grace year), from the second one colour poisonous, moving to the other colour each year; a poisonous bite still feeds, less a harm of 1, and sickens and hurts (pain 1.0), bites cost the biter, a harmed body does not breed for a minute, and food left in tall grass is hidden. Hunters grow up in a minute, breed at 0.35 of their store and spend 0.15 of a body's energy between kills. The young are young for 200 s.",
  "calendar": "a day of 4 world minutes, a year of 10 days with 3 of winter",
  "speed": "see the v2 speed rows (Rust engine)",
- "instinct": "instincts/forager.npz",
+ "instinct": "instincts/forager-calibrated.npz",
  "hunter_instinct": "instincts/hunter.npz",
  "rules": {
   "width": 80.0,

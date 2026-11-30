@@ -328,7 +328,8 @@ pub extern "C" fn wild_herd_new(threads: usize, seed: i64, actions: i64) -> i64 
     held.len() as i64 - 1
 }
 
-/// Let a herd and its animals go.
+/// Let a herd and its animals go, with its world's lines and the parents given to it: the next
+/// herd of its handle starts with neither (it would make its newborns from this one's lines).
 #[no_mangle]
 pub extern "C" fn wild_herd_free(handle: i64) {
     if let Ok(mut held) = HERDS.lock() {
@@ -337,6 +338,12 @@ pub extern "C" fn wild_herd_free(handle: i64) {
                 *slot = None;
             }
         }
+    }
+    if let Ok(mut lines) = LINES.lock() {
+        lines.remove(&handle);
+    }
+    if let Ok(mut given) = GIVEN.lock() {
+        given.remove(&handle);
     }
 }
 

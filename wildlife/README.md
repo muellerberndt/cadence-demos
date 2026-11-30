@@ -44,7 +44,8 @@ Designed (the same for every animal, set by the scenario): the world's physics a
 plants and when they fruit, the actions a body can take, the cost of living, night and seasons,
 the herd beasts, raiders and tornadoes (scripted, without brains), the hunters' and grazers'
 lines, and the founders' starting brain (a forager instinct, a brain taught once before the world
-starts, in `instincts/`). The Director (an automatic camera) and the Story (sentences written from
+starts, in `instincts/`; while it was taught, Cadence's credit calibration set how much of the
+motor's correction returns to each of its two regions). The Director (an automatic camera) and the Story (sentences written from
 the world's events) only show what happens.
 
 ## Run it

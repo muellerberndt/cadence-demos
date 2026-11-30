@@ -1,11 +1,11 @@
 # The Wildlife compute server: worlds that keep running while nobody watches, played in the Wildlife page.
 # Build it from the demo's folder (wildlife/):  docker build -f server/Dockerfile -t wildlife-server .
 # A prebuilt image for amd64 and arm64: ghcr.io/muellerberndt/wildlife-server (DEPLOY.md).
-# The brains are Cadence's, built from Cadence commit 1ce1c120 (github.com/muellerberndt/cadence),
+# The brains are Cadence's, built from Cadence commit c38c001e (cadence-net 0.104.3 with the native core) (github.com/muellerberndt/cadence),
 # pinned by its hash.
 
 FROM rust:1-bookworm AS crate
-ARG CADENCE_COMMIT=1ce1c1202188394ab9f84666faf6227edd937b01
+ARG CADENCE_COMMIT=c38c001e45e3a37b26cc8be8d34a298c0c09c140
 # optional: RUSTFLAGS for the machine the image runs on, for example "-C target-cpu=native"
 ARG RUSTFLAGS=""
 RUN git init -q /cadence \
@@ -18,7 +18,7 @@ RUN rm -rf /src/core/cadence && ln -s /cadence /src/core/cadence \
  && cp target/release/libwild_core.so /libwild_core.so
 
 FROM python:3.12-slim-bookworm
-ARG CADENCE_COMMIT=1ce1c1202188394ab9f84666faf6227edd937b01
+ARG CADENCE_COMMIT=c38c001e45e3a37b26cc8be8d34a298c0c09c140
 ARG WILD_REVISION=""
 LABEL org.opencontainers.image.title="wildlife-server" \
       org.opencontainers.image.description="The Wildlife compute server: Wild worlds with Cadence brains, streamed to the Wildlife page" \
