@@ -9,7 +9,7 @@
   "howTo": "Pick a scenario and run it in your browser. Watch the Story on the right, click a line to go there, change the speed, export the world. Connect a server of your own to keep worlds running while nobody watches.",
   "help": "help.html",
   "evidence": [
-    "wildlife/evidence/promise_test-20261130.json",
+    "wildlife/evidence/promise_test-20261201.json",
     "wildlife/evidence/server_check-20261201.json",
     "wildlife/evidence/restart_check-20261117.json",
     "wildlife/evidence/speeds.json"
