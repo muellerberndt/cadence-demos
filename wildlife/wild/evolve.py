@@ -150,10 +150,33 @@ class Control:
             self.read()
 
 
+BRAIN_KEYS = ("mind", "moments", "lessons", "refusals", "boredom", "mode", "surprise", "attended", "thing",
+              "regions", "parameters", "neurons", "map", "calls", "bound")  # an animal panel's (genes: in the frame)
+
+
+def read_brains(sim: Sim, frames: Any) -> None:
+    """Every living animal's brain readings (``Host.read``: the animal panel's) beside the frame
+    just written: a replay's animal panel shows the brain as it was at that moment."""
+    if hasattr(sim, "materialize"):  # the Rust engine: its minds' state as the crate holds it
+        sim.materialize()
+    world = sim.world
+    reads = {}
+    for uid in world.uid[world.alive]:
+        try:
+            r = sim.minds.read(int(uid))
+        except Exception:  # a mind not held (a hunter's, the crate's alone)
+            r = None
+        if r:
+            reads[int(uid)] = {k: r[k] for k in BRAIN_KEYS if k in r}
+    from .page import plain
+
+    frames.brains(int(world.tick), plain(reads))
+
+
 def run(sim: Sim, out: Path, *, hours: float | None, world_seconds: float | None, every: float,
         checkpoint: float, keep: int, quiet: bool = False, events: Any = None,
         wall: float = 0.0, signals: Signals | None = None, frames: Any = None,
-        control: Control | None = None, checkpoint_wall: float = 0.0) -> dict[str, Any]:
+        control: Control | None = None, checkpoint_wall: float = 0.0, brain_reads: float = 0.0) -> dict[str, Any]:
     """Run ``sim`` and write its rows and checkpoints into ``out``. ``events`` (a callable)
     gets the world's events of every moment before they are cleared. ``wall`` is the wall time
     the run lived before (its one clock goes on across hand-overs). ``frames`` (a
@@ -161,7 +184,9 @@ def run(sim: Sim, out: Path, *, hours: float | None, world_seconds: float | None
     events and chart rows, and every checkpoint, for a player. ``control`` (a ``Control``): the
     speed a page asks for (the run keeps to that many times the world's clock; 0: as fast as it
     goes) and a stop. ``checkpoint_wall``: wall seconds at least between two checkpoints, besides
-    ``checkpoint`` world seconds."""
+    ``checkpoint`` world seconds. ``brain_reads``: world seconds between two readings of every living
+    animal's brain beside the frame of that moment (``read_brains``; 0: none), on a row's moment
+    (``every`` divides it)."""
     out.mkdir(parents=True, exist_ok=True)
     world = sim.world
     dt = world.rules.dt
@@ -274,6 +299,8 @@ def run(sim: Sim, out: Path, *, hours: float | None, world_seconds: float | None
                 row["wall"]["world_days_an_hour"] = round(
                     (world.tick - first_tick) * dt / world.calendar()["day_seconds"] * 3600.0 / (now - began), 2)
             last = now
+            if frames is not None and brain_reads > 0 and world.tick % max(1, round(brain_reads / dt)) == 0:
+                read_brains(sim, frames)
             if frames is not None:
                 pending_rows.append(row)
                 frames.note(speed=row["wall"]["world_seconds_a_second"], alive=row["alive"], seconds=row["seconds"])
@@ -413,6 +440,9 @@ def main() -> None:
     parser.add_argument("--frames", type=float, default=0.0,
                         help="the page's frames a world second written for a player (frames/); 0: none")
     parser.add_argument("--chunk", type=float, default=10.0, help="world seconds a chunk of frames")
+    parser.add_argument("--brain-reads", type=float, default=0.0,
+                        help="with --frames: world seconds between readings of every animal's brain beside a frame "
+                             "(a multiple of --every; 0: none)")
     parser.add_argument("--publish", default=None, help="an S3 prefix the frames and checkpoints go to as written")
     parser.add_argument("--control", default=None,
                         help="a file of the speed asked for and a stop ({\"speed\": 2, \"stop\": false}), read as the run goes")
@@ -497,7 +527,8 @@ def main() -> None:
                      every=args.every, checkpoint=args.checkpoint,
                      keep=(args.checkpoints_kept or 10**9) if frames is not None else args.keep,  # a player continues from any checkpoint
                      quiet=args.quiet, wall=wall, signals=Signals(), frames=frames,
-                     control=Control(args.control) if args.control else None, checkpoint_wall=args.checkpoint_wall)
+                     control=Control(args.control) if args.control else None, checkpoint_wall=args.checkpoint_wall,
+                     brain_reads=args.brain_reads)
     finally:
         sim.close()
         if frames is not None and frames.publish is not None:

@@ -191,6 +191,17 @@ class FrameLog:
         self.raw += len(data)
         self.last = tick
 
+    def brains(self, tick: int, reads: dict[int, dict[str, Any]]) -> None:
+        """Every living animal's brain readings (``inspect.read``, rounded) beside the frame of
+        ``tick``, the last one written (``"b"``: uid to its readings): a player's animal panel
+        reads the newest at its playhead. A frame not written at that tick: none."""
+        if not self.lines or self.last != int(tick):
+            return
+        line = self.lines[-1]
+        data = line[:-2] + b',"b":' + _text(rounded({str(u): r for u, r in reads.items()})).encode() + b"}\n"
+        self.raw += len(data) - len(line)
+        self.lines[-1] = data
+
     def resume_at(self, tick: int) -> None:
         """A run going on from its checkpoint at ``tick`` (on another box after a spot
         interruption): the chunks from there on are written again, the checkpoints after it gone."""

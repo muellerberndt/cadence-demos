@@ -1,13 +1,13 @@
 {
  "schema": "wild-pack/1",
- "packed": "2026-11-30",
+ "packed": "2026-12-01",
  "kernel": {
   "cadence_kernel.wasm": "d938a3ff37097af7a672ac21ef5efd1931260dec6f20177ca9e7ff46aeb20c5d"
  },
  "tab": {
   "defaults": {
    "file": "tab/defaults.json",
-   "sha256": "f086670964e4ff952fcc2de17a9a884009c050c409927f62e9a53a69c6ba9845"
+   "sha256": "55addf5918760fc21f7f65a5a5c86b81076aeca6c561ce579276c1a091c25e5d"
   },
   "lines": {
    "forager-calibrated.npz": {
@@ -19,6 +19,11 @@
     "state": "tab/lines/forager-k4.state",
     "sha256": "e2e31ce495a731e9acfc669df16c44a0461554ea8274d1dce0e76a651ec785b9",
     "instinct_sha256": "b47f38ac8fe3ebbbc4fb371670e274d80b8f632068f1a964a492d6f173ae3f06"
+   },
+   "forager-large.npz": {
+    "state": "tab/lines/forager-large.state",
+    "sha256": "0f1fd8c7157a0f494f4007a04fdad3e26c53f79c3e2955c8cddc651314c5578c",
+    "instinct_sha256": "70915933c265c3a6952c4e27014d1d7ac5cec269dcde59279d56b53852d767c4"
    },
    "forager-observed.npz": {
     "state": "tab/lines/forager-observed.state",
@@ -70,6 +75,18 @@
    },
    "minutes": 5.0,
    "decide_every": 4
+  },
+  {
+   "file": "forager-large.npz",
+   "sha256": "70915933c265c3a6952c4e27014d1d7ac5cec269dcde59279d56b53852d767c4",
+   "fixed": {
+    "width": 64.0,
+    "recall": 16.0,
+    "records": 16.0,
+    "wiring": 0.5
+   },
+   "minutes": 19.56,
+   "decide_every": 1
   },
   {
    "file": "forager-observed.npz",
@@ -133,6 +150,9 @@
   "scenarios/feast.py",
   "scenarios/tides.py",
   "scenarios/labyrinth.py",
+  "scenarios/born_calls.py",
+  "scenarios/taught_words.py",
+  "scenarios/arena.py",
   "cast_wasm.py",
   "core.py",
   "cores.py",
@@ -142,7 +162,7 @@
   "__init__.py": "a05e55794d31e2a09f7f22b5ea01361c80774489c565fe309ad3b8ccd9d7c1b1",
   "genes.py": "6082e704dbd9c40cb0b0ce90d61af36f33b6f12d58f0090d426d58e959dce51c",
   "world.py": "06af652dd422f4098406bbb5c96f22daa3d8fa247644f52e91040020caf0f4c0",
-  "brain.py": "5ca62b7a7d6a647728d2232cc2e6efdd17ecd0d4dbff99fa27ec3cd6b0432cef",
+  "brain.py": "d758647949166c9c2bc64027ffa24272d92f15d00e4811974326c6752413945f",
   "sim.py": "4f7177e146386c44ffb0fdf5db64c44ab2fb36bf0726c9d543dc6ea9eead60d6",
   "inspect.py": "87a05f67509919d900fd70bc789275f8b50e366d267e48bb2f09783e0aabd680",
   "page.py": "17b1b45b26faf34a5f9775d5a5a65493b93cf91b907b33906e14e8e542a4889e",
@@ -158,10 +178,13 @@
   "scenarios/feast.py": "2fd75565ef6830f1efd92088ca670e94727d1500412fe064815c850942b3530a",
   "scenarios/tides.py": "eadde5e3e913966ee560b6050f6ade3737f7bd6b5e9630a67ba437e586120f90",
   "scenarios/labyrinth.py": "1d97ccde87ebecc68cfa8383b5140a9e21a2d94ae342f44b19e494cd1f1284b4",
+  "scenarios/born_calls.py": "a579158215602ed458634c0216ab9860346233884de6edac386d50d438e936b0",
+  "scenarios/taught_words.py": "4bb91d3c61d4468df0ea4111431b1f6400b51443b3d6cb9af706ec2ffcd2989a",
+  "scenarios/arena.py": "b8a4909847d5f459c3ffaa153525dc9106e879b722c003804ca903ff877f2a13",
   "cast_wasm.py": "73233413c8ff35f4ac648fea5d78ed5143990e1d3667dac42031c7f6802f74b2",
   "core.py": "781cf903439ffb81d978765516f7ef741b122caedfeaaccec8b8615cf389e2d2",
   "cores.py": "813dd0495c9991955fb95a1aabdfd5a76dbd7f7e7422e24421e070ef8742d685",
-  "tab.py": "c33bf68d838c23ba4c0888c45fd169eddbf6e87efc207315b3facfa74c420146"
+  "tab.py": "c0672f8f9153eab4d36db85bd96194231d5863f5f572e86369b6a3008a148686"
  },
  "presets": [
   {

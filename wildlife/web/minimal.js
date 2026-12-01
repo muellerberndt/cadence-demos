@@ -86,6 +86,8 @@ function serverRemote(conf) {
 
 export function mountMinimal(hooks) {
   const { state, $ } = hooks;
+  // the world fills the visitor's screen: a card over it would never close (the tour explains it)
+  for (const a of ['data-explain', 'data-explain-title']) document.getElementById('world')?.removeAttribute(a);
   const PUBLIC = !!hooks.public;  // the public demo
   const names = new Map(SCENARIOS.map(([k, n]) => [k, n]));
   const presets = new Set((state.manifest.presets || []).map((p) => p.name));
@@ -115,6 +117,10 @@ export function mountMinimal(hooks) {
   </header>
   <div class="m-caption" id="m-caption" aria-live="polite"></div>
   <aside class="m-story" id="m-story" aria-label="Story">
+    <div class="m-about" id="m-about" hidden><b>About this species</b><p id="m-about-text"></p></div>
+    <div class="m-brain" id="m-brain" hidden>
+      <div class="m-brain-head"><b id="m-brain-title"></b><button type="button" class="m-x" id="m-brain-close" aria-label="Hide the brain">×</button></div>
+      <p class="m-dim" id="m-brain-line"></p><div id="m-brain-regions"></div><p class="m-dim" id="m-brain-words"></p></div>
     <div class="m-story-head"><b>Story</b><span class="m-dim">newest first · click a line to go there</span><button type="button" class="m-x" id="m-story-close" aria-label="Hide the Story">×</button></div>
     <ol id="m-story-lines"></ol>
     <p class="m-dim" id="m-story-empty">What happens in this world is written here as it happens.</p>
@@ -776,9 +782,55 @@ export function mountMinimal(hooks) {
     const manifest = await (await fetch(`${REPLAYS}${slug}/manifest.json`, { cache: 'no-store' })).json();
     current = { where: 'replay', slug, name: manifest.title };
     remember(); show(); setSpeed(manifest.speed || 1, true);
+    $('m-about-text').textContent = manifest.blurb || ''; $('m-about').hidden = !manifest.blurb;  // what makes this species worth watching
     await hooks.watchReplay(REPLAYS, slug, manifest, $('m-timeline'));
     $('play').disabled = false; $('m-export').disabled = true;
   }
+  // -- the brain of the animal followed: the readings the page polls for it (state.read: a world in
+  // this tab, or a replay's readings recorded beside its frames, evolve --brain-reads), a strip a region
+  const CONS = ['', 'b', 'd', 'g', 'p', 't', 'k', 'm', 'n', 's', 'sh', 'f', 'l', 'w', 'y', '!', 'rr'], VOWS = ['a', 'e', 'i', 'o', 'u'];
+  const spellNotes = (notes) => notes.map((i) => CONS[Math.floor(i / 5)] + VOWS[i % 5]).join('');  // wild.voice.spell
+  const REGION_LABEL = { sensory: 'senses', module_0: 'region 1', module_1: 'region 2', module_2: 'region 3', association: 'association',
+    observer: 'observer', prefrontal: 'working trace', history: 'recent moments', recall: 'recall 1', recall_1: 'recall 2',
+    next: 'what comes next', next_1: 'what comes next 2', motor: 'motor: its actions' };
+  const ORDER = (n) => { const i = Object.keys(REGION_LABEL).indexOf(n); return i < 0 ? 50 : i; };
+  let brainShut = null;  // the animal whose brain was closed (another click opens the next one's)
+  $('m-brain-close').onclick = () => { brainShut = state.selected; $('m-brain').hidden = true; };
+  function strip(c, values, colour) {
+    const k = c.getContext('2d'); const w = c.width, h = c.height; k.fillStyle = '#0d1119'; k.fillRect(0, 0, w, h);
+    const cw = w / Math.max(1, values.length);
+    values.forEach((x, i) => { const v = Math.max(0, Math.min(1, Math.abs(x))); k.fillStyle = `rgba(${colour},${0.08 + 0.92 * v})`; k.fillRect(i * cw, 0, Math.max(1, cw - 0.6), h); });
+  }
+  function drawBrain() {
+    const r = state.read; const uid = state.selected;
+    const on = uid !== null && uid !== undefined && uid !== brainShut && !!(r && r.uid === uid && r.regions);
+    $('m-brain').hidden = !on; if (!on) return;
+    const a = ((state.snapshot && state.snapshot.animals) || []).find((v) => v.uid === uid);
+    const line = a && state.snapshot.lineages && state.snapshot.lineages.length > 1 && state.snapshot.lineages[a.sp] ? ` · ${state.snapshot.lineages[a.sp].name}` : '';
+    $('m-brain-title').textContent = `Animal ${uid}${line}${a ? ` · generation ${a.generation}` : ''}`;
+    const motor = r.regions.motor || []; const top = motor.length ? motor.indexOf(Math.max(...motor)) : -1;
+    $('m-brain-line').textContent = [top >= 0 && state.actions && state.actions[top] ? `choosing: ${state.actions[top]}` : '', r.mode ? `mode: ${r.mode}` : '',
+      Number.isFinite(Number(r.lessons)) ? `${r.lessons} lessons learned` : ''].filter(Boolean).join(' · ');
+    const box = $('m-brain-regions'); const names = Object.keys(r.regions).sort((p, q) => ORDER(p) - ORDER(q));
+    if (box.dataset.names !== names.join()) {
+      box.dataset.names = names.join(); box.textContent = '';
+      for (const n of names) {
+        const row = document.createElement('div'); row.className = 'm-region';
+        row.innerHTML = `<span></span><canvas data-region="${n}" width="360" height="14"></canvas>`;
+        const modules = names.filter((m) => m.startsWith('module_')).length;  // the top cortical region numbered after them
+        row.querySelector('span').textContent = n === 'association' ? `region ${modules + 1}` : n.startsWith('module_') ? `region ${Number(n.slice(7)) + 1}`
+          : REGION_LABEL[n] || n.replace(/_/g, ' ');
+        box.appendChild(row);
+      }
+    }
+    for (const c of box.querySelectorAll('canvas')) {
+      const n = c.dataset.region; strip(c, r.regions[n] || [], n.startsWith('recall') ? '125,183,255' : n === 'motor' ? '120,220,140' : '242,193,78');
+    }
+    const words = (r.calls || []).slice(0, 6).map((c) => `“${spellNotes(c.notes || [])}”`);
+    $('m-brain-words').textContent = words.length ? `Words it keeps: ${words.join(', ')}` : 'It keeps no words yet.';
+  }
+  setInterval(drawBrain, 400);
+
   function chapter(c) {  // a chapter gone to: its title over the world for a moment
     const el = $('m-caption'); el.textContent = c.title; el.classList.add('shown');
     clearTimeout(chapter.t); chapter.t = setTimeout(() => el.classList.remove('shown'), 4000);
@@ -818,6 +870,7 @@ export function mountMinimal(hooks) {
     $('m-where').textContent = current ? { server: 'Remote server', browser: 'This browser', replay: 'Replay', arena: 'Arena' }[current.where] : '';
     $('m-where').className = `m-tag ${current ? current.where : ''}`;
     $('m-timeline').hidden = !current || current.where === 'browser';
+    $('m-about').hidden = !current || current.where !== 'replay' || !$('m-about-text').textContent;
   }
 
   // -- speed -------------------------------------------------------------------------------------------

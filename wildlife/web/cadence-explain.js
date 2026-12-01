@@ -64,6 +64,7 @@
   }
 
   function open(el, keep) {
+    if (!el.hasAttribute('data-explain')) return;  // its explanation taken away since (a page that hides one)
     clearTimeout(timerOpen); clearTimeout(timerClose); timerOpen = timerClose = 0; pending = null;
     owner = el; kept = !!keep;
     fill(el);

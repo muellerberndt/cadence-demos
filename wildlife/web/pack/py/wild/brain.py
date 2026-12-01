@@ -59,9 +59,36 @@ PARTS = ("map", "physics", "heads", "bound", "deep", "surprise", "calls")
 # "skip" (beside PARTS, with "deep"): the first region and the motor joined both ways, so the
 # motor's correction returns to the first region in one step, as it returns to the association
 # "observers" (beside PARTS): a region that reads both regions and the motor and returns its
-# influence to each inside the same settle (the library's observers, System 2)
+# influence to each inside the same settle (the library's observers, System 2); "observersN": one
+# of N units
+# "depthN" (beside PARTS, with "deep"): N cortical regions in the chain instead of two
+# (module_0 ... module_{N-2}, then the association), each of the width the genes name
 OBSERVERS = (16,)
 WIRED = ("skip", "observers")
+
+
+def depth_of(parts: tuple[str, ...]) -> int:
+    """The regions of the cortical chain a brain of ``parts`` has: 2, or N with "depthN"."""
+    for part in parts:
+        if part.startswith("depth") and part[5:].isdigit():
+            return max(2, int(part[5:]))
+    return 2
+
+
+def observers_of(parts: tuple[str, ...]) -> tuple[int, ...]:
+    """The observer regions a brain of ``parts`` has: none, (16,) with "observers", (N,) with
+    "observersN"."""
+    for part in parts:
+        if part == "observers":
+            return OBSERVERS
+        if part.startswith("observers") and part[9:].isdigit():
+            return (int(part[9:]),)
+    return ()
+
+
+def is_wired(parts: tuple[str, ...]) -> bool:
+    """Whether a brain of ``parts`` is built on its own layout (``wired``)."""
+    return "skip" in parts or bool(observers_of(parts))
 
 
 def senses_of(parts: tuple[str, ...] = PARTS) -> dict[str, Any]:
@@ -202,7 +229,7 @@ def brain_settings(genome: np.ndarray, parts: tuple[str, ...] = PARTS) -> dict[s
         backend="cpu", seed=int(g["wiring"] * (2**31 - 1)), **lived_settings(genome),
     )
     if "deep" in parts:
-        options.update(modules=(width, width), apical=0.25, teaching="deep")
+        options.update(modules=(width,) * depth_of(parts), apical=0.25, teaching="deep")
     else:
         options.update(modules=(width,))
     if "heads" in parts:
@@ -229,7 +256,7 @@ def compose(genome: np.ndarray, width: float, height: float,
                         looks="looks" in parts)
         if "surprise" in parts:
             options["surprise"] = {**options["surprise"], "reach": float(held.size.max())}
-    brain = wired(options, parts) if any(part in parts for part in WIRED) else Brain.compose(**options)
+    brain = wired(options, parts) if is_wired(parts) else Brain.compose(**options)
     if held is not None:
         brain.space = held
     return brain
@@ -246,8 +273,8 @@ def wired(options: dict[str, Any], parts: tuple[str, ...]) -> Any:
     if plain.history is not None:
         memories["history_decays"] = tuple(plain.history.decays)
     layout = {k: v for k, v in options.items() if k not in ("senses", "actions")}
-    if "observers" in parts:
-        layout["observers"] = OBSERVERS
+    if observers_of(parts):
+        layout["observers"] = observers_of(parts)
     base = Genome.composed(plain.inputs, options["actions"], **memories, **layout)
     extra = ()
     if "skip" in parts and "deep" in parts:

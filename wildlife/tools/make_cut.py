@@ -28,16 +28,19 @@ from __future__ import annotations
 
 import argparse
 import functools
+import hashlib
 import http.server
 import io
 import json
 import os
+import re
 import shutil
 import socketserver
 import subprocess
 import sys
 import threading
 import time
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,7 +50,8 @@ QUIET_BLAS = {k: "1" for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_N
 
 def simulate(a: argparse.Namespace, run: Path) -> dict:
     args = [a.python, "-m", "wild.evolve", "--engine", "rust", "--workers", str(a.threads),
-            "--frames", str(a.frames), "--chunk", str(a.chunk), "--every", "10", "--checkpoint", "1e9",
+            "--frames", str(a.frames), "--chunk", str(a.chunk), "--every", str(a.brain_reads or 10), "--checkpoint", "1e9",
+            "--brain-reads", str(a.brain_reads),
             "--out", str(run), "--quiet"]
     if a.source:
         args += ["--resume", a.source]
@@ -172,6 +176,8 @@ def main() -> int:
     ap.add_argument("--out", type=Path, default=ROOT / "web" / "replays")
     ap.add_argument("--port", type=int, default=8862, help="a dev port the page is served on while the cut is read")
     ap.add_argument("--reread", action="store_true", help="the cut made: read its chapters and poster again")
+    ap.add_argument("--brain-reads", type=float, default=0.0,
+                    help="world seconds between readings of every animal's brain (the animal panel in the replay); 0: none")
     a = ap.parse_args()
     if a.port in (8850, 8851):
         raise SystemExit("never the owner's ports")
@@ -186,9 +192,10 @@ def main() -> int:
     else:
         simulate(a, run)
         (dest / "frames").mkdir(parents=True)
-        for f in (run / "frames").iterdir():
-            shutil.copyfile(f, dest / "frames" / f.name)
+        for f in (run / "frames").iterdir():  # chunks with plain band names (renamed), the rest as written
+            (renamed if f.suffix == ".z" else shutil.copyfile)(f, dest / "frames" / f.name)
         index = json.loads((dest / "frames" / "index.json").read_text())
+        index["chunks"] = sized(index["chunks"], dest / "frames")
     index["checkpoints"] = []  # a replay has none (its run's are not kept)
     (dest / "frames" / "index.json").write_text(json.dumps(index))
     shutil.rmtree(run, ignore_errors=True)
@@ -209,6 +216,55 @@ def main() -> int:
     return finish(a, dest, manifest, index)
 
 
+BANDS = ("Amber", "Slate", "Moss", "Rust", "Ash", "Fern", "Dusk", "Flint", "Reed", "Clay", "Frost", "Thorn",
+         "Ember", "Sedge", "Birch", "Stone")
+TOURNEY_NAME = re.compile(r"^(r?\d+-)?\w+-(on|fork|moved|arena)-\w+$|^r\d{3}-\w+$")
+
+
+def band_names(lineages: list[dict]) -> dict[str, str]:
+    """Plain names for a tournament's lineages (its world ids, ``r011-1c-moved-chatter``), the same
+    lineage the same name in every cut: ``Moss band``."""
+    out, used = {}, set()
+    for l in lineages:
+        name = l.get("name") or ""
+        if not TOURNEY_NAME.match(name):
+            continue
+        i = int(hashlib.sha256((l.get("id") or name).encode()).hexdigest(), 16) % len(BANDS)
+        while BANDS[i] in used:
+            i = (i + 1) % len(BANDS)
+        used.add(BANDS[i])
+        out[name] = f"{BANDS[i]} band"
+    return out
+
+
+def renamed(source: Path, dest: Path) -> None:
+    """A chunk copied with its lineages' tournament ids put as plain names (``band_names``); a
+    chunk without lineages, as written."""
+    lines = zlib.decompress(source.read_bytes()).decode().splitlines()
+    out, names = [], None
+    for line in lines:
+        rec = json.loads(line)
+        s = rec["s"]
+        body = s.get("w") if "w" in s else s.get("d")
+        if body and body.get("lineages"):
+            names = names or band_names(body["lineages"])
+            for l in body["lineages"]:
+                l["name"] = names.get(l.get("name"), l.get("name"))
+            line = json.dumps(rec, separators=(",", ":"))
+        out.append(line)
+    if names:
+        dest.write_bytes(zlib.compress(("\n".join(out) + "\n").encode(), 6))
+    else:
+        shutil.copyfile(source, dest)
+
+
+def sized(chunks: list[dict], folder: Path) -> list[dict]:
+    """The chunks' entries with the sizes of their files as written here: a player drops and
+    fetches again a chunk whose bytes differ from its entry's (a run that wrote it again), so a
+    chunk renamed (``renamed``) must carry its new size."""
+    return [{**c, "bytes": (folder / c["file"]).stat().st_size} for c in chunks]
+
+
 def clipped(a: argparse.Namespace, dest: Path) -> dict:
     """The chunks of a recorded run from world second ``--at`` on for ``--minutes``, with its
     opening, copied as written (each chunk begins with a whole frame)."""
@@ -222,9 +278,9 @@ def clipped(a: argparse.Namespace, dest: Path) -> dict:
     (dest / "frames").mkdir(parents=True)
     shutil.copyfile(source / "opening.json", dest / "frames" / "opening.json")
     for c in chunks:
-        shutil.copyfile(source / c["file"], dest / "frames" / c["file"])
+        renamed(source / c["file"], dest / "frames" / c["file"])
     out = {k: v for k, v in index.items() if k not in ("chunks", "checkpoints", "resumed")}
-    out.update(chunks=chunks, checkpoints=[], done=True, tick=chunks[-1]["last"])
+    out.update(chunks=sized(chunks, dest / "frames"), checkpoints=[], done=True, tick=chunks[-1]["last"])
     (dest / "frames" / "index.json").write_text(json.dumps(out))
     print(f"clipped {len(chunks)} chunks of {a.clip.name}", flush=True)
     return out

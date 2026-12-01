@@ -25,7 +25,7 @@ import numpy as np
 
 from . import core as WC
 from . import genes as G
-from .sim import Host, hold_warning, read_checkpoint, write_population
+from .sim import Host, hold_warning, read_checkpoint, shown, write_population
 from .world import ACTIONS, HAND, KINDS, MINDS, Rules, World
 
 
@@ -145,7 +145,7 @@ class Maker:
         minds = {uid: _pack(WC.animal_state(self.host.minds[uid])) for uid in living if uid in self.host.minds}
         from .page import plain
 
-        return {"world": self._record(world), "minds": minds, "meta": meta, "seed": int(world.seed),
+        return {"world": self._record(world), "minds": minds, "meta": shown(meta), "seed": int(world.seed),  # no bytes: JSON
                 "lines": self.lines() if saved and self.instincts else None,
                 "counts": json.dumps(plain(world.counts)),
                 "page": opening(world, hold_warning(world.rules, self.instincts))}

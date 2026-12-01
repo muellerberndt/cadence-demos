@@ -86,6 +86,17 @@ world minutes and its frames are written (`tools/make_cut.py`, with a manifest o
 poster; it needs the Rust crate built and the Cadence library, as the server's image has them). Replays are hosted outside git; `server/DEPLOY.md` says how, and the page reads them
 from the address in `web/index.html` (`<meta name="wild-replays">`).
 
+Some replays show **evolved species**. A tournament of worlds (in Wild's own repository, not in this
+folder) lets worlds evolve in rounds of 30 world minutes, keeps the ones whose records show the
+most new behaviour, one per environment, and forks their species into new worlds: in the same
+environment, in other environments, and beside another kept species. Each such replay is 8 world
+minutes of a kept world with every animal's brain read every 5 world seconds (`make_cut.py
+--brain-reads 5`). **About this species** says what its records show: what rose over the world it
+came from, and the words said in one situation more often than others. Click an animal to see its
+brain: one strip a region (brighter cells more active), what it is choosing, and the words it
+keeps. In Conversations each line is born with its own alarm, food and contact calls, and only
+their use is learned; in Chatter no call is given at birth, so every word there is learned.
+
 ### Remote server
 
 A **Remote server** is a Wildlife compute server: one Docker image for amd64 and arm64,

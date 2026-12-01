@@ -44,15 +44,26 @@ export function decodeFrame(record, prev) {
   return frame;
 }
 
+// A chunk's frames, each read when it is first asked for: its record parsed, its frame made from
+// the one before (in order), so a chunk costs a little at each frame played rather than all at
+// once when the playhead reaches it. A frame's brain readings (``b``, evolve --brain-reads: written
+// last on its line) stay text until read (`brains`); `hasB` says a frame has them.
 export async function readChunk(bytes) {
   const lines = new TextDecoder().decode(await inflate(bytes)).split('\n').filter(Boolean);
-  const out = []; let prev = null;
-  for (const line of lines) {
-    const rec = JSON.parse(line);
-    const s = decodeFrame(rec.s, prev); prev = s;
-    out.push({ t: rec.t, e: rec.e || [], r: rec.r || [], s });
-  }
-  return out;
+  const recs = new Array(lines.length), snaps = new Array(lines.length), brains = new Array(lines.length);
+  const cut = lines.map((l) => l.lastIndexOf(',"b":{"'));
+  const rec = (j) => recs[j] || (recs[j] = JSON.parse(cut[j] < 0 ? lines[j] : `${lines[j].slice(0, cut[j])}}`));
+  const snap = (j) => {
+    if (snaps[j]) return snaps[j];
+    let i = j; while (i > 0 && !snaps[i - 1]) i--;
+    for (; i <= j; i++) snaps[i] = decodeFrame(rec(i).s, i > 0 ? snaps[i - 1] : null);
+    return snaps[j];
+  };
+  const brainsOf = (j) => (cut[j] < 0 ? null : brains[j] || (brains[j] = JSON.parse(lines[j].slice(cut[j] + 5, -1))));
+  return lines.map((line, j) => ({
+    t: Number(/^\{"t":(-?\d+)/.exec(line)[1]), hasB: cut[j] >= 0,
+    get e() { return rec(j).e || []; }, get r() { return rec(j).r || []; }, get s() { return snap(j); }, get b() { return brainsOf(j); },
+  }));
 }
 
 export class Player {
@@ -217,6 +228,14 @@ export class Player {
       if (passed.some((f) => f.r.length)) drawCharts();
     }
     this.applied = key;
+    // the brains as last read at or before this frame: this chunk's, else the one before's
+    if (jumped || (this.brainAt && this.brainAt.t > key)) this.brainAt = null;
+    let found = null; for (let j = 0; j <= k; j++) if (frames[j].hasB) found = frames[j];
+    if (!found && !this.brainAt && i > 0 && this.chunks.has(l[i - 1].n)) {
+      const before = await this.frames(l[i - 1].n); if (before) for (const f of before) if (f.hasB) found = f;
+    }
+    if (!found && !this.brainAt) found = frames.find((f) => f.hasB) || null;  // the cut's first seconds: its first reading
+    if (found && (!this.brainAt || found.t >= this.brainAt.t || this.brainAt.t > key)) this.brainAt = { t: found.t, frame: found };  // its readings parsed when one is read
     applySnapshot(frames[k].s);
   }
 
@@ -239,9 +258,11 @@ export class Player {
 
   // -- what the page asks of an engine ------------------------------------------------------------
   async control() { return {}; }
-  async read(uid) {  // what the frame holds of an animal (no brain panel in a frame)
+  async read(uid) {  // what the frame holds of an animal, with its brain where the run read it (evolve --brain-reads)
     const a = this.page.state.snapshot && this.page.state.snapshot.animals.find((v) => v.uid === uid); if (!a) return null;
     const names = (this.opening && this.opening.mind_names) || ['learner', 'frozen', 'random'];
+    const all = this.brainAt && this.brainAt.frame.b; const brain = all && all[String(uid)];
+    if (brain) return { mode: a.mode || '', ...brain, uid, played: true };
     return { uid, mind: names[a.mind] || 'learner', mode: a.mode || '', lessons: '–', surprise: 0, boredom: 0, neurons: 0, refusals: '–', played: true };
   }
   async rays() { return null; }
