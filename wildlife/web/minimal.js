@@ -770,6 +770,7 @@ export function mountMinimal(hooks) {
   }
   async function openReplay(slug) {
     tour.quiet();  // a world starts: no tour over it
+    picker(false);  // the start sheet closed, also for a replay opened by its address (?replay=)
     await leaveLocal();
     arena.stop(); $('m-score').hidden = true; $('m-results').hidden = true;
     const manifest = await (await fetch(`${REPLAYS}${slug}/manifest.json`, { cache: 'no-store' })).json();

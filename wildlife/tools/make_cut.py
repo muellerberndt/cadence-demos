@@ -2,6 +2,7 @@
 
     python tools/make_cut.py --from FILE.wild --minutes 8 --slug word-spread --title "..." --blurb "..."
     python tools/make_cut.py --preset feast_fear --seed 3 --minutes 10 --slug raids --title ... --blurb ...
+    python tools/make_cut.py --clip runs/batch/B/JOB --at 5400 --minutes 8 --slug ... --title ... --blurb ...
 
 Worlds are deterministic, so a cut is made, never recorded: the world goes on from a saved world (a
 gallery find, any checkpoint) or a scenario's new world for ``--minutes`` world minutes at full
@@ -16,7 +17,12 @@ poster (the 3D view at the chapter the cut is about). It writes ``<out>/<slug>/`
 * ``poster.jpg``;
 
 and adds it to ``<out>/catalogue.json``. Replays stay out of git (``web/replays/``); see the
-demo's DEPLOY.md for hosting. One process at a time, BLAS and the like held to one thread.
+demo's DEPLOY.md for hosting.
+
+With ``--clip RUN --at S`` the cut is a window of a run already recorded with its frames
+(``wild.evolve --frames``, a batch's run copied from S3 with its ``frames/``): the chunks from world
+second ``S`` on for ``--minutes``, as they were written, with the run's opening; nothing is
+simulated again. One process at a time, BLAS and the like held to one thread.
 """
 from __future__ import annotations
 
@@ -77,7 +83,7 @@ def read_story(a: argparse.Namespace, base: str, slug: str, rel: str) -> tuple[l
     with sync_playwright() as pw:
         b = pw.chromium.launch(headless=True, args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"])
         page = b.new_page(viewport={"width": 1280, "height": 720})
-        page.add_init_script("try { localStorage.setItem('wild.story', 'false'); localStorage.setItem('wild.captions', 'false'); } catch (e) {}")
+        page.add_init_script("try { localStorage.setItem('wild.story', 'false'); localStorage.setItem('wild.captions', 'false'); localStorage.setItem('wild.toured', '1'); } catch (e) {}")
         page.goto(f"{base}?replay={slug}&replays={rel}/")
         page.wait_for_function("window.wildPlayer && window.wildPlayer.applied >= 0", timeout=300_000)
         page.evaluate("window.wildMinimal.setSpeed(20, true)")
@@ -91,7 +97,7 @@ def read_story(a: argparse.Namespace, base: str, slug: str, rel: str) -> tuple[l
                 break
             page.wait_for_timeout(1000)
         lines = sorted(got.values(), key=lambda l: l["t"])
-        chapters = choose(lines, a.chapters, a.poster_word, midway=bool(a.source))
+        chapters = choose(lines, a.chapters, a.poster_word, midway=bool(a.source or a.clip))
         # the poster: the chapter the cut is about (a word in its title), else the middle one; the
         # Director frames it
         key = [l for l in lines if a.poster_word and a.poster_word.lower() in l["title"].lower()]
@@ -146,6 +152,8 @@ def main() -> int:
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--from", dest="source", help="a saved world (.wild) to go on from")
     src.add_argument("--preset", help="a scenario's new world (configs/<preset>.json)")
+    src.add_argument("--clip", type=Path, help="a run recorded with its frames: a window of it (--at)")
+    ap.add_argument("--at", type=float, default=0.0, help="--clip: the world second the cut begins")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--minutes", type=float, default=8.0, help="world minutes of the cut")
     ap.add_argument("--slug", required=True)
@@ -173,19 +181,25 @@ def main() -> int:
         return reread(a, dest)
     shutil.rmtree(run, ignore_errors=True)
     shutil.rmtree(dest, ignore_errors=True)
-    made = simulate(a, run)
-    (dest / "frames").mkdir(parents=True)
-    for f in (run / "frames").iterdir():
-        shutil.copyfile(f, dest / "frames" / f.name)
-    index = json.loads((dest / "frames" / "index.json").read_text())
+    if a.clip:
+        index = clipped(a, dest)
+    else:
+        simulate(a, run)
+        (dest / "frames").mkdir(parents=True)
+        for f in (run / "frames").iterdir():
+            shutil.copyfile(f, dest / "frames" / f.name)
+        index = json.loads((dest / "frames" / "index.json").read_text())
     index["checkpoints"] = []  # a replay has none (its run's are not kept)
     (dest / "frames" / "index.json").write_text(json.dumps(index))
     shutil.rmtree(run, ignore_errors=True)
     first, last = index["chunks"][0]["first"] * index["dt"], index["chunks"][-1]["last"] * index["dt"]
-    manifest = {"slug": a.slug, "title": a.title, "blurb": a.blurb, "scenario": a.scenario or (a.preset or Path(a.source).stem),
+    manifest = {"slug": a.slug, "title": a.title, "blurb": a.blurb,
+                "scenario": a.scenario or a.preset or (a.clip.name if a.clip else Path(a.source).stem),
                 "seconds": round(last - first, 1), "start": round(first, 1), "speed": a.speed, "ramp": bool(a.ramp),
-                "frames_a_second": a.frames, "chapters": [], "poster": "poster.jpg",
-                "source": Path(a.source).name if a.source else f"{a.preset}, seed {a.seed}", "made": time.strftime("%Y-%m-%d")}
+                "frames_a_second": round(1.0 / (index["every"] * index["dt"]), 2) if a.clip else a.frames, "chapters": [], "poster": "poster.jpg",
+                "source": (f"{a.clip.name}, from world second {a.at:.0f}" if a.clip else
+                           Path(a.source).name if a.source else f"{a.preset}, seed {a.seed}"),
+                "made": time.strftime("%Y-%m-%d")}
     (dest / "manifest.json").write_text(json.dumps(manifest, indent=1))
     catalogue_path = a.out / "catalogue.json"
     catalogue = json.loads(catalogue_path.read_text()) if catalogue_path.exists() else {"replays": []}
@@ -193,6 +207,27 @@ def main() -> int:
     catalogue["replays"] = [c for c in catalogue["replays"] if c["slug"] != a.slug] + [entry]
     catalogue_path.write_text(json.dumps(catalogue, indent=1))
     return finish(a, dest, manifest, index)
+
+
+def clipped(a: argparse.Namespace, dest: Path) -> dict:
+    """The chunks of a recorded run from world second ``--at`` on for ``--minutes``, with its
+    opening, copied as written (each chunk begins with a whole frame)."""
+    source = a.clip / "frames"
+    index = json.loads((source / "index.json").read_text())
+    dt = float(index["dt"])
+    first, last = a.at / dt, (a.at + a.minutes * 60.0) / dt
+    chunks = [c for c in index["chunks"] if c["first"] >= first and c["last"] <= last]
+    if not chunks:
+        raise SystemExit(f"no chunks of {source} between world seconds {a.at} and {a.at + a.minutes * 60}")
+    (dest / "frames").mkdir(parents=True)
+    shutil.copyfile(source / "opening.json", dest / "frames" / "opening.json")
+    for c in chunks:
+        shutil.copyfile(source / c["file"], dest / "frames" / c["file"])
+    out = {k: v for k, v in index.items() if k not in ("chunks", "checkpoints", "resumed")}
+    out.update(chunks=chunks, checkpoints=[], done=True, tick=chunks[-1]["last"])
+    (dest / "frames" / "index.json").write_text(json.dumps(out))
+    print(f"clipped {len(chunks)} chunks of {a.clip.name}", flush=True)
+    return out
 
 
 def reread(a: argparse.Namespace, dest: Path) -> int:
