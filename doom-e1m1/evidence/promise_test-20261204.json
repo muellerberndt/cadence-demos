@@ -1,6 +1,6 @@
 {
  "page": "doom-e1m1",
- "when": "2026-12-04T15:56:19+00:00",
+ "when": "2026-12-04T15:57:42+00:00",
  "browser": "Playwright Chromium (headless)",
  "checks": {
   "1 numbers": {
