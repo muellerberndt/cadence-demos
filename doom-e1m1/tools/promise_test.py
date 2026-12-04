@@ -4,7 +4,7 @@
 
 The claim (site.json): a frozen Cadence brain plays a whole Doom level from its eye, its pathways
 for walking, doors and fighting settling on one move each decision, with a map it keeps; it reaches
-the exit in 55 of 64 test games, and in the game on the page its health stays above 90. The page is
+the exit in 55 of 64 test games, and in the game on the page its health never drops below 90. The page is
 served from web/ by itself, as the demos site serves it (with byte ranges, which a video needs to
 seek), and a scripted visitor checks:
 
