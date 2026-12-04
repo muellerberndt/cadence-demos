@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A Cadence brain plays the first level of Freedoom from what its eye sees and reaches the exit: one recorded game beside the brain's regions and the map it keeps, decision by decision.">
+<title>Doom: Freedoom E1M1 · Cadence</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="player.css">
+<link rel="stylesheet" href="cadence-explain.css">
+<script src="cadence-explain.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <h1 data-standalone>Freedoom E1M1, played by a Cadence brain</h1>
+  <div class="segmented" role="group" aria-label="Speed" data-explain-title="Speed" data-explain="How fast the recording plays: the game's own speed (35 frames a second, a decision every two frames), or half of it to follow the brain more closely.">
+    <button type="button" data-speed="1" aria-pressed="true">1×</button>
+    <button type="button" data-speed="0.5" aria-pressed="false">½×</button>
+  </div>
+  <span class="note" id="status">recorded game</span>
+  <span class="spacer"></span>
+  <a class="help-link" data-help href="help.html" target="_blank" rel="noopener" data-explain="Everything this page shows, in full: the game, the brain, its map, how it was taught, the numbers and the limits." data-explain-mark="none">Help</a>
+</header>
+
+<main class="doom">
+  <section class="game" aria-label="The game">
+    <div class="video-box" data-explain-title="The game" data-explain="One whole game of Freedoom's first level, played by the frozen brain from start to exit. The brain saw the game at 160x120; the video replays the same commands at 1280x960 and arrives at the same place at every decision." data-explain-mark="corner">
+      <video id="video" controls playsinline muted preload="auto" src="media/e1m1-run.mp4"></video>
+    </div>
+    <div class="stats" id="stats" data-explain-title="This decision" data-explain="Read from the game at the decision on screen: the decision's number (17.5 a second), health, ammunition and kills, and the move the brain sent."></div>
+    <canvas id="timeline" width="960" height="84" aria-label="health, ammunition and kills over the game" data-explain-title="The timeline" data-explain="The whole game from left to right: health (green), ammunition (amber), each kill (a white tick) and the moments the brain was fighting (shaded). The line marks the decision on screen. Click anywhere to jump there."></canvas>
+  </section>
+
+  <section class="mind" aria-label="The brain and its map">
+    <div class="brain-head"><h2 data-explain-title="The brain" data-explain="The brain at the decision on screen: every square is one neuron, its brightness the neuron's settled activity. Three pathways (walking, doors, fighting) each read the senses and answer their own question; the association region joins them, and the motor region sends one move to the game.">The brain</h2><span class="note" id="settle"></span></div>
+    <div class="brain-stage" id="brain-stage">
+      <canvas id="brainview" width="900" height="452" aria-label="the brain's regions, neuron by neuron"></canvas>
+    </div>
+    <div class="lower">
+      <div class="map-box" id="map-box">
+        <h2 data-explain-title="The map it keeps" data-explain="Seen from above. Grey lines are the level's walls. The cyan trail is where the body has walked; the white arrow is where the game says it stands and faces. Teal squares are where the brain's map holds its body and amber squares where it holds enemies, from what its eye has seen, also when they are out of sight.">The map it keeps</h2>
+        <canvas id="map" width="420" height="420" aria-label="the level from above, the body's trail and the brain's map"></canvas>
+      </div>
+      <div class="eye-box">
+        <h2 data-explain-title="What the eye reports" data-explain="The eye reads the screen and reports, for each of 40 columns from left to right, how near the surface is there (grey) and how sure it is an enemy is there (amber). The brain reads these with its map, its health and ammunition, and how long ago it pressed a key or felled an enemy.">What the eye reports</h2>
+        <canvas id="eye" width="420" height="120" aria-label="the eye's reading, column by column"></canvas>
+        <div class="answer-list" id="answer" data-explain-title="The move" data-explain="The move the brain sends at this decision, from its motor slots: walk or step back, turn left or right, fire, and use (open a door or press the exit switch)."></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="doom.js"></script>
+</body>
+</html>

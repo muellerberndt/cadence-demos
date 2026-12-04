@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doom: Freedoom E1M1 · Help</title>
+  <meta name="description" content="A frozen Cadence brain plays Freedoom's first level from what its eye sees: its pathways for walking, doors and fighting settle on one move at each decision, with a map it keeps.">
+  <link rel="stylesheet" href="cadence-help.css">
+  <script src="cadence-explain.js"></script>
+</head>
+<body>
+  <header class="help-bar"><span class="crumb">cadence / <b>Doom: Freedoom E1M1</b> / help</span><span class="spacer"></span><a href="./">Back to the demo</a></header>
+  <main class="help">
+    <h1>Doom: Freedoom E1M1</h1>
+    <p class="lede">A Cadence brain plays the first level of Freedoom, the free version of Doom's first episode, from start to exit. The page plays one of its games beside its brain, decision by decision: what each region of the brain did, the move it sent, the map it kept and what its eye reported.</p>
+    <p class="shows"><b>What it shows about Cadence</b>One brain with a real state plays a whole first-person level: separate pathways for walking, for doors and for fighting each answer their own question, and they settle together into one move at every decision. The brain carries its state from one decision to the next and keeps a map of where it stands and where it has seen enemies, also when they are out of sight. Frozen, it reaches the exit in 55 of 64 test games.</p>
+    <nav class="toc" aria-label="On this page"><a href="#see">What you see</a><a href="#why">Why it matters</a><a href="#do">What you can do</a><a href="#how">How it works</a><a href="#numbers">The numbers</a><a href="#limits">Limits</a></nav>
+
+    <h2 id="see">What you see</h2>
+    <ul>
+      <li><b>The game</b> (left): one whole game of the level, played by the frozen brain. The brain saw the game at 160x120 pixels; the video sends the same commands to the game again at 1280x960 and arrives at the same place at every decision.</li>
+      <li><b>The line under the game</b>: the decision on screen (17.5 a second of game time), the body's health, its ammunition and its kills.</li>
+      <li><b>The timeline</b>: the whole game from left to right. Green is health, amber is ammunition, a white tick is a kill, and shaded stretches are the moments the brain was fighting. The line marks the decision on screen.</li>
+      <li><b>The brain</b> (right): every square is one neuron, its brightness the neuron's activity after the brain settled at this decision. Six cortices in three pathways (walking, doors, fighting), the association region where they meet, the working memory, and the motor region. The motor rows are the brain's answers, one row a slot, with the answer framed in white.</li>
+      <li><b>The map it keeps</b>: the level from above. Grey lines are the walls, the cyan trail is where the body walked, the white arrow is where the game says the body stands and faces. Teal squares are where the brain's map holds its body, amber squares where it holds enemies.</li>
+      <li><b>What the eye reports</b>: for each of 40 columns of the screen, from left to right, how near the surface is (grey) and how sure the eye is that an enemy is there (amber). Under it, the move the game receives.</li>
+    </ul>
+
+    <h2 id="why">Why it matters</h2>
+    <p>A body in a game, or a robot, has several jobs at once: find the way, open what is shut, deal with what attacks it. Here each job has its own pathway in one brain, and no written rule picks which job wins: the pathways settle with the association region into one state, and the motor region reads the move from it. Watch the door fight: the fighting pathway answers that it engages, and the move becomes fire, while the walking pathway keeps answering where the way goes.</p>
+    <p>The brain keeps a real state. Its working memory carries what the association region held into the next decision, and its map holds where it has seen enemies after they leave the screen. Its answers at one moment depend on what came before, as in the brain of a living animal.</p>
+
+    <h2 id="do">What you can do</h2>
+    <ul>
+      <li>Press play, pause, and drag the video's own bar: the brain, the map and the eye follow the decision on screen.</li>
+      <li>Click the timeline to jump to any moment: a kill tick, the start of a fight, the exit.</li>
+      <li>Play at half speed (the ½× button) to follow single decisions.</li>
+      <li>Rest the pointer on a question mark, or on a region of the brain, for what that part does.</li>
+    </ul>
+
+    <h2 id="how">How it works</h2>
+    <p><b>The eye.</b> A vision network reads each 160x120 frame and reports the body's heading, the floor's height, how near the surface is in each of 40 columns, where enemies are in each column, and where the body stands. The brain's map (the library's map of things, read as a sense) holds where the body stands and where enemies were seen, cell by cell over the level.</p>
+    <p><b>The brain.</b> A Cadence brain of 3,912 neurons: 3,280 sensory inputs and 632 neurons in its regions. Each pathway has two cortices. Walking reads the heading, the floor's height and the map of where the body stands, and answers which way to turn and whether to walk on. Doors read the same and how near the surface ahead is and how long ago the use key was pressed, and answer when to press. Fighting reads the heading, the eye's enemy columns, the map of enemies and of where the body stands, health and ammunition, and how long ago an enemy fell, and answers whether to fight, where to aim and whether to back off. The association region joins the pathways; the working memory carries its state from decision to decision; the motor region holds every slot's answer and the move the game receives. At each decision the whole brain settles to an equilibrium; the note beside "The brain" counts the sweeps it took.</p>
+    <p><b>How it learned.</b> By lessons from a teacher program that plans its way through the level from the level's own map and the game's true positions. The teacher also labelled the moments the brain reached in its own games, so the brain learned what to do in the places its own mistakes lead to. The brain on this page is frozen: it learns nothing while it plays.</p>
+
+    <h2 id="numbers">The numbers</h2>
+    <table><thead><tr><th>Reading</th><th>Value</th></tr></thead><tbody>
+      <tr><td>Test games that reach the exit (64 fresh games, 2,000 decisions at most)</td><td class="n">55 of 64</td></tr>
+      <tr><td>The same with bursts of random moves pushed into calm moments</td><td class="n">54 of 64</td></tr>
+      <tr><td>This game: decisions to the exit</td><td class="n">792</td></tr>
+      <tr><td>This game: kills</td><td class="n">10</td></tr>
+      <tr><td>This game: lowest health, health at the exit</td><td class="n">90, 91</td></tr>
+      <tr><td>This game: ammunition left at the exit</td><td class="n">24</td></tr>
+    </tbody></table>
+    <p class="note">The test games: <code>evidence/gate.json</code>. This game: <code>evidence/run.json</code>, with the SHA-256 of the brain, the eye and the video. The page's own check: <code>evidence/promise_test-20261204.json</code>.</p>
+
+    <h2 id="limits">Limits</h2>
+    <ul>
+      <li>This page plays a recorded game; the brain does not run in your browser.</li>
+      <li>The game on the page was chosen: it is the exit with the most health among the 64 test games. Of the 64, 9 end without the exit: 7 by dying, 2 standing until the limit of 2,000 decisions.</li>
+      <li>The eye is a separately trained vision network, a conventional one; the Cadence brain reads what it reports.</li>
+      <li>The brain learned from a teacher that knows the level's map and the game's true positions; it learned nothing from rewards. It plays this one level, with the pistol and its fists.</li>
+      <li>The brain decides every two game frames. The video replays its commands at a higher resolution than the brain saw.</li>
+    </ul>
+
+    <footer>Recorded with Cadence 0.106.0 in ViZDoom. <a href="https://github.com/muellerberndt/cadence-demos/tree/main/doom-e1m1" target="_blank" rel="noopener">The demo on GitHub</a> · <a href="https://github.com/muellerberndt/cadence" target="_blank" rel="noopener">Cadence on GitHub</a></footer>
+  </main>
+</body>
+</html>

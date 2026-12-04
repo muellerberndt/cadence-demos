@@ -1,0 +1,24 @@
+{
+  "slug": "doom-e1m1",
+  "title": "Doom: Freedoom E1M1",
+  "page_dir": "web",
+  "card": "A Cadence brain plays Freedoom's first level from what its eye sees, opens doors, fights and reaches the exit. Watch it beside its brain.",
+  "tagline": "The exit in 55 of 64 test games; in this one its health stays above 90",
+  "kicker": "PATHWAYS THAT SETTLE ON ONE MOVE",
+  "feature": "A frozen Cadence brain plays a whole Doom level from its eye: pathways for walking, doors and fighting settle on one move each decision, with a map it keeps of where it is and where enemies were. It reaches the exit in 55 of 64 test games.",
+  "howTo": "Press play. Beside the game, the brain lights each region as it decides, and the map shows where the brain believes it stands and where it holds enemies. Click the timeline to jump; rest on a ? to see what a part does.",
+  "runsOn": "Recorded: Cadence 0.106.0 in ViZDoom, the commands replayed at 1280x960",
+  "brainLabel": "E1M1 pathway brain",
+  "zones": [
+    "sensory",
+    "cortex",
+    "motor"
+  ],
+  "help": "help.html",
+  "evidence": [
+    "doom-e1m1/evidence/gate.json",
+    "doom-e1m1/evidence/run.json",
+    "doom-e1m1/evidence/promise_test-20261204.json"
+  ],
+  "promise_test": "python doom-e1m1/tools/promise_test.py --out doom-e1m1/evidence/promise_test-<date>.json"
+}

@@ -1,0 +1,147 @@
+{
+ "page": "doom-e1m1",
+ "when": "2026-12-04T15:56:19+00:00",
+ "browser": "Playwright Chromium (headless)",
+ "checks": {
+  "1 numbers": {
+   "exits on the test seeds": 55,
+   "games": 64,
+   "claim says 55 of 64": true,
+   "outcome": "exit",
+   "lowest health": 90.0,
+   "pass": true
+  },
+  "2 plays": {
+   "video_sha256": "558c597e3f347585f6672131b7cb7f7baed1bf6c3c7a56b529163e65af9cd3b5",
+   "evidence names it": true,
+   "decision before": 0,
+   "after 2.5 s of play": 43,
+   "pass": true
+  },
+  "3 the brain follows the video": {
+   "seeks": [
+    {
+     "seconds": 3.3,
+     "decision shown": 57,
+     "decision of the video": 57,
+     "stats": {
+      "decision": 57,
+      "health": 100,
+      "ammunition": 50,
+      "kills": 0
+     },
+     "recorded": {
+      "health": 100,
+      "ammunition": 50,
+      "kills": 0
+     },
+     "pass": true
+    },
+    {
+     "seconds": 14.0,
+     "decision shown": 244,
+     "decision of the video": 244,
+     "stats": {
+      "decision": 244,
+      "health": 99,
+      "ammunition": 44,
+      "kills": 2
+     },
+     "recorded": {
+      "health": 99,
+      "ammunition": 44,
+      "kills": 2
+     },
+     "pass": true
+    },
+    {
+     "seconds": 22.7,
+     "decision shown": 396,
+     "decision of the video": 396,
+     "stats": {
+      "decision": 396,
+      "health": 90,
+      "ammunition": 24,
+      "kills": 5
+     },
+     "recorded": {
+      "health": 90,
+      "ammunition": 24,
+      "kills": 5
+     },
+     "pass": true
+    },
+    {
+     "seconds": 31.1,
+     "decision shown": 543,
+     "decision of the video": 543,
+     "stats": {
+      "decision": 543,
+      "health": 100,
+      "ammunition": 31,
+      "kills": 6
+     },
+     "recorded": {
+      "health": 100,
+      "ammunition": 31,
+      "kills": 6
+     },
+     "pass": true
+    },
+    {
+     "seconds": 40.0,
+     "decision shown": 699,
+     "decision of the video": 699,
+     "stats": {
+      "decision": 699,
+      "health": 91,
+      "ammunition": 1,
+      "kills": 9
+     },
+     "recorded": {
+      "health": 91,
+      "ammunition": 1,
+      "kills": 9
+     },
+     "pass": true
+    }
+   ],
+   "pass": true
+  },
+  "4 the timeline seeks": {
+   "aimed at": 593,
+   "decision shown": 592,
+   "pass": true
+  },
+  "5 the exit": {
+   "status": "recorded game \u00b7 seed 920046 \u00b7 exit",
+   "end": {
+    "seconds": 45.252143,
+    "decision shown": 791,
+    "decision of the video": 791,
+    "stats": {
+     "decision": 791,
+     "health": 91,
+     "ammunition": 24,
+     "kills": 10
+    },
+    "recorded": {
+     "health": 91,
+     "ammunition": 24,
+     "kills": 10
+    },
+    "pass": true
+   },
+   "recorded final": {
+    "health": 91,
+    "kills": 10
+   },
+   "pass": true
+  },
+  "6 no errors": {
+   "problems": [],
+   "pass": true
+  }
+ },
+ "pass": true
+}

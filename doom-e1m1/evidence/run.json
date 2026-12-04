@@ -1,0 +1,17 @@
+{
+ "what": "the run on the page: the frozen brain on seed 920046, kept decision by decision, and its commands replayed at 1280x960 with the game's pose equal at every decision",
+ "seed": 920046,
+ "outcome": "exit",
+ "decisions": 792,
+ "final": {
+  "health": 91.0,
+  "ammunition": 24.0,
+  "kills": 10.0
+ },
+ "lowest_health": 90.0,
+ "brain_sha256": "415af7674988b52e8a04199abdf6ce2330dd5064aacf4ea40eac08a6bc159ba5",
+ "eye_sha256": "91afccc251e43e5cb5c6d9b0c824d2cd46d5c60a0610948a0a45065143cd3dfb",
+ "cadence": "0.106.0",
+ "video_sha256": "558c597e3f347585f6672131b7cb7f7baed1bf6c3c7a56b529163e65af9cd3b5",
+ "replay_pose_difference": 0.0
+}

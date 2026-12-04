@@ -1,0 +1,782 @@
+{
+ "what": "the frozen brain's games on 64 test seeds (920000 to 920063), 2,000 decisions at most, clean and with bursts of one to four random entries at 2% of calm moments",
+ "brain_sha256": "415af7674988b52e8a04199abdf6ce2330dd5064aacf4ea40eac08a6bc159ba5",
+ "clean": {
+  "exits": 55,
+  "games": [
+   {
+    "seed": 920000,
+    "outcome": "exit",
+    "decisions": 737,
+    "health": 29.0
+   },
+   {
+    "seed": 920001,
+    "outcome": "died",
+    "decisions": 462,
+    "health": 9.0
+   },
+   {
+    "seed": 920002,
+    "outcome": "exit",
+    "decisions": 772,
+    "health": 58.0
+   },
+   {
+    "seed": 920003,
+    "outcome": "exit",
+    "decisions": 940,
+    "health": 49.0
+   },
+   {
+    "seed": 920004,
+    "outcome": "died",
+    "decisions": 1594,
+    "health": 22.0
+   },
+   {
+    "seed": 920005,
+    "outcome": "exit",
+    "decisions": 859,
+    "health": 47.0
+   },
+   {
+    "seed": 920006,
+    "outcome": "exit",
+    "decisions": 1112,
+    "health": 71.0
+   },
+   {
+    "seed": 920007,
+    "outcome": "exit",
+    "decisions": 950,
+    "health": 74.0
+   },
+   {
+    "seed": 920008,
+    "outcome": "exit",
+    "decisions": 875,
+    "health": 80.0
+   },
+   {
+    "seed": 920009,
+    "outcome": "exit",
+    "decisions": 905,
+    "health": 47.0
+   },
+   {
+    "seed": 920010,
+    "outcome": "exit",
+    "decisions": 1215,
+    "health": 41.0
+   },
+   {
+    "seed": 920011,
+    "outcome": "exit",
+    "decisions": 838,
+    "health": 94.0
+   },
+   {
+    "seed": 920012,
+    "outcome": "exit",
+    "decisions": 912,
+    "health": 70.0
+   },
+   {
+    "seed": 920013,
+    "outcome": "exit",
+    "decisions": 831,
+    "health": 28.0
+   },
+   {
+    "seed": 920014,
+    "outcome": "exit",
+    "decisions": 781,
+    "health": 52.0
+   },
+   {
+    "seed": 920015,
+    "outcome": "exit",
+    "decisions": 788,
+    "health": 85.0
+   },
+   {
+    "seed": 920016,
+    "outcome": "exit",
+    "decisions": 920,
+    "health": 50.0
+   },
+   {
+    "seed": 920017,
+    "outcome": "exit",
+    "decisions": 1054,
+    "health": 46.0
+   },
+   {
+    "seed": 920018,
+    "outcome": "exit",
+    "decisions": 949,
+    "health": 61.0
+   },
+   {
+    "seed": 920019,
+    "outcome": "exit",
+    "decisions": 954,
+    "health": 48.0
+   },
+   {
+    "seed": 920020,
+    "outcome": "exit",
+    "decisions": 990,
+    "health": 49.0
+   },
+   {
+    "seed": 920021,
+    "outcome": "exit",
+    "decisions": 896,
+    "health": 60.0
+   },
+   {
+    "seed": 920022,
+    "outcome": "died",
+    "decisions": 434,
+    "health": 22.0
+   },
+   {
+    "seed": 920023,
+    "outcome": "exit",
+    "decisions": 1235,
+    "health": 72.0
+   },
+   {
+    "seed": 920024,
+    "outcome": "exit",
+    "decisions": 947,
+    "health": 48.0
+   },
+   {
+    "seed": 920025,
+    "outcome": "exit",
+    "decisions": 821,
+    "health": 56.0
+   },
+   {
+    "seed": 920026,
+    "outcome": "exit",
+    "decisions": 1125,
+    "health": 50.0
+   },
+   {
+    "seed": 920027,
+    "outcome": "exit",
+    "decisions": 868,
+    "health": 33.0
+   },
+   {
+    "seed": 920028,
+    "outcome": "running",
+    "decisions": 2000,
+    "health": 19.0
+   },
+   {
+    "seed": 920029,
+    "outcome": "exit",
+    "decisions": 1006,
+    "health": 73.0
+   },
+   {
+    "seed": 920030,
+    "outcome": "exit",
+    "decisions": 1664,
+    "health": 42.0
+   },
+   {
+    "seed": 920031,
+    "outcome": "exit",
+    "decisions": 952,
+    "health": 56.0
+   },
+   {
+    "seed": 920032,
+    "outcome": "exit",
+    "decisions": 804,
+    "health": 79.0
+   },
+   {
+    "seed": 920033,
+    "outcome": "exit",
+    "decisions": 876,
+    "health": 68.0
+   },
+   {
+    "seed": 920034,
+    "outcome": "exit",
+    "decisions": 971,
+    "health": 32.0
+   },
+   {
+    "seed": 920035,
+    "outcome": "exit",
+    "decisions": 823,
+    "health": 35.0
+   },
+   {
+    "seed": 920036,
+    "outcome": "exit",
+    "decisions": 1072,
+    "health": 48.0
+   },
+   {
+    "seed": 920037,
+    "outcome": "exit",
+    "decisions": 909,
+    "health": 62.0
+   },
+   {
+    "seed": 920038,
+    "outcome": "exit",
+    "decisions": 1059,
+    "health": 41.0
+   },
+   {
+    "seed": 920039,
+    "outcome": "died",
+    "decisions": 1333,
+    "health": 4.0
+   },
+   {
+    "seed": 920040,
+    "outcome": "exit",
+    "decisions": 884,
+    "health": 70.0
+   },
+   {
+    "seed": 920041,
+    "outcome": "exit",
+    "decisions": 1245,
+    "health": 15.0
+   },
+   {
+    "seed": 920042,
+    "outcome": "running",
+    "decisions": 2000,
+    "health": 14.0
+   },
+   {
+    "seed": 920043,
+    "outcome": "exit",
+    "decisions": 801,
+    "health": 74.0
+   },
+   {
+    "seed": 920044,
+    "outcome": "died",
+    "decisions": 1010,
+    "health": 4.0
+   },
+   {
+    "seed": 920045,
+    "outcome": "exit",
+    "decisions": 895,
+    "health": 41.0
+   },
+   {
+    "seed": 920046,
+    "outcome": "exit",
+    "decisions": 792,
+    "health": 91.0
+   },
+   {
+    "seed": 920047,
+    "outcome": "exit",
+    "decisions": 1017,
+    "health": 66.0
+   },
+   {
+    "seed": 920048,
+    "outcome": "exit",
+    "decisions": 1030,
+    "health": 54.0
+   },
+   {
+    "seed": 920049,
+    "outcome": "exit",
+    "decisions": 1078,
+    "health": 55.0
+   },
+   {
+    "seed": 920050,
+    "outcome": "exit",
+    "decisions": 945,
+    "health": 54.0
+   },
+   {
+    "seed": 920051,
+    "outcome": "exit",
+    "decisions": 1508,
+    "health": 7.0
+   },
+   {
+    "seed": 920052,
+    "outcome": "exit",
+    "decisions": 747,
+    "health": 71.0
+   },
+   {
+    "seed": 920053,
+    "outcome": "exit",
+    "decisions": 1003,
+    "health": 68.0
+   },
+   {
+    "seed": 920054,
+    "outcome": "exit",
+    "decisions": 951,
+    "health": 15.0
+   },
+   {
+    "seed": 920055,
+    "outcome": "exit",
+    "decisions": 1103,
+    "health": 38.0
+   },
+   {
+    "seed": 920056,
+    "outcome": "exit",
+    "decisions": 758,
+    "health": 82.0
+   },
+   {
+    "seed": 920057,
+    "outcome": "exit",
+    "decisions": 779,
+    "health": 64.0
+   },
+   {
+    "seed": 920058,
+    "outcome": "exit",
+    "decisions": 912,
+    "health": 60.0
+   },
+   {
+    "seed": 920059,
+    "outcome": "exit",
+    "decisions": 919,
+    "health": 27.0
+   },
+   {
+    "seed": 920060,
+    "outcome": "exit",
+    "decisions": 1185,
+    "health": 32.0
+   },
+   {
+    "seed": 920061,
+    "outcome": "exit",
+    "decisions": 905,
+    "health": 58.0
+   },
+   {
+    "seed": 920062,
+    "outcome": "died",
+    "decisions": 474,
+    "health": 7.0
+   },
+   {
+    "seed": 920063,
+    "outcome": "died",
+    "decisions": 270,
+    "health": 24.0
+   }
+  ]
+ },
+ "bursts": {
+  "exits": 54,
+  "games": [
+   {
+    "seed": 920000,
+    "outcome": "exit",
+    "decisions": 983,
+    "health": 78.0
+   },
+   {
+    "seed": 920001,
+    "outcome": "exit",
+    "decisions": 871,
+    "health": 35.0
+   },
+   {
+    "seed": 920002,
+    "outcome": "exit",
+    "decisions": 824,
+    "health": 64.0
+   },
+   {
+    "seed": 920003,
+    "outcome": "died",
+    "decisions": 900,
+    "health": 18.0
+   },
+   {
+    "seed": 920004,
+    "outcome": "died",
+    "decisions": 820,
+    "health": 1.0
+   },
+   {
+    "seed": 920005,
+    "outcome": "exit",
+    "decisions": 1133,
+    "health": 52.0
+   },
+   {
+    "seed": 920006,
+    "outcome": "exit",
+    "decisions": 891,
+    "health": 59.0
+   },
+   {
+    "seed": 920007,
+    "outcome": "exit",
+    "decisions": 958,
+    "health": 68.0
+   },
+   {
+    "seed": 920008,
+    "outcome": "exit",
+    "decisions": 898,
+    "health": 31.0
+   },
+   {
+    "seed": 920009,
+    "outcome": "exit",
+    "decisions": 1032,
+    "health": 54.0
+   },
+   {
+    "seed": 920010,
+    "outcome": "exit",
+    "decisions": 864,
+    "health": 56.0
+   },
+   {
+    "seed": 920011,
+    "outcome": "exit",
+    "decisions": 907,
+    "health": 59.0
+   },
+   {
+    "seed": 920012,
+    "outcome": "exit",
+    "decisions": 1151,
+    "health": 17.0
+   },
+   {
+    "seed": 920013,
+    "outcome": "exit",
+    "decisions": 1044,
+    "health": 51.0
+   },
+   {
+    "seed": 920014,
+    "outcome": "exit",
+    "decisions": 992,
+    "health": 13.0
+   },
+   {
+    "seed": 920015,
+    "outcome": "exit",
+    "decisions": 1014,
+    "health": 49.0
+   },
+   {
+    "seed": 920016,
+    "outcome": "died",
+    "decisions": 815,
+    "health": 1.0
+   },
+   {
+    "seed": 920017,
+    "outcome": "exit",
+    "decisions": 1118,
+    "health": 55.0
+   },
+   {
+    "seed": 920018,
+    "outcome": "exit",
+    "decisions": 1071,
+    "health": 31.0
+   },
+   {
+    "seed": 920019,
+    "outcome": "running",
+    "decisions": 2000,
+    "health": 100.0
+   },
+   {
+    "seed": 920020,
+    "outcome": "exit",
+    "decisions": 1035,
+    "health": 43.0
+   },
+   {
+    "seed": 920021,
+    "outcome": "exit",
+    "decisions": 979,
+    "health": 64.0
+   },
+   {
+    "seed": 920022,
+    "outcome": "exit",
+    "decisions": 767,
+    "health": 74.0
+   },
+   {
+    "seed": 920023,
+    "outcome": "exit",
+    "decisions": 1120,
+    "health": 62.0
+   },
+   {
+    "seed": 920024,
+    "outcome": "exit",
+    "decisions": 1283,
+    "health": 63.0
+   },
+   {
+    "seed": 920025,
+    "outcome": "exit",
+    "decisions": 1173,
+    "health": 34.0
+   },
+   {
+    "seed": 920026,
+    "outcome": "exit",
+    "decisions": 1051,
+    "health": 4.0
+   },
+   {
+    "seed": 920027,
+    "outcome": "exit",
+    "decisions": 926,
+    "health": 48.0
+   },
+   {
+    "seed": 920028,
+    "outcome": "exit",
+    "decisions": 1006,
+    "health": 34.0
+   },
+   {
+    "seed": 920029,
+    "outcome": "exit",
+    "decisions": 1089,
+    "health": 29.0
+   },
+   {
+    "seed": 920030,
+    "outcome": "exit",
+    "decisions": 1061,
+    "health": 62.0
+   },
+   {
+    "seed": 920031,
+    "outcome": "exit",
+    "decisions": 921,
+    "health": 45.0
+   },
+   {
+    "seed": 920032,
+    "outcome": "exit",
+    "decisions": 858,
+    "health": 76.0
+   },
+   {
+    "seed": 920033,
+    "outcome": "exit",
+    "decisions": 1168,
+    "health": 27.0
+   },
+   {
+    "seed": 920034,
+    "outcome": "exit",
+    "decisions": 1080,
+    "health": 65.0
+   },
+   {
+    "seed": 920035,
+    "outcome": "exit",
+    "decisions": 942,
+    "health": 97.0
+   },
+   {
+    "seed": 920036,
+    "outcome": "exit",
+    "decisions": 1185,
+    "health": 49.0
+   },
+   {
+    "seed": 920037,
+    "outcome": "exit",
+    "decisions": 1180,
+    "health": 49.0
+   },
+   {
+    "seed": 920038,
+    "outcome": "exit",
+    "decisions": 1182,
+    "health": 43.0
+   },
+   {
+    "seed": 920039,
+    "outcome": "died",
+    "decisions": 488,
+    "health": 12.0
+   },
+   {
+    "seed": 920040,
+    "outcome": "exit",
+    "decisions": 1189,
+    "health": 36.0
+   },
+   {
+    "seed": 920041,
+    "outcome": "exit",
+    "decisions": 1171,
+    "health": 49.0
+   },
+   {
+    "seed": 920042,
+    "outcome": "exit",
+    "decisions": 1086,
+    "health": 31.0
+   },
+   {
+    "seed": 920043,
+    "outcome": "exit",
+    "decisions": 1286,
+    "health": 36.0
+   },
+   {
+    "seed": 920044,
+    "outcome": "exit",
+    "decisions": 1027,
+    "health": 16.0
+   },
+   {
+    "seed": 920045,
+    "outcome": "exit",
+    "decisions": 1047,
+    "health": 24.0
+   },
+   {
+    "seed": 920046,
+    "outcome": "died",
+    "decisions": 959,
+    "health": 16.0
+   },
+   {
+    "seed": 920047,
+    "outcome": "exit",
+    "decisions": 922,
+    "health": 15.0
+   },
+   {
+    "seed": 920048,
+    "outcome": "exit",
+    "decisions": 925,
+    "health": 49.0
+   },
+   {
+    "seed": 920049,
+    "outcome": "exit",
+    "decisions": 1105,
+    "health": 31.0
+   },
+   {
+    "seed": 920050,
+    "outcome": "died",
+    "decisions": 1532,
+    "health": 1.0
+   },
+   {
+    "seed": 920051,
+    "outcome": "died",
+    "decisions": 971,
+    "health": 1.0
+   },
+   {
+    "seed": 920052,
+    "outcome": "died",
+    "decisions": 887,
+    "health": 3.0
+   },
+   {
+    "seed": 920053,
+    "outcome": "exit",
+    "decisions": 990,
+    "health": 51.0
+   },
+   {
+    "seed": 920054,
+    "outcome": "exit",
+    "decisions": 998,
+    "health": 50.0
+   },
+   {
+    "seed": 920055,
+    "outcome": "exit",
+    "decisions": 1195,
+    "health": 29.0
+   },
+   {
+    "seed": 920056,
+    "outcome": "exit",
+    "decisions": 983,
+    "health": 61.0
+   },
+   {
+    "seed": 920057,
+    "outcome": "exit",
+    "decisions": 1504,
+    "health": 31.0
+   },
+   {
+    "seed": 920058,
+    "outcome": "exit",
+    "decisions": 1076,
+    "health": 46.0
+   },
+   {
+    "seed": 920059,
+    "outcome": "exit",
+    "decisions": 938,
+    "health": 54.0
+   },
+   {
+    "seed": 920060,
+    "outcome": "exit",
+    "decisions": 1110,
+    "health": 33.0
+   },
+   {
+    "seed": 920061,
+    "outcome": "exit",
+    "decisions": 946,
+    "health": 58.0
+   },
+   {
+    "seed": 920062,
+    "outcome": "died",
+    "decisions": 1399,
+    "health": 6.0
+   },
+   {
+    "seed": 920063,
+    "outcome": "exit",
+    "decisions": 1047,
+    "health": 41.0
+   }
+  ]
+ }
+}
