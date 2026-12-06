@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A car's Cadence brain sees a child vanish behind a van, keeps the child on its map, imagines it stepping out and stops in time.">
+<meta name="description" content="A car's Cadence brain runs in your browser: it sees a child vanish behind a van, keeps the child on its map, imagines it stepping out and stops in time.">
 <title>Behind the Van · Cadence</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="cadence-explain.css">
@@ -12,79 +12,46 @@
 <body>
 <header class="bar">
   <h1 data-standalone>Behind the Van</h1>
-  <div class="scenes" role="group" aria-label="Scene" id="scenes"
-       data-explain-title="Scenes"
-       data-explain="Four recorded drives down the same street. The child crosses through the gap behind the van, stops at the kerb, or walks along the pavement. The last drive is the same crossing with the car's prediction switched off: its map holds the hidden child where it vanished.">
+  <div class="scenes" role="group" aria-label="Drive" id="scenes"
+       data-explain-title="Drives"
+       data-explain="Four drives down the same street, each run live by the brain in your browser. The child crosses through the gap behind the van, stops at the kerb, or walks along the pavement. Prediction off is the same crossing with a brain that does not imagine: its map holds the hidden child where it vanished.">
     <button type="button" data-scene="crosses" aria-pressed="true">Crosses</button>
-    <button type="button" data-scene="stops-at-the-kerb" aria-pressed="false">Stops at the kerb</button>
-    <button type="button" data-scene="walks-along" aria-pressed="false">Walks along</button>
-    <button type="button" data-scene="without-prediction" aria-pressed="false" class="off">Prediction off</button>
+    <button type="button" data-scene="stops at the kerb" aria-pressed="false">Stops at the kerb</button>
+    <button type="button" data-scene="walks along" aria-pressed="false">Walks along</button>
+    <button type="button" data-scene="without prediction" aria-pressed="false" class="off">Prediction off</button>
   </div>
-  <div class="transport">
-    <button type="button" id="play" aria-label="Play" data-explain="Plays or pauses the drive (space bar). At the end it plays the drive again." data-explain-mark="none">▶</button>
-    <div class="speed" role="group" aria-label="Speed" data-explain-title="Speed" data-explain="The drive at its own speed, ten moments a second, or at half speed to follow the brain.">
-      <button type="button" data-speed="1" aria-pressed="true">1×</button>
-      <button type="button" data-speed="0.5" aria-pressed="false">½×</button>
-    </div>
-  </div>
+  <button type="button" id="play" aria-label="Pause" data-explain="Plays or pauses the drive (space bar). The drive plays at half its own speed, five moments a second; at the end the brain drives it again." data-explain-mark="none">❚❚</button>
   <span class="spacer"></span>
-  <a class="help" data-help href="help.html" target="_blank" rel="noopener" data-explain="The whole demo explained: the street, the brain's eyes, its map, what it imagines, how the car decides, the numbers and the limits." data-explain-mark="none">help</a>
+  <a class="help" data-help href="help.html" target="_blank" rel="noopener" data-explain="The whole demo explained: the street, the brain's parts, what it imagines, how the car decides, the numbers and the limits." data-explain-mark="none">help</a>
 </header>
 
-<main>
-  <section class="street" id="street-box" aria-label="The street from above"
-           data-explain-title="The street"
-           data-explain="Seen from above. The car's two eyes light the street ahead; behind the van and the parked car they see nothing. Under the child glows the brain's map of it: blue where the eyes see the child, amber where the child is hidden and the map carries it on. The violet figures are where the brain imagines the child in half a second to two seconds."
-           data-explain-mark="corner">
-    <svg id="street" preserveAspectRatio="xMidYMid slice" role="img" aria-label="the street, the car, the child and the brain's map"></svg>
-    <div class="legend" aria-hidden="true">
-      <span><i class="sw seen"></i>seen</span>
-      <span><i class="sw held"></i>hidden, on the map</span>
-      <span><i class="sw imagined"></i>imagined</span>
-      <span><i class="sw way"></i>the car's way</span>
+<main id="main">
+  <section class="left">
+    <div class="street" id="street-box" aria-label="The street from above"
+         data-explain-title="The street"
+         data-explain="Seen from above. The car's two eyes light the street ahead; behind the van they see nothing. Under the child glows the brain's map of it: blue where the eyes see the child, amber where the child is hidden and the map carries it on. The violet figures are where the brain imagines the child in half a second to two seconds; the dashed box is the car's way."
+         data-explain-mark="corner">
+      <svg id="street" preserveAspectRatio="xMidYMid slice" role="img" aria-label="the street, the car, the child and the brain's map"></svg>
     </div>
-    <div class="caption" id="caption" aria-live="polite"></div>
+    <p class="say" id="say" aria-live="polite"
+       data-explain-title="What happens"
+       data-explain="What the brain and the car do at this moment of the drive."
+       data-explain-mark="none"></p>
   </section>
 
-  <canvas id="timeline" aria-label="the drive from start to end"
-          data-explain-title="The drive"
-          data-explain="The drive from left to right, with the car's speed as a line. Shaded: the child is hidden from the car. A blue mark where the car begins to brake, a red mark where it reaches the child. Click to jump."></canvas>
-
-  <section class="brain" aria-label="The car's brain">
-    <div class="eyes" data-explain-mark="corner"
-         data-explain-title="Two eyes"
-         data-explain="Each eye is a row of 256 cells across 140 degrees, left to right. A cell lights with what it sees along its line: the child (orange), the van, the parked car, or the empty street (dark); nearer is brighter. The child sits at a different place in each eye, and that difference gives its distance.">
-      <h2>Eyes</h2>
-      <div class="eye-row"><span>L</span><canvas id="eye-left" class="strip" width="512" height="10" aria-label="the left eye's cells"></canvas></div>
-      <div class="eye-row"><span>R</span><canvas id="eye-right" class="strip" width="512" height="10" aria-label="the right eye's cells"></canvas></div>
-      <div class="eye-note" id="eye-note"></div>
-    </div>
-
-    <div class="map" data-explain-mark="corner"
-         data-explain-title="The map"
-         data-explain="The brain's map of the street: a sheet of neurons, one dot for every half metre. The child lights the neurons where the brain holds it, from what the eyes report; when the eyes lose the child, the map moves it on as it learned people move. Grey lines mark the kerbs, the lane and the parked vehicles, for orientation.">
-      <h2>Map <span class="note" id="map-note"></span></h2>
-      <canvas id="map" width="960" height="224" aria-label="the brain's map of the street, neuron by neuron"></canvas>
-    </div>
-
-    <div class="futures" data-explain-mark="corner"
-         data-explain-title="What it imagines"
-         data-explain="The map run forward from this moment with nothing seen: where the brain expects the child in half a second, one, one and a half and two seconds. The box is the stretch of lane the car covers next; a future turns red, with a cross, when the brain imagines the child in it.">
-      <h2>Imagines <span class="note" id="imagine-note"></span></h2>
-      <canvas id="imagine" width="640" height="260" aria-label="the map run forward"></canvas>
-      <div class="chips" id="chips"></div>
-    </div>
-
-    <div class="act" data-explain-mark="corner"
-         data-explain-title="The car"
-         data-explain="How fast the car drives and how hard it brakes. A rule written for the demo reads the brain's imagined futures: when the child stands in the car's way in any of them, it brakes to stop short of the child and waits.">
-      <h2>Car</h2>
-      <div class="speedo"><b id="kmh">30</b><span>km/h</span></div>
-      <div class="brake"><i id="brake"></i></div>
-      <div class="state" id="state"></div>
+  <section class="right" id="right">
+    <header class="brain-title" data-explain-title="The car's Cadence brain"
+            data-explain="The brain's map of the street, every neuron and synapse of it, running in this browser in Python (cadence-net in Pyodide). A moment is a tenth of a second of the drive: the eyes look, the map settles, imagines the next two seconds, and the car's rule reads it. The time is the brain's own work for one moment on this computer."
+            data-explain-mark="corner">
+      <h2>The car's Cadence brain</h2>
+      <p id="brain-sub"></p>
+    </header>
+    <div class="brain-box" id="brain-box">
+      <canvas id="brain" width="920" height="950" aria-label="the car's brain: its eyes, its map's regions and synapses, what it imagines and the car's speed"></canvas>
+      <div class="loading" id="loading" aria-live="polite"></div>
     </div>
   </section>
 </main>
-<script type="module" src="crossing.js"></script>
+<script type="module" src="live.js"></script>
 </body>
 </html>

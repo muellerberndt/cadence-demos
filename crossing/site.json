@@ -2,19 +2,19 @@
   "slug": "crossing",
   "title": "Behind the Van",
   "page_dir": "web",
-  "card": "A car's Cadence brain keeps a child hidden behind a van on its map, imagines it stepping out and stops in time.",
+  "card": "A car's Cadence brain runs in your browser: it keeps a child hidden behind a van on its map, imagines it stepping out and stops in time.",
   "tagline": "It brakes for the child it cannot see",
   "kicker": "A MAP THAT IMAGINES WHAT IT CANNOT SEE",
   "feature": "Behind the van the brain's map carries the hidden child on, as it learned people walk, and imagines it in the car's way: the car brakes 1.8 seconds before the child steps out. With prediction off it reaches the child at 24 km/h.",
-  "howTo": "Watch the child vanish behind the van: amber is where the brain holds it, violet where it imagines it next. Switch scenes, play at half speed, click the strip under the street to jump. Prediction off replays the crossing without imagining.",
+  "howTo": "The brain drives the car live in your browser. Watch the child vanish behind the van: amber is where the brain holds it, violet where it imagines it next. Pick a drive; prediction off is the crossing without imagining.",
   "help": "help.html",
   "evidence": [
     "crossing/evidence/record.json",
     "crossing/evidence/promise_test-20261206.json"
   ],
   "promise_test": "python crossing/tools/promise_test.py --out crossing/evidence/promise_test-<date>.json",
-  "about": "A car drives down a street at 30 km/h. A child walks towards the road and vanishes behind a parked van. The car's brain keeps the child on its map of the street, carries it on as it learned people walk, imagines the next two seconds, and the car stops before the child steps out. The eyes' reading and the brake rule are written for the demo; the map and what it learned are Cadence.",
-  "runsOn": "Recorded: cadence-net 0.106.1, the brain's map of things with learned physics, in Python",
+  "about": "A car drives down a street at 30 km/h. A child walks towards the road and vanishes behind a parked van. The car's brain, running in the visitor's browser, keeps the child on its map, carries it on as it learned people walk, imagines the next two seconds, and the car stops before the child steps out. The eyes' reading and the brake rule are written for the demo; the map and what it learned are Cadence.",
+  "runsOn": "Runs in your browser: cadence-net 0.106.1 in Pyodide, the brain's map of things with learned physics",
   "brainLabel": "the map of the street",
   "zones": [
     "sensory",

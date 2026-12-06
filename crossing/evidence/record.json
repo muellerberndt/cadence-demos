@@ -23,7 +23,7 @@
    "lowest speed, km/h": 0.0,
    "contact": null,
    "map's error while hidden, mean m": 0.186,
-   "ms a moment, median": 79.31
+   "ms a moment, median": 83.71
   },
   "stops at the kerb": {
    "moments": 90,
@@ -35,7 +35,7 @@
    "lowest speed, km/h": 10.6,
    "contact": null,
    "map's error while hidden, mean m": 0.937,
-   "ms a moment, median": 92.04
+   "ms a moment, median": 86.71
   },
   "walks along": {
    "moments": 90,
@@ -47,7 +47,7 @@
    "lowest speed, km/h": 30.0,
    "contact": null,
    "map's error while hidden, mean m": 0.144,
-   "ms a moment, median": 91.13
+   "ms a moment, median": 88.89
   },
   "without prediction": {
    "moments": 47,
@@ -62,16 +62,17 @@
     "speed_kmh": 24.2
    },
    "map's error while hidden, mean m": 1.544,
-   "ms a moment, median": 4.03
+   "ms a moment, median": 3.73
   }
  },
  "data": {
-  "crosses.json": "6db2fc4b6ad816dd05fd6091830bf608f3f7d6403a7a5bc20782d268832316aa",
-  "stops-at-the-kerb.json": "192a5b3a856211df4815836c099918aa3fb4243bf2bec7365e2664de8b842534",
-  "walks-along.json": "799156983e766262185698d24c25a170cbec8aeb37513ab5fc5f89a5c3640707",
-  "without-prediction.json": "ccb01f3750fd5857e82e26c4a234096a88f48603cc1405cdfdfb4e8248f22117"
+  "street-map.npz": "6f0470e6158c5a5b3c9427e485b1f4d9c2b0c1fc5efec8f74e7b857abcfc0de6",
+  "crosses.json": "2567ba3877d0f577ceea348a98f48d9ede5c8cff67ca56164096e70687145675",
+  "stops-at-the-kerb.json": "8957f3daf5a289f44fcec6ab64937703bd99e7e9daa41fe56326b08d612ee552",
+  "walks-along.json": "49a4936f304b1ba99a45a5fc14db5366e84bf4b4d07a0caff94c37f2fcf09dff",
+  "without-prediction.json": "c995b7f10e5af71be7b794fa419452770ec17500801a26b51fc4294a9c742c0a"
  },
- "when": "2026-12-06T12:52:49+0700",
+ "when": "2026-12-06T15:14:03+0700",
  "check": {
   "map with physics": {
    "hidden moments": 1507,

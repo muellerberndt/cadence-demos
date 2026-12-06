@@ -4,58 +4,67 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Behind the Van · Help</title>
-  <meta name="description" content="What the Behind the Van demo shows: a car's Cadence brain keeps a child hidden behind a van on its map, imagines it stepping out and stops in time.">
+  <meta name="description" content="What the Behind the Van demo shows: a car's Cadence brain, running in your browser, keeps a child hidden behind a van on its map, imagines it stepping out and stops in time.">
   <link rel="stylesheet" href="cadence-help.css">
   <script src="cadence-explain.js" defer></script>
   <style>
     figure img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid #20343b; }
-    ol.parts li { margin-bottom: 4px; }
+    ol.parts li, ul.regions li { margin-bottom: 4px; }
   </style>
 </head>
 <body>
   <header class="help-bar"><span class="crumb">cadence / <b>behind the van</b> / help</span><span class="spacer"></span><a href="./">Back to the demo</a></header>
   <main class="help">
     <h1>Behind the Van</h1>
-    <p class="lede">A car drives down a street at 30 km/h. A child walks towards the road and vanishes behind a parked van. The car's brain keeps the child on its map, imagines it stepping into the road, and the car stops before the child appears.</p>
-    <p class="shows"><b>What it shows about Cadence</b>A Cadence brain keeps a map of the world in its own state, and that map holds what the eyes cannot see: a child behind a van walks on in the map as people walk. Run forward, the same map imagines the next two seconds. The brain has real memory and a real state, and it runs in real time on a laptop's processor, like the brain of a living being that keeps track of a child it has lost from view.</p>
+    <p class="lede">A car drives down a street at 30 km/h. A child walks towards the road and vanishes behind a parked van. The car's brain, running in your browser, keeps the child on its map, imagines it stepping into the road, and the car stops before the child appears.</p>
+    <p class="shows"><b>What it shows about Cadence</b>A Cadence brain keeps a map of the world in its own state, and that map holds what the eyes cannot see: a child behind a van walks on in the map as people walk. Run forward, the same map imagines the next two seconds. The brain has real memory and a real state, and it runs in real time on a laptop's processor, like the brain of a living being that keeps track of a child it has lost from view. On this page it runs in your browser, every neuron and synapse of it.</p>
     <nav class="toc" aria-label="On this page"><a href="#see">What you see</a><a href="#why">Why it matters</a><a href="#do">What you can do</a><a href="#how">How it works</a><a href="#numbers">The numbers</a><a href="#limits">Limits</a><a href="#keys">Keys</a></nav>
 
     <h2 id="see">What you see</h2>
     <figure>
-      <img src="help-shot.jpg" alt="The demo while the child is hidden behind the van: the street from above with the car braking, the child's amber place on the brain's map behind the van, violet imagined places stepping into the lane, and below the brain's eyes, map, imagined futures and the car's speed." width="1512" height="860">
+      <img src="help-shot.jpg" alt="The demo as the car begins to brake: on the left the street from above, the child hidden behind the van with its amber place on the brain's map and violet imagined places stepping into the car's way; on the right the car's whole brain, with its eyes, its map of the street, the four imagined maps, one of them red, and the car's speed and brake." width="1512" height="860">
     </figure>
     <ol class="parts">
-      <li><b>The street</b>, from above. The blue car drives from left to right. Its two eyes sit at the corners of its front; the light shows what both eyes can see. Behind the van and the parked car they see nothing.</li>
+      <li><b>The street</b>, from above, on the left. The blue car drives from left to right. Its two eyes sit at the corners of its front; the light shows what both eyes can see. Behind the van and the parked car they see nothing. The view follows the car and the child.</li>
       <li><b>The child</b>, in orange, drawn larger than life so it reads at this scale. When the van hides it, it fades and carries the words "hidden from the car".</li>
       <li><b>The brain's map of the child</b>, under the child: glowing blue squares while the eyes see the child, amber squares and an amber ring while the child is hidden and the map carries it on.</li>
       <li><b>What the brain imagines</b>: violet figures where the map puts the child in half a second, one, one and a half and two seconds. A figure turns red when it stands in the car's way.</li>
       <li><b>The car's way</b>: the dashed box ahead of the car, the stretch of lane it covers next. It turns red when the brain imagines the child in it.</li>
-      <li><b>The drive</b>: the strip under the street. The line is the car's speed; shaded parts are the moments the child is hidden; a blue mark where the car begins to brake, a red mark where it reaches the child.</li>
-      <li><b>Eyes</b>: each eye's 256 cells, left to right, with what each cell sees (orange for the child, grey for the van, red for the parked car); nearer is brighter. Below, the child's distance from the two eyes.</li>
-      <li><b>Map</b>: the brain's whole map of the street, one dot for each of its 120 by 28 places, half a metre apart. The child lights the places where the brain holds it.</li>
-      <li><b>Imagines</b>: the map run forward, on the stretch of street around the van, with the car's way. Under it, each future: a tick when the way is clear, a cross when the child stands in it.</li>
-      <li><b>Car</b>: the speed, how hard the car brakes, and why.</li>
+      <li><b>The words</b> under the street: what the brain and the car do at that moment.</li>
+      <li><b>The car's Cadence brain</b>, on the right: the brain's map of the street, all of it, drawn as a brain seen from the side. Above it, the time the brain takes for one moment of the drive in your browser.</li>
     </ol>
+    <p>The brain's parts, as the picture shows them (rest the pointer on a part for its card):</p>
+    <ul class="regions">
+      <li><b>Eyes</b>, above the brain: each eye's 256 cells, left to right, with what each cell sees: orange for the child, grey for the van, red for the parked car; nearer is brighter. When the eyes place the child, two orange lines carry their report to the map.</li>
+      <li><b>Map of the street</b>: a sheet of 120 by 28 places, half a metre apart, four neurons a place. The neurons where the brain holds the child light up, blue when seen, amber when hidden. The faint field over it is what both eyes see. An amber arrow shows the hidden child's motion as the map's learned physics carries it.</li>
+      <li><b>Imagines the next 2 s</b>: four copies of the map run forward, shown around the van, each with the car's way as a dashed box. A copy turns red when the imagined child stands in the car's way; a red line runs from it to the brake.</li>
+      <li><b>Where</b> (the sheet right of the map's middle) and <b>what</b> (the row of four dots): the map's synapses carry each lit neuron's activity to its place's neuron in where and to its code unit's neuron in what. You see the synapses fire as bright points running along them.</li>
+      <li><b>Doubt</b> (the sheet under where, pink when it lights): it lights where the map holds the child at a place the child was not seen at.</li>
+      <li><b>Clock</b> (the small sheet at the back): it counts, for every place, the moments since the eyes last wrote it.</li>
+      <li><b>Held</b> (the sheet low in the brain) and the rows <b>lost</b> and <b>reference</b>: parts of the map that answer questions by kind. The car asks the map no question, so they rest.</li>
+      <li><b>Car</b>: its speed and how hard it brakes.</li>
+    </ul>
 
     <h2 id="why">Why it matters</h2>
     <p>A child behind a van is the hard case for a car: the moment it can see the child, it may be too late to stop. A driver keeps the child in mind, expects it to walk on, and slows down before it steps out. The Cadence brain does the same. Its map is part of its state, so the hidden child is there at every moment, moving at the pace and in the direction it had when it vanished. The car brakes on what the brain expects, 1.8 seconds before the child steps into the lane.</p>
     <p>The comparison on the page is the same drive with prediction off. The map then holds the hidden child where it vanished, the car sees the child only as it steps out, and it reaches the child at 24 km/h.</p>
-    <p>For a builder of cars or robots, the point is the kind of memory: the brain keeps a running model of the world in its own state and asks it about the future whenever it needs to.</p>
+    <p>For a builder of cars or robots, the point is the kind of memory: the brain keeps a running model of the world in its own state and asks it about the future whenever it needs to, in real time on an ordinary processor. Here that processor is the one running your browser.</p>
 
     <h2 id="do">What you can do</h2>
     <ul>
-      <li><b>Scenes.</b> Crosses: the child crosses through the gap behind the van. Stops at the kerb: the child stops behind the van; the car slows, finds the lane empty and drives on. Walks along: the child walks along the pavement behind the van; the car keeps its speed. Prediction off: the crossing again, with a map that does not imagine.</li>
-      <li><b>Play, pause, ½×.</b> The space bar plays or pauses; half speed makes the brain easier to follow. A drive plays again a few seconds after it ends.</li>
-      <li><b>The drive.</b> Click the strip under the street to jump to a moment.</li>
-      <li><b>Question marks.</b> Rest the pointer on any part of the page for a short explanation.</li>
+      <li><b>Drives.</b> Crosses: the child crosses through the gap behind the van. Stops at the kerb: the child stops behind the van; the car slows, finds the lane empty and drives on. Walks along: the child walks along the pavement behind the van; the car keeps its speed. Prediction off: the crossing again, with a map that does not imagine. The brain drives each one live, a moment at a time, and drives it again a few seconds after it ends.</li>
+      <li><b>Play and pause.</b> The button or the space bar. The drive plays at half its own speed, five moments a second, and slower when the brain needs longer for a moment.</li>
+      <li><b>Question marks.</b> Rest the pointer on any part of the page, or of the brain, for a short explanation.</li>
     </ul>
 
     <h2 id="how">How it works</h2>
     <p><b>The eyes.</b> Each eye is a row of 256 cells over 140 degrees. A cell sees, along its line, the nearest thing: the child, the van, the parked car, or the empty street. The eyes find the child by its colour in each row, and the difference between its places in the two rows gives where it stands. This reading is a program written for the demo. Where a vehicle covers part of the child, the eyes give no place.</p>
-    <p><b>The map.</b> A Cadence map of things (the library's <code>Map</code>): a sheet of 120 by 28 places, half a metre apart. Every tenth of a second the eyes' report lights the places where the child stands. Where the eyes look and find no child, the map lets go of it; behind the van, where the eyes cannot look, the map keeps it.</p>
-    <p><b>What it learned.</b> Before the drives the map watched 60 people walk about an empty street, from the parked car, and learned from them how people move: mostly straight on, some stop, some turn. This is the map's physics, a counting rule beside the map that learns from what the eyes report. With it, a hidden child walks on in the map.</p>
+    <p><b>The map.</b> A Cadence map of things (the library's <code>Map</code>): a sheet of 120 by 28 places, half a metre apart, with 36,972 neurons in eight regions and 40,320 synapses. Every tenth of a second the eyes' report lights the places where the child stands, and the map settles. Where the eyes look and find no child, the map lets go of it; behind the van, where the eyes cannot look, the map keeps it.</p>
+    <p><b>What it learned.</b> Before the drives the map watched 60 people walk about an empty street, from the parked car, and learned from them how people move: mostly straight on, some stop, some turn. This is the map's physics, a counting rule beside the map that learns from what the eyes report. With it, a hidden child walks on in the map. The watched map is saved as a file of 9.6 kB, and your browser loads that file.</p>
     <p><b>Imagining.</b> At every moment, a copy of the map runs forward with nothing seen: half a second, one, one and a half and two seconds ahead. The map itself stays as it is; the futures are private and never count as something seen.</p>
     <p><b>The car.</b> A rule written for the demo reads the imagined futures. When the child stands in the car's way in any of them, the car brakes, at 3 m/s² or harder, to stop short of the child, and waits. When the way is clear in every future, it drives on to 30 km/h.</p>
+    <p><b>In your browser.</b> The page loads Python (Pyodide), NumPy and cadence-net 0.106.1 with its compiled kernel, the watched map and the drive's own program, the one the recorder runs. It checks every file against the SHA-256 sums of its manifest before it runs anything. A worker beside the page drives the car a moment at a time and hands each moment to the page: the street, the brain's state after its settle, and what it imagines. The page's check runs all four drives in a browser and finds them identical, moment by moment, to the drives recorded in Python on a laptop.</p>
+    <p><b>The picture of the brain.</b> A neuron's light is its activity as the moment's settle leaves it, brighter with more activity. A synapse's light is the activity of the neuron it comes from: every synapse of the map passes activity one for one. Between two moments the picture goes from one settle to the next in the order the settle runs: the eyes' report arrives, the sheet settles, its synapses fire onto where and what, the map runs forward.</p>
 
     <h2 id="numbers">The numbers</h2>
     <table>
@@ -73,24 +82,27 @@
         <tr><td>The same, 90 in 100 moments within</td><td class="n">3.86 m</td></tr>
         <tr><td>The same, map without physics: median distance</td><td class="n">2.87 m</td></tr>
         <tr><td>Walks watched before the drives, lessons of the physics</td><td class="n">60, 8131</td></tr>
-        <tr><td>Crosses: one moment of the brain with its four futures, median, on a laptop processor (the moments come 100 ms apart)</td><td class="n">79 ms</td></tr>
+        <tr><td>The brain: neurons, synapses</td><td class="n">36,972, 40,320</td></tr>
+        <tr><td>Crosses: one moment of the brain with its four futures, median, in Python on a laptop processor (the moments come 100 ms apart)</td><td class="n">84 ms</td></tr>
+        <tr><td>The four drives in a browser (Chromium, the same laptop): identical to the recorded ones, moment by moment</td><td class="n">4 of 4</td></tr>
       </tbody>
     </table>
-    <p class="note">All numbers come from <code>crossing/evidence/record.json</code>, written by <code>crossing/tools/record.py</code> with cadence-net 0.106.1 (seed 0). A moment is a tenth of a second of the drive.</p>
+    <p class="note">The drives' numbers come from <code>crossing/evidence/record.json</code>, written by <code>crossing/tools/record.py</code> with cadence-net 0.106.1 (seed 0); the browser's from the page's check, <code>crossing/evidence/promise_test-20261206.json</code>, which also gives the brain's time a moment in that browser. A moment is a tenth of a second of the drive. The time on the page is your own browser's.</p>
 
     <h2 id="limits">Limits</h2>
     <ul>
       <li>The eyes' reading and the car's brake rule are programs written for the demo. The map and what it learned are Cadence.</li>
       <li>The street is simulated and seen from above: one child, two parked vehicles, a car that drives straight in its lane. The eyes see rows of colours, without camera images.</li>
       <li>The map learned how people walk on an open street. A child that stops behind the van is first imagined walking on: the car slows to 10.6 km/h, its eyes find the lane empty, and the map holds the child behind the van.</li>
-      <li>The page plays recorded drives; the brain ran in Python, and the page draws what it recorded at every moment.</li>
+      <li>The brain's time a moment depends on the computer and on what else it runs. In a browser, Python runs slower than on the laptop itself, so the page plays the drive at half its own speed, and slower when the brain needs longer.</li>
+      <li>The picture of the brain places its regions as a brain seen from the side, for the eye; the map's regions have no places of their own.</li>
       <li>This is a demonstration of a brain's map, without any claim of a safety system or a comparison with other driving systems.</li>
     </ul>
 
     <h2 id="keys">Keys</h2>
     <ul><li><b>Space</b>: play or pause.</li></ul>
 
-    <footer>The drives were recorded with cadence-net 0.106.1. <a href="https://github.com/muellerberndt/cadence-demos/tree/main/crossing" target="_blank" rel="noopener">The demo on GitHub</a> · <a href="https://github.com/muellerberndt/cadence" target="_blank" rel="noopener">Cadence on GitHub</a></footer>
+    <footer>The brain runs in your browser with cadence-net 0.106.1. <a href="https://github.com/muellerberndt/cadence-demos/tree/main/crossing" target="_blank" rel="noopener">The demo on GitHub</a> · <a href="https://github.com/muellerberndt/cadence" target="_blank" rel="noopener">Cadence on GitHub</a></footer>
   </main>
 </body>
 </html>

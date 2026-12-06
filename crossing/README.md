@@ -5,10 +5,12 @@ van. The car's Cadence brain keeps the child on its map of the street, carries i
 people walk, imagines the next two seconds, and the car stops before the child steps out. With
 prediction off, the same car reaches the child.
 
-The page (`web/`, served on the demos site as `/demos/crossing/`) plays four recorded drives
-moment by moment, a tenth of a second each: the street from above, the car's two eyes, the brain's
-map, what the map imagines and what the car does. `web/help.html` explains every part, the numbers
-and the limits.
+The page (`web/`, served on the demos site as `/demos/crossing/`) runs the brain in the browser:
+cadence-net 0.106.1 in Pyodide, in a worker, drives the car a moment at a time, a tenth of a second
+each. The page plays the moments as the brain makes them: the street from above on the left, the
+brain's whole map on the right (its 36,972 neurons in eight regions and 40,320 synapses, the eyes,
+the four imagined futures and the car), and in a few words what happens. Four drives, play and
+pause. `web/help.html` explains every part, the numbers and the limits.
 
 | Reading | Value | Evidence |
 | --- | --- | --- |
@@ -18,7 +20,9 @@ and the limits.
 | Crosses: the map's distance from the hidden child, mean | 0.19 m | `evidence/record.json` |
 | Prediction off: the car reaches the child at | 24.2 km/h | `evidence/record.json` |
 | 40 random crossings, hidden child: median distance, with physics and without | 0.36 m, 2.87 m | `evidence/record.json` |
-| The page's own check | the promise holds | `evidence/promise_test-20261206.json` |
+| Crosses: the brain's time a moment, in Python on a laptop | 84 ms | `evidence/record.json` |
+| The four drives in a browser: identical to the recorded ones, moment by moment | 4 of 4 | `evidence/promise_test-20261206.json` |
+| Crosses: the brain's time a moment in that browser (headless Chromium, the same laptop) | 177 ms | `evidence/promise_test-20261206.json` |
 
 ## What is Cadence and what is written for the demo
 
@@ -33,32 +37,43 @@ and the limits.
 - **The eyes' reading** is written for the demo (`tools/world.py`): two rows of 256 cells at the
   front corners of the car over 140 degrees; each finds the child by its colour, and the two places
   give where it stands. A child that a vehicle partly covers gets no place.
-- **The brake rule** is written for the demo (`drive` in `tools/record.py`): when the child stands
+- **The brake rule** is written for the demo (`drive` in `tools/drive.py`): when the child stands
   in the car's way in any imagined future, the car brakes to stop short of it and waits.
 
 ## Files
 
 - `tools/world.py`: the street, the people on it and the car's two eyes.
-- `tools/record.py`: the map watches, then rides through the four scenes; writes `web/data/` and
-  `evidence/record.json` (the readings and the SHA-256 of every data file).
-- `tools/promise_test.py`: the page's claim, checked on the page in headless Chromium.
-- `web/`: the page (`index.html`, `crossing.js`, `style.css`; the shared explanation files are
-  copies made by `tools/sync_shared.py` at the repository's root) and its data.
+- `tools/drive.py`: a drive a moment at a time (`Drive.step`), the brake rule, and `brain_of`, the
+  brain's state after a moment as the page draws it. The recorder and the browser run this file.
+- `tools/record.py`: the map watches and is saved (`data/street-map.npz`), then rides through the
+  four drives natively; writes `data/<drive>.json` and `evidence/record.json` (the readings and
+  the SHA-256 of every data file).
+- `tools/host.py`: the browser's side of a drive: start one, step it, return the moment's record,
+  `brain_of` and the brain's milliseconds.
+- `tools/pack.py`: packs `web/pack/` for the page: the cadence-net wheel and kernel of the
+  release, `world.py`, `drive.py`, `host.py`, the watched map, and a manifest with every file's
+  SHA-256, the street and the brain's counts.
+- `tools/promise_test.py`: the page's claim, checked on the page in headless Chromium: the
+  browser's four drives against `data/`, the braking while hidden, the stop, prediction off.
+- `web/`: the page: `index.html`, `live.js` (the player), `worker.js` (Pyodide), `street.js` (the
+  street, SVG), `brain.js` (the brain, canvas), `style.css`; the shared explanation files are
+  copies made by `tools/sync_shared.py` at the repository's root.
 - `card/crossing.jpg`: the site's card.
 - `tools/trace.py`: the drive "crosses" again with the map's trace on, beside the same drive
-  without it; checks that both carry the same potentials at every moment and match
-  `web/data/crosses.json`, and writes `video/data/crosses-brain.json`: every settle of the map's
-  eight regions (36,972 neurons, 40,320 synapses), sweep by sweep.
-- `video/`: a 1920x1080 page for a video: the demo page's street, zoomed in on the crossing,
-  beside the whole brain. A neuron's light is its activity in the settle, a synapse's light the
-  activity of its presynaptic neuron; the imagined maps are the drive's own forecasts.
-  `tools/film.py` renders it frame by frame to an MP4 (H.264, 30 frames a second).
+  without it; checks that both carry the same potentials at every moment, match
+  `data/crosses.json`, and that `brain_of` is the settle's last sweep of every region; writes
+  `video/data/crosses-brain.json`.
+- `video/`: a 1920x1080 page for a video: the street of the drive "crosses", zoomed in, beside the
+  whole brain, drawn by the page's own `street.js` and `brain.js`. `tools/film.py` renders it frame
+  by frame to an MP4 (H.264, 30 frames a second).
 
 ```sh
 PYTHONPATH=<cadence>/src python crossing/tools/record.py
+PYTHONPATH=<cadence>/src:crossing/tools python crossing/tools/pack.py \
+    --wheel cadence_net-0.106.1-py3-none-any.whl --kernel cadence_kernel.wasm
 python crossing/tools/promise_test.py --out crossing/evidence/promise_test-<date>.json
 python tools/check_explain.py crossing
-python3 -m http.server 8000 --directory crossing/web   # open http://localhost:8000/
+python3 -m http.server 8000 --directory crossing   # open http://localhost:8000/web/
 PYTHONPATH=<cadence>/src python crossing/tools/trace.py
 python crossing/tools/film.py --scale 2 --out behind-the-van.mp4
 ```

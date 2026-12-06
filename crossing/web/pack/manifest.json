@@ -1,0 +1,71 @@
+{
+ "schema": "cadence-crossing-pack/1",
+ "packed": "2026-12-06",
+ "pyodide": "314.0.7",
+ "cadence": "0.106.1",
+ "wheel": "cadence_net-0.106.1-py3-none-any.whl",
+ "wheel_sha256": "90ebaa164c9a1761189c9e3029288c8e4e2b1cbdd528eb97cb5e1fcf0fa652de",
+ "kernel": "cadence_kernel.wasm",
+ "kernel_sha256": "d938a3ff37097af7a672ac21ef5efd1931260dec6f20177ca9e7ff46aeb20c5d",
+ "sources": {
+  "world.py": "9d235cfddda18167f970f945cacc0cdae7f4a84121df84a60e7d4aa9c157c18c",
+  "drive.py": "13016da0f2703c9544a1fe1480876b68573bf68aa73827bddb5e7d96e5e52c4a",
+  "host.py": "c0df3f776e627e674a667229e1f42beb7090753985e6e2cf2459337c185cc4b3"
+ },
+ "map": {
+  "file": "street-map.npz",
+  "sha256": "6f0470e6158c5a5b3c9427e485b1f4d9c2b0c1fc5efec8f74e7b857abcfc0de6",
+  "bytes": 9585
+ },
+ "neurons": 36972,
+ "synapses": 40320,
+ "street": {
+  "plane": [
+   -16.0,
+   44.0,
+   -6.0,
+   8.0
+  ],
+  "cells": [
+   120,
+   28
+  ],
+  "hz": 10,
+  "vehicles": [
+   [
+    "van",
+    20.0,
+    26.0,
+    0.25,
+    2.1
+   ],
+   [
+    "car",
+    28.4,
+    32.6,
+    0.3,
+    2.0
+   ]
+  ],
+  "car": {
+   "y": 4.0,
+   "length": 4.3,
+   "width": 1.8,
+   "eyes": 0.7,
+   "view": 70.0
+  },
+  "pixels": 256,
+  "lane": [
+   2.2,
+   5.8
+  ],
+  "horizons": [
+   5,
+   10,
+   15,
+   20
+  ],
+  "units": 4,
+  "cadence": "0.106.1"
+ }
+}

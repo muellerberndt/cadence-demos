@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- The demo page's street (../web/crossing.js) beside the car's whole brain, at 1920x1080, for a
-     video. tools/film.py renders it frame by frame. -->
+<!-- The drive "crosses", zoomed in on the street (../web/street.js), beside the car's whole brain
+     (../web/brain.js), at 1920x1080, for a video. tools/film.py renders it frame by frame. -->
 <base href="../web/">
 <title>Behind the Van · video</title>
 <link rel="stylesheet" href="style.css">
@@ -15,7 +15,6 @@
 
   <section class="street" id="street-box" aria-label="The street from above">
     <svg id="street" preserveAspectRatio="xMidYMid slice"></svg>
-    <div class="caption" id="caption"></div>
   </section>
   <div class="say" id="say"></div>
 
@@ -25,14 +24,6 @@
   </header>
   <canvas id="brain" width="920" height="950"></canvas>
 
-  <div class="unused" aria-hidden="true">
-    <canvas id="eye-left" width="512" height="10"></canvas><canvas id="eye-right" width="512" height="10"></canvas>
-    <canvas id="timeline"></canvas><canvas id="map" width="960" height="224"></canvas>
-    <canvas id="imagine" width="640" height="260"></canvas><div id="chips"></div>
-    <span id="eye-note"></span><span id="map-note"></span><span id="imagine-note"></span>
-    <b id="kmh"></b><i id="brake"></i><span id="state"></span><button id="play" type="button"></button>
-  </div>
-
   <div class="end" id="end">
     <div class="mark">Cadence</div>
     <p class="line">Brains that keep a world model of what they cannot see, in real time, on a CPU.</p>
@@ -41,7 +32,6 @@
       the eyes' reading and the brake rule are written for the demo.</p>
   </div>
 </div>
-<script type="module" src="crossing.js"></script>
 <script type="module" src="../video/video.js"></script>
 </body>
 </html>

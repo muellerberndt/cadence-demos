@@ -1,21 +1,24 @@
-"""The claim of the Behind the Van page, played on the page itself in headless Chromium.
+"""The claim of the Behind the Van page, run on the page itself in headless Chromium.
 
     python crossing/tools/promise_test.py --out crossing/evidence/promise_test-<date>.json [--shots DIR]
 
-The claim (site.json): a car's Cadence brain keeps a child hidden behind a van on its map, imagines
-it stepping out and stops in time; with prediction off the car reaches the child. The page is
-served from web/ by itself, as the demos site serves it, and a scripted visitor checks:
+The claim (site.json): a car's Cadence brain, running in the visitor's browser, keeps a child
+hidden behind a van on its map, imagines it stepping out and stops in time; with prediction off
+the car reaches the child. The page is served with the demo's folder (web/ as the site serves it,
+data/ beside it for the comparison) and a scripted visitor checks:
 
-  1. the numbers site.json and help.html quote are the ones in evidence/record.json;
-  2. every data file the page loads is the one evidence/record.json names (SHA-256);
-  3. it plays: the crossing starts by itself and its moments move on;
-  4. hidden and braking: at the first moment the car brakes, the page shows the child hidden, the
-     map holding it, a future marked in the car's way, and the brake;
-  5. stops in time: in the crossing the car's speed on the page reaches 0 km/h with no contact;
-  6. prediction off: at its last moment the page shows the car reaching the child at the recorded
-     speed, and draws no imagined child;
-  7. a click on the drive's strip moves the page to that moment;
-  8. no console error, page error or failed request.
+  1. the numbers site.json and help.html quote are the ones in evidence/record.json, and every
+     file of the page's brain pack is the one its manifest names (SHA-256), the map the one the
+     recorder wrote;
+  2. the brain loads in the browser (cadence-net in Pyodide, with its compiled kernel) and the
+     crossing starts to play by itself;
+  3. every drive the brain makes in the browser is the recorded one, moment by moment and field
+     by field (data/<scene>.json, written by tools/record.py natively);
+  4. in the browser's crossing the car brakes while the child is hidden, stops short of it with no
+     contact, and the page says so at that moment; with prediction off it reaches the child at the
+     recorded speed;
+  5. the brain's time a moment in the browser, the median of each drive (reported);
+  6. no console error, page error or failed request.
 Writes one JSON record to --out.
 """
 from __future__ import annotations
@@ -27,6 +30,7 @@ import http.server
 import json
 import re
 import socketserver
+import statistics
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
@@ -35,7 +39,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parents[1]
 WEB = HERE / "web"
-SCENES = ("crosses", "stops-at-the-kerb", "walks-along", "without-prediction")
+SCENES = ("crosses", "stops at the kerb", "walks along", "without prediction")
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -44,10 +48,15 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 
 def serve() -> tuple[socketserver.TCPServer, int]:
-    handler = functools.partial(Quiet, directory=str(WEB))
-    server = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    handler = functools.partial(Quiet, directory=str(HERE))
+    server = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
+    server.daemon_threads = True
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server, server.server_address[1]
+
+
+def sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def numbers(record: dict) -> dict:
@@ -77,106 +86,106 @@ def numbers(record: dict) -> dict:
         "ms a moment": f"{round(crosses['ms a moment, median'])} ms",
     }
     found = {k: v in text for k, v in quoted.items()}
-    return {"quoted": quoted, "found": found,
-            "no contact in the crossing": crosses["contact"] is None,
-            "pass": all(found.values()) and crosses["contact"] is None and off["contact"] is not None}
+    return {"quoted": quoted, "found": found, "pass": all(found.values())}
 
 
-def hashes(record: dict) -> dict:
-    out = {}
-    for scene in SCENES:
-        name = f"{scene}.json"
-        sha = hashlib.sha256((WEB / "data" / name).read_bytes()).hexdigest()
-        out[name] = {"sha256": sha, "evidence names it": record.get("data", {}).get(name) == sha}
-    return {"files": out, "pass": all(v["evidence names it"] for v in out.values())}
+def pack(record: dict) -> dict:
+    """Every file of the brain pack against its manifest; the map against the recorder's."""
+    manifest = json.loads((WEB / "pack" / "manifest.json").read_text())
+    files = {manifest["wheel"]: manifest["wheel_sha256"], manifest["kernel"]: manifest["kernel_sha256"],
+             manifest["map"]["file"]: manifest["map"]["sha256"],
+             **{f"py/{n}": s for n, s in manifest["sources"].items()}}
+    ok = {name: sha(WEB / "pack" / name) == want for name, want in files.items()}
+    sources = {n: sha(HERE / "tools" / n) == s for n, s in manifest["sources"].items()}
+    recorded = record["data"]["street-map.npz"] == manifest["map"]["sha256"]
+    return {"files match the manifest": ok, "sources are the recorder's": sources,
+            "map is the recorder's": recorded, "cadence": manifest["cadence"],
+            "pass": all(ok.values()) and all(sources.values()) and recorded and manifest["cadence"] == record["cadence"]}
 
 
-READ = """() => {
-  const s = window.crossing, run = s.data[s.scene], m = run.moments[Math.floor(s.t)];
-  const ghosts = [...document.querySelectorAll('#street g[opacity]')].filter((g) => Number(g.getAttribute('opacity')) > 0 && g.querySelector('circle + circle')).length;
-  return { scene: s.scene, t: s.t, playing: s.playing, seen: m.seen, accel: m.accel, hit: Boolean(m.hit),
-    caption: document.getElementById('caption').textContent, kmh: document.getElementById('kmh').textContent,
-    mapNote: document.getElementById('map-note').textContent, state: document.getElementById('state').textContent,
-    chips: [...document.querySelectorAll('#chips span')].map((c) => [c.textContent, c.className]),
-    streetHit: document.getElementById('street-box').classList.contains('hit'), ghosts };
-}"""
+def readings(moments: list[dict], contact: dict | None) -> dict:
+    hz = 10
+    brakes = next((m for m in moments if m["accel"] < 0), None)
+    stop = next((m for m in moments[1:] if m["speed"] < 0.05), None)
+    return {"moments": len(moments),
+            "car begins to brake, s": brakes["t"] / hz if brakes else None,
+            "child hidden as it brakes": (not brakes["seen"]) if brakes else None,
+            "car stops at, m": round(stop["front"], 2) if stop else None,
+            "lowest speed, km/h": round(min(m["speed"] for m in moments) * 3.6, 1),
+            "contact": contact}
 
 
-def at(page, scene: str, t: float) -> dict:
-    page.evaluate(f"async () => {{ await window.crossing.choose('{scene}'); window.crossing.playing = false; window.crossing.t = {t}; }}")
-    page.wait_for_timeout(250)
-    return page.evaluate(READ)
+SAY = """(t) => { const s = window.crossing; s.playing = false; s.t = t; }"""
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--shots", type=Path)
+    ap.add_argument("--rate", type=float, default=50.0, help="moments a second the page plays at")
     args = ap.parse_args()
     record = json.loads((HERE / "evidence" / "record.json").read_text())
-    checks: dict = {"1 numbers": numbers(record), "2 data": hashes(record)}
-    problems: list[str] = []
+    checks: dict = {"1 numbers": numbers(record), "1 pack": pack(record)}
     server, port = serve()
-    try:
-        with sync_playwright() as p:
-            browser = p.chromium.launch()
-            page = browser.new_page(viewport={"width": 1512, "height": 860})
-            page.on("console", lambda m: problems.append(f"console {m.type}: {m.text}") if m.type == "error" else None)
-            page.on("pageerror", lambda e: problems.append(f"page error: {e}"))
-            page.on("requestfailed", lambda r: problems.append(f"failed request: {r.url}"))
-            page.goto(f"http://127.0.0.1:{port}/index.html")
-            page.wait_for_function("() => window.crossing && window.crossing.data.crosses && window.crossing.playing")
-            before = page.evaluate("() => window.crossing.t")
-            page.wait_for_timeout(1500)
-            after = page.evaluate("() => window.crossing.t")
-            checks["3 plays"] = {"moment before": round(before, 2), "after 1.5 s": round(after, 2),
-                                 "pass": after - before > 5}
-
-            moments = page.evaluate("() => window.crossing.data.crosses.moments.map((m) => [m.seen, m.accel, m.speed, Boolean(m.hit)])")
-            first = next(i for i, m in enumerate(moments) if m[1] < 0)
-            shown = at(page, "crosses", first)
-            if args.shots:
-                args.shots.mkdir(parents=True, exist_ok=True)
-                page.screenshot(path=str(args.shots / "hidden-braking.png"))
-            checks["4 hidden and braking"] = {
-                "moment": first, "seconds": first / 10, "shown": shown,
-                "pass": (not shown["seen"] and "hidden" in shown["caption"] and "brake" in shown["caption"]
-                         and "hidden" in shown["mapNote"] and any(c[1] == "way" for c in shown["chips"])
-                         and shown["ghosts"] > 0 and shown["state"].startswith("brakes"))}
-
-            stop = next(i for i, m in enumerate(moments) if i and m[2] < 0.05)
-            shown = at(page, "crosses", stop)
-            checks["5 stops in time"] = {
-                "moment": stop, "shown": shown, "contact in the recording": any(m[3] for m in moments),
-                "pass": shown["kmh"] == "0" and not any(m[3] for m in moments) and not shown["streetHit"]}
-
-            last = page.evaluate("async () => { const r = await (await fetch('data/without-prediction.json')).json(); return r.moments.length - 1; }")
-            shown = at(page, "without-prediction", last)
-            if args.shots:
-                page.screenshot(path=str(args.shots / "prediction-off.png"))
-            speed = round(record["scenes"]["without prediction"]["contact"]["speed_kmh"])
-            checks["6 prediction off"] = {
-                "moment": last, "shown": shown,
-                "pass": shown["hit"] and shown["streetHit"] and f"{speed} km/h" in shown["caption"] and shown["ghosts"] == 0}
-
-            at(page, "crosses", 0)
-            box = page.locator("#timeline").bounding_box()
-            page.mouse.click(box["x"] + box["width"] * 0.5, box["y"] + box["height"] / 2)
-            page.wait_for_timeout(150)
-            t = page.evaluate("() => window.crossing.t")
-            checks["7 timeline"] = {"clicked at": "the middle", "moment": round(t, 2), "pass": abs(t - 44.5) < 1.5}
-            browser.close()
-    finally:
-        server.shutdown()
-    checks["8 clean"] = {"problems": problems, "pass": not problems}
-    passed = all(c["pass"] for c in checks.values())
+    url = f"http://127.0.0.1:{port}/web/?rate={args.rate:g}"
+    errors: list[str] = []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True, args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"])
+        page = browser.new_page(viewport={"width": 1512, "height": 860})
+        page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("requestfailed", lambda r: errors.append("failed " + r.url))
+        page.goto(url, wait_until="load")
+        page.wait_for_function("() => window.crossing && (window.crossing.loaded || window.crossing.error)", timeout=180_000)
+        info = page.evaluate("() => ({ loaded: window.crossing.loaded, error: window.crossing.error, startup_ms: window.crossing.startup_ms, compiled: window.crossing.compiled })")
+        page.wait_for_function("() => window.crossing.moments.length > 3 && window.crossing.t > 1", timeout=60_000)
+        checks["2 loads and plays"] = {**info, "pass": bool(info["loaded"] and info["compiled"])}
+        drives, same, live = {}, {}, {}
+        for scene in SCENES:
+            page.click(f'[data-scene="{scene}"]')
+            page.wait_for_function(f"() => window.crossing.drives[{json.dumps(scene)}]", timeout=300_000)
+            got = page.evaluate(f"() => window.crossing.drives[{json.dumps(scene)}]")
+            moments = [json.loads(m) for m in got["moments"]]
+            data = json.loads((HERE / "data" / f"{scene.replace(' ', '-')}.json").read_text())
+            first = next((k for k, (a, b) in enumerate(zip(moments, data["moments"])) if a != b), None)
+            same[scene] = {"moments": len(moments), "recorded": len(data["moments"]),
+                           "first moment that differs": first,
+                           "contact as recorded": got["contact"] == data["contact"],
+                           "pass": first is None and len(moments) == len(data["moments"]) and got["contact"] == data["contact"]}
+            live[scene] = readings(moments, got["contact"])
+            drives[scene] = {"ms a moment, median": round(statistics.median(got["ms"]), 1),
+                             "ms a moment, 90 in 100 within": round(sorted(got["ms"])[int(0.9 * len(got["ms"]))], 1)}
+        checks["3 the browser's drives are the recorded ones"] = {**same, "pass": all(v["pass"] for v in same.values())}
+        # the crossing at its first braking moment, on the page
+        page.click('[data-scene="crosses"]')
+        page.wait_for_function("() => window.crossing.done", timeout=300_000)
+        brake_t = int(live["crosses"]["car begins to brake, s"] * 10)
+        page.evaluate(SAY, brake_t)
+        page.wait_for_timeout(400)
+        said = page.evaluate("() => document.getElementById('say').textContent")
+        if args.shots:
+            args.shots.mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=str(args.shots / "hidden-braking.png"))
+        c, off = live["crosses"], live["without prediction"]
+        rec_off = record["scenes"]["without prediction"]["contact"]
+        checks["4 brakes for the hidden child, stops; prediction off reaches it"] = {
+            "crosses": c, "without prediction": off, "the page at the first braking moment": said,
+            "pass": bool(c["child hidden as it brakes"] and c["contact"] is None and c["car stops at, m"] is not None
+                         and "imagines" in said and "brakes" in said
+                         and off["contact"] is not None and off["contact"]["speed_kmh"] == rec_off["speed_kmh"])}
+        checks["5 the brain's time in the browser"] = {**drives, "pass": True}
+        browser.close()
+    server.shutdown()
+    checks["6 no errors"] = {"errors": errors[:10], "pass": not errors}
     out = {"page": "crossing", "when": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-           "browser": "Playwright Chromium (headless)", "checks": checks, "pass": passed}
+           "browser": "Playwright Chromium (headless)", "url": "/web/?rate=" + f"{args.rate:g}",
+           "checks": checks, "pass": all(v["pass"] for v in checks.values())}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=1))
-    for name, c in checks.items():
-        print(("pass " if c["pass"] else "FAIL ") + name)
-    return 0 if passed else 1
+    for name, value in checks.items():
+        print(("ok   " if value["pass"] else "FAIL ") + name)
+    print("PASS" if out["pass"] else "FAIL")
+    return 0 if out["pass"] else 1
 
 
 if __name__ == "__main__":
