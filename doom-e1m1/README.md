@@ -11,7 +11,7 @@ limits.
 | Test games that reach the exit (64 fresh seeds) | 55 of 64 | `evidence/gate.json` |
 | The same with bursts of random moves | 54 of 64 | `evidence/gate.json` |
 | The game on the page | exit after 792 decisions, 10 kills, health never below 90 | `evidence/run.json` |
-| The page's own check | promise holds | `evidence/promise_test-20261204.json` |
+| The page's own check | promise holds | `evidence/promise_test-20261206.json` |
 
 ## Files
 
@@ -26,5 +26,5 @@ python doom-e1m1/tools/promise_test.py --out doom-e1m1/evidence/promise_test-<da
 python tools/check_explain.py doom-e1m1
 ```
 
-The game is Freedoom (BSD licence) in ViZDoom; the video replays the brain's commands at 1280x960
+The game is Freedoom (BSD licence) in ViZDoom; the video replays the brain's commands at 1920x1080
 and arrives at the same pose as the recorded game at every decision.

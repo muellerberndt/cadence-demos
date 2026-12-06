@@ -1,7 +1,7 @@
 """Pack one recorded Freedoom E1M1 run for the page.
 
     python doom-e1m1/tools/pack.py --run RUN.npz --video RUN.mp4 --gate-clean G1.json --gate-noise G2.json \
-        --brain-key runs/e1m1-104/f5-b0/brain-pass3.npz
+        --brain-key runs/e1m1-104/f5-b0/brain-pass3.npz --resolution 1920x1080
 
 ``RUN.npz`` is a run kept decision by decision (the commands sent, the body's pose and vitals, what
 the brain read, its answers and the settled activity of every neuron outside its sensory region,
@@ -80,6 +80,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--gate-clean", type=Path, required=True)
     ap.add_argument("--gate-noise", type=Path, required=True)
     ap.add_argument("--brain-key", required=True, help="the brain's name in the gate files")
+    ap.add_argument("--resolution", required=True, help="the resolution the video replays the commands at, as WIDTHxHEIGHT")
     args = ap.parse_args(argv)
     z = np.load(args.run, allow_pickle=False)
     meta = json.loads(str(z["meta"]))
@@ -138,7 +139,7 @@ def main(argv: list[str] | None = None) -> int:
     }, indent=1))
     (evidence / "run.json").write_text(json.dumps({
         "what": "the run on the page: the frozen brain on seed {}, kept decision by decision, and its "
-                "commands replayed at 1280x960 with the game's pose equal at every decision".format(meta["seed"]),
+                "commands replayed at {} with the game's pose equal at every decision".format(meta["seed"], args.resolution),
         "seed": meta["seed"], "outcome": meta["outcome"], "decisions": n,
         "final": {"health": float(z["vitals"][-1, 0]), "ammunition": float(z["vitals"][-1, 2]),
                   "kills": float(z["vitals"][-1, 3])},

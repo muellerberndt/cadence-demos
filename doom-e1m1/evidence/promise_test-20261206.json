@@ -1,6 +1,6 @@
 {
  "page": "doom-e1m1",
- "when": "2026-12-04T15:57:42+00:00",
+ "when": "2026-12-06T04:45:01+00:00",
  "browser": "Playwright Chromium (headless)",
  "checks": {
   "1 numbers": {
@@ -12,7 +12,7 @@
    "pass": true
   },
   "2 plays": {
-   "video_sha256": "558c597e3f347585f6672131b7cb7f7baed1bf6c3c7a56b529163e65af9cd3b5",
+   "video_sha256": "2c83f3e8ed0f5b17836f7c7dc0f0f3eee8c229cf03eb6b614b9e5f1f63dce6b1",
    "evidence names it": true,
    "decision before": 0,
    "after 2.5 s of play": 43,
@@ -110,7 +110,7 @@
   },
   "4 the timeline seeks": {
    "aimed at": 593,
-   "decision shown": 592,
+   "decision shown": 593,
    "pass": true
   },
   "5 the exit": {

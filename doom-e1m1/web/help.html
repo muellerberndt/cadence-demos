@@ -18,7 +18,7 @@
 
     <h2 id="see">What you see</h2>
     <ul>
-      <li><b>The game</b> (left): one whole game of the level, played by the frozen brain. The brain saw the game at 160x120 pixels; the video sends the same commands to the game again at 1280x960 and arrives at the same place at every decision.</li>
+      <li><b>The game</b> (left): one whole game of the level, played by the frozen brain. The brain saw the game at 160x120 pixels; the video sends the same commands to the game again at 1920x1080 and arrives at the same place at every decision. The video is wider than what the brain saw (16:9 against 4:3), so it shows a little more on each side.</li>
       <li><b>The line under the game</b>: the decision on screen (17.5 a second of game time), the body's health, its ammunition and its kills.</li>
       <li><b>The timeline</b>: the whole game from left to right. Green is health, amber is ammunition, a white tick is a kill, and shaded stretches are the moments the brain was fighting. The line marks the decision on screen.</li>
       <li><b>The brain</b> (right): every square is one neuron, its brightness the neuron's activity after the brain settled at this decision. Six cortices in three pathways (walking, doors, fighting), the association region where they meet, the working memory, and the motor region. The motor rows are the brain's answers, one row a slot, with the answer framed in white.</li>
@@ -52,7 +52,7 @@
       <tr><td>This game: lowest health, health at the exit</td><td class="n">90, 91</td></tr>
       <tr><td>This game: ammunition left at the exit</td><td class="n">24</td></tr>
     </tbody></table>
-    <p class="note">The test games: <code>evidence/gate.json</code>. This game: <code>evidence/run.json</code>, with the SHA-256 of the brain, the eye and the video. The page's own check: <code>evidence/promise_test-20261204.json</code>.</p>
+    <p class="note">The test games: <code>evidence/gate.json</code>. This game: <code>evidence/run.json</code>, with the SHA-256 of the brain, the eye and the video. The page's own check: <code>evidence/promise_test-20261206.json</code>.</p>
 
     <h2 id="limits">Limits</h2>
     <ul>
@@ -60,7 +60,7 @@
       <li>The game on the page was chosen: it is the exit with the most health among the 64 test games. Of the 64, 9 end without the exit: 7 by dying, 2 standing until the limit of 2,000 decisions.</li>
       <li>The eye is a separately trained vision network, a conventional one; the Cadence brain reads what it reports.</li>
       <li>The brain learned from a teacher that knows the level's map and the game's true positions; it learned nothing from rewards. It plays this one level, with the pistol and its fists.</li>
-      <li>The brain decides every two game frames. The video replays its commands at a higher resolution than the brain saw.</li>
+      <li>The brain decides every two game frames. The video replays its commands at a higher resolution and a wider view than the brain saw.</li>
     </ul>
 
     <footer>Recorded with Cadence 0.106.0 in ViZDoom. <a href="https://github.com/muellerberndt/cadence-demos/tree/main/doom-e1m1" target="_blank" rel="noopener">The demo on GitHub</a> · <a href="https://github.com/muellerberndt/cadence" target="_blank" rel="noopener">Cadence on GitHub</a></footer>
