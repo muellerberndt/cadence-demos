@@ -95,12 +95,13 @@ settled state behind every action, and Eyes shows the whole brain settling for o
 
 ## The demos
 
-Every demo runs on `cadence-net` 0.95.2, except Out of Sight (0.99.0) and Parrot (0.101.0). Each says on its page what it
+Every demo runs on `cadence-net` 0.95.2, except Out of Sight (0.99.0), Parrot (0.101.0) and Behind the Van (0.106.1, recorded). Each says on its page what it
 shows about Cadence and why that matters, explains every part of itself under a small question
 mark, and has a help page; [shared/STANDARD.md](shared/STANDARD.md) states the standard they share.
 
 | Demo | What it shows | Runs on |
 | --- | --- | --- |
+| [Behind the Van](crossing/) · [live](https://cadence.floatingpragma.ai/demos/crossing) | **A map that imagines what it cannot see.** Behind the van the brain's map carries the hidden child on, as it learned people walk, and imagines it in the car's way: the car brakes 1.8 seconds before the child steps out. With prediction off it reaches the child at 24 km/h. | The library's map of things with learned physics (`cadence.space.map.Map`), recorded in Python; the page plays the recording |
 | [Tron](tron/) · [live](https://cadence.floatingpragma.ai/demos/tron) | **Strong play, settled in real time.** A deep Cadence brain sees the whole arena and settles on every move in your browser, in real time. Alone it beat a bot that looks one move ahead in 102 of 128 games; a look-ahead over the rules checks its moves. | `Brain.compose`, flat (256) and deep (256-128-32); in the browser, the released library itself, in Pyodide |
 | [Connect Four](connect-four/) · [live](https://cadence.floatingpragma.ai/demos/connect-four) | **Brains that excel at games.** The brain settles on each move and judges the game; a search over the rules checks the move. Moving first against a perfect player, beaten only by flawless play, the pair won 363 of 400 games. Teach it a better column and it learns. | A deep `Brain.compose` (1024, 1024) with a verdict slot; in the browser, the released library itself, in Pyodide |
 | [Atari Arcade](atari-arcade/) · [live](https://cadence.floatingpragma.ai/demos/atari-arcade) | **Learns during its life, from a teacher.** A newborn brain learns each game in your browser: it watches a teacher for about a minute, then takes the controls and plays in real time, the game never waiting for it. In Freeway it beats its teacher; in Atlantis it ties. | `Brain.compose` (System 1); in the browser, the released library itself, in Pyodide |
@@ -130,6 +131,24 @@ bundle names the pack's address in the host page's `<head>`:
 Without the tag a page uses `pack/` beside itself. The pack must be served
 as files, not answered by a single-page app's fallback page. Pyodide and NumPy load from
 jsDelivr on the first visit.
+
+## [Behind the Van](crossing/): a map that imagines what it cannot see
+
+[Open it on the site](https://cadence.floatingpragma.ai/demos/crossing).
+
+A car drives down a street at 30 km/h; a child walks towards the road and vanishes behind a parked
+van. The car's brain keeps the child on its map of the street (the library's map of things with
+learned physics), carries it on as it learned people walk, and imagines the next two seconds; a
+rule written for the demo brakes the car when an imagined child stands in its way. The page plays
+four recorded drives with the brain's eyes, map and imagined futures at every moment; one of them
+is the same crossing with prediction off, where the car reaches the child.
+
+```sh
+python3 -m http.server 8000 --directory crossing/web   # open http://localhost:8000/
+```
+
+See the [Behind the Van README](crossing/README.md) for what is Cadence and what is written for the
+demo, the recorder and the checks.
 
 ## [Tron](tron/): light cycles against a brain that sees the whole field
 

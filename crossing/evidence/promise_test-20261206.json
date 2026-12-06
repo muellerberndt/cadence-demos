@@ -1,0 +1,179 @@
+{
+ "page": "crossing",
+ "when": "2026-12-06T05:54:15+00:00",
+ "browser": "Playwright Chromium (headless)",
+ "checks": {
+  "1 numbers": {
+   "quoted": {
+    "brake, s": "2.5 s",
+    "in the lane, s": "4.3 s",
+    "brakes ahead of the child, s": "1.8 seconds",
+    "stops at, m": "21.45 m",
+    "map's error hidden, m": "0.19 m",
+    "prediction off brakes, s": "4.4 s",
+    "prediction off contact, km/h": "24.2 km/h",
+    "prediction off contact, rounded": "24 km/h",
+    "kerb lowest, km/h": "10.6 km/h",
+    "along lowest, km/h": "30 km/h",
+    "check median physics, m": "0.36 m",
+    "check 90%, m": "3.86 m",
+    "check median plain, m": "2.87 m",
+    "watched, lessons": "60, 8131",
+    "ms a moment": "79 ms"
+   },
+   "found": {
+    "brake, s": true,
+    "in the lane, s": true,
+    "brakes ahead of the child, s": true,
+    "stops at, m": true,
+    "map's error hidden, m": true,
+    "prediction off brakes, s": true,
+    "prediction off contact, km/h": true,
+    "prediction off contact, rounded": true,
+    "kerb lowest, km/h": true,
+    "along lowest, km/h": true,
+    "check median physics, m": true,
+    "check 90%, m": true,
+    "check median plain, m": true,
+    "watched, lessons": true,
+    "ms a moment": true
+   },
+   "no contact in the crossing": true,
+   "pass": true
+  },
+  "2 data": {
+   "files": {
+    "crosses.json": {
+     "sha256": "6db2fc4b6ad816dd05fd6091830bf608f3f7d6403a7a5bc20782d268832316aa",
+     "evidence names it": true
+    },
+    "stops-at-the-kerb.json": {
+     "sha256": "192a5b3a856211df4815836c099918aa3fb4243bf2bec7365e2664de8b842534",
+     "evidence names it": true
+    },
+    "walks-along.json": {
+     "sha256": "799156983e766262185698d24c25a170cbec8aeb37513ab5fc5f89a5c3640707",
+     "evidence names it": true
+    },
+    "without-prediction.json": {
+     "sha256": "ccb01f3750fd5857e82e26c4a234096a88f48603cc1405cdfdfb4e8248f22117",
+     "evidence names it": true
+    }
+   },
+   "pass": true
+  },
+  "3 plays": {
+   "moment before": 0.54,
+   "after 1.5 s": 15.7,
+   "pass": true
+  },
+  "4 hidden and braking": {
+   "moment": 25,
+   "seconds": 2.5,
+   "shown": {
+    "scene": "crosses",
+    "t": 25,
+    "playing": false,
+    "seen": false,
+    "accel": -3,
+    "hit": false,
+    "caption": "The child is hidden. The brain imagines it in the car's way in 2 s: brake.",
+    "kmh": "30",
+    "mapNote": "hidden: carried on as people move",
+    "state": "brakes: it imagines the child in its way in 2 s",
+    "chips": [
+     [
+      "+0.5 s \u2713",
+      "clear"
+     ],
+     [
+      "+1 s \u2713",
+      "clear"
+     ],
+     [
+      "+1.5 s \u2713",
+      "clear"
+     ],
+     [
+      "+2 s \u2715",
+      "way"
+     ]
+    ],
+    "streetHit": false,
+    "ghosts": 4
+   },
+   "pass": true
+  },
+  "5 stops in time": {
+   "moment": 55,
+   "shown": {
+    "scene": "crosses",
+    "t": 55,
+    "playing": false,
+    "seen": true,
+    "accel": 1.5,
+    "hit": false,
+    "caption": "The way is clear: the car drives on.",
+    "kmh": "0",
+    "mapNote": "the child, from the eyes",
+    "state": "drives on: the way is clear",
+    "chips": [
+     [
+      "+0.5 s \u2713",
+      "clear"
+     ],
+     [
+      "+1 s \u2713",
+      "clear"
+     ],
+     [
+      "+1.5 s \u2713",
+      "clear"
+     ],
+     [
+      "+2 s \u2713",
+      "clear"
+     ]
+    ],
+    "streetHit": false,
+    "ghosts": 4
+   },
+   "contact in the recording": false,
+   "pass": true
+  },
+  "6 prediction off": {
+   "moment": 46,
+   "shown": {
+    "scene": "without-prediction",
+    "t": 46,
+    "playing": false,
+    "seen": false,
+    "accel": -8,
+    "hit": true,
+    "caption": "Too late: the car reaches the child at 24 km/h.",
+    "kmh": "24",
+    "mapNote": "hidden: held where it vanished",
+    "state": "reaches the child at 24 km/h",
+    "chips": [
+     [
+      "off \u00b7 the map as it is: blocked",
+      "wide way"
+     ]
+    ],
+    "streetHit": true,
+    "ghosts": 0
+   },
+   "pass": true
+  },
+  "7 timeline": {
+   "clicked at": "the middle",
+   "moment": 44.5,
+   "pass": true
+  },
+  "8 clean": {
+   "problems": [],
+   "pass": true
+  }
+ },
+ "pass": true
+}

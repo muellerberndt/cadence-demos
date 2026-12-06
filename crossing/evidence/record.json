@@ -1,0 +1,89 @@
+{
+ "cadence": "0.106.1",
+ "python": "3.13.7",
+ "machine": "arm64",
+ "seed": 0,
+ "watched": 60,
+ "physics": {
+  "rest": 0.0116,
+  "leave": 0.0097,
+  "ahead": 0.6026,
+  "aside": 0.5324,
+  "speed": 0.1606,
+  "lessons": 8131
+ },
+ "scenes": {
+  "crosses": {
+   "moments": 90,
+   "first seen": 0.0,
+   "hidden moments": 31,
+   "child seen in the lane, s": 4.3,
+   "car begins to brake, s": 2.5,
+   "car stops at, m": 21.45,
+   "lowest speed, km/h": 0.0,
+   "contact": null,
+   "map's error while hidden, mean m": 0.186,
+   "ms a moment, median": 79.31
+  },
+  "stops at the kerb": {
+   "moments": 90,
+   "first seen": 0.0,
+   "hidden moments": 69,
+   "child seen in the lane, s": null,
+   "car begins to brake, s": 2.5,
+   "car stops at, m": null,
+   "lowest speed, km/h": 10.6,
+   "contact": null,
+   "map's error while hidden, mean m": 0.937,
+   "ms a moment, median": 92.04
+  },
+  "walks along": {
+   "moments": 90,
+   "first seen": 0.0,
+   "hidden moments": 62,
+   "child seen in the lane, s": null,
+   "car begins to brake, s": null,
+   "car stops at, m": null,
+   "lowest speed, km/h": 30.0,
+   "contact": null,
+   "map's error while hidden, mean m": 0.144,
+   "ms a moment, median": 91.13
+  },
+  "without prediction": {
+   "moments": 47,
+   "first seen": 0.0,
+   "hidden moments": 23,
+   "child seen in the lane, s": 4.3,
+   "car begins to brake, s": 4.4,
+   "car stops at, m": null,
+   "lowest speed, km/h": 24.2,
+   "contact": {
+    "t": 46,
+    "speed_kmh": 24.2
+   },
+   "map's error while hidden, mean m": 1.544,
+   "ms a moment, median": 4.03
+  }
+ },
+ "data": {
+  "crosses.json": "6db2fc4b6ad816dd05fd6091830bf608f3f7d6403a7a5bc20782d268832316aa",
+  "stops-at-the-kerb.json": "192a5b3a856211df4815836c099918aa3fb4243bf2bec7365e2664de8b842534",
+  "walks-along.json": "799156983e766262185698d24c25a170cbec8aeb37513ab5fc5f89a5c3640707",
+  "without-prediction.json": "ccb01f3750fd5857e82e26c4a234096a88f48603cc1405cdfdfb4e8248f22117"
+ },
+ "when": "2026-12-06T12:52:49+0700",
+ "check": {
+  "map with physics": {
+   "hidden moments": 1507,
+   "mean m": 1.126,
+   "median m": 0.363,
+   "90% within m": 3.864
+  },
+  "map": {
+   "hidden moments": 1702,
+   "mean m": 3.182,
+   "median m": 2.869,
+   "90% within m": 6.361
+  }
+ }
+}
