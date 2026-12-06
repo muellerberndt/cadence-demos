@@ -45,10 +45,20 @@ and the limits.
 - `web/`: the page (`index.html`, `crossing.js`, `style.css`; the shared explanation files are
   copies made by `tools/sync_shared.py` at the repository's root) and its data.
 - `card/crossing.jpg`: the site's card.
+- `tools/trace.py`: the drive "crosses" again with the map's trace on, beside the same drive
+  without it; checks that both carry the same potentials at every moment and match
+  `web/data/crosses.json`, and writes `video/data/crosses-brain.json`: every settle of the map's
+  eight regions (36,972 neurons, 40,320 synapses), sweep by sweep.
+- `video/`: a 1920x1080 page for a video: the demo page's street, zoomed in on the crossing,
+  beside the whole brain. A neuron's light is its activity in the settle, a synapse's light the
+  activity of its presynaptic neuron; the imagined maps are the drive's own forecasts.
+  `tools/film.py` renders it frame by frame to an MP4 (H.264, 30 frames a second).
 
 ```sh
 PYTHONPATH=<cadence>/src python crossing/tools/record.py
 python crossing/tools/promise_test.py --out crossing/evidence/promise_test-<date>.json
 python tools/check_explain.py crossing
 python3 -m http.server 8000 --directory crossing/web   # open http://localhost:8000/
+PYTHONPATH=<cadence>/src python crossing/tools/trace.py
+python crossing/tools/film.py --scale 2 --out behind-the-van.mp4
 ```

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The demo page's street (../web/crossing.js) beside the car's whole brain, at 1920x1080, for a
+     video. tools/film.py renders it frame by frame. -->
+<base href="../web/">
+<title>Behind the Van · video</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../video/video.css">
+</head>
+<body class="film">
+<div class="stage">
+  <h1 class="title">A world model in real time</h1>
+
+  <section class="street" id="street-box" aria-label="The street from above">
+    <svg id="street" preserveAspectRatio="xMidYMid slice"></svg>
+    <div class="caption" id="caption"></div>
+  </section>
+  <div class="say" id="say"></div>
+
+  <header class="brain-title">
+    <h2>The car's Cadence brain</h2>
+    <p id="brain-sub"></p>
+  </header>
+  <canvas id="brain" width="920" height="950"></canvas>
+
+  <div class="unused" aria-hidden="true">
+    <canvas id="eye-left" width="512" height="10"></canvas><canvas id="eye-right" width="512" height="10"></canvas>
+    <canvas id="timeline"></canvas><canvas id="map" width="960" height="224"></canvas>
+    <canvas id="imagine" width="640" height="260"></canvas><div id="chips"></div>
+    <span id="eye-note"></span><span id="map-note"></span><span id="imagine-note"></span>
+    <b id="kmh"></b><i id="brake"></i><span id="state"></span><button id="play" type="button"></button>
+  </div>
+
+  <div class="end" id="end">
+    <div class="mark">Cadence</div>
+    <p class="line">Brains that keep a world model of what they cannot see, in real time, on a CPU.</p>
+    <p class="url">cadence.floatingpragma.ai</p>
+    <p class="fine">Recorded with cadence-net 0.106.1. The map, how it learned people move and what it imagines are Cadence;
+      the eyes' reading and the brake rule are written for the demo.</p>
+  </div>
+</div>
+<script type="module" src="crossing.js"></script>
+<script type="module" src="../video/video.js"></script>
+</body>
+</html>

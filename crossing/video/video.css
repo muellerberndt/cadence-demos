@@ -1,0 +1,27 @@
+/* The video's frame: 1920x1080, the street on the left, the brain on the right. */
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #081013; }
+.stage { position: relative; width: 1920px; height: 1080px; overflow: hidden;
+  background: radial-gradient(ellipse 60% 70% at 74% 48%, #0e1a2c 0%, #081013 70%); }
+
+.film .title { position: absolute; left: 44px; top: 44px; margin: 0; font-size: 44px; line-height: 1.1; font-weight: 600; color: var(--text); letter-spacing: 0; }
+
+.film .street { position: absolute; left: 40px; top: 134px; width: 890px; height: 700px; aspect-ratio: auto; border-radius: 10px; }
+.film #caption { display: none; }
+.say { position: absolute; left: 44px; top: 868px; width: 880px; font-size: 30px; line-height: 1.4; color: var(--text); }
+.say .held { color: var(--memory); }
+.say .imagine { color: #c3a9e8; }
+.say .red { color: var(--danger); }
+.say .calm { color: var(--signal); }
+
+.brain-title { position: absolute; left: 996px; top: 44px; width: 880px; }
+.brain-title h2 { font-size: 15px; margin: 0; color: var(--dim); letter-spacing: .14em; }
+.brain-title p { margin: 8px 0 0; font-size: 19px; color: var(--text); }
+#brain { position: absolute; left: 980px; top: 112px; width: 920px; height: 950px; }
+.film .unused { display: none; }
+
+.end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse 60% 60% at 50% 45%, #10202a 0%, #070d10 75%); opacity: 0; text-align: center; }
+.end .mark { font-size: 92px; font-weight: 600; color: var(--signal); letter-spacing: .02em; text-shadow: 0 0 40px rgba(73, 221, 228, .35); }
+.end .line { font-size: 30px; color: var(--text); margin: 18px 0 0; max-width: 1200px; line-height: 1.4; }
+.end .url { font-size: 26px; color: var(--dim); margin: 26px 0 0; }
+.end .fine { position: absolute; bottom: 44px; font-size: 15px; color: #5f7a81; max-width: 1300px; line-height: 1.5; }
