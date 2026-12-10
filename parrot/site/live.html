@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cadence Parrot live preview</title>
+<meta name="description" content="A live preview of a deep Cadence brain with camera, microphone, recall and two motor slots, running in your browser.">
+<meta name="cadence-pack" content="pack-live/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="live.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+</head>
+<body>
+<div class="app">
+  <section class="stage" id="stage">
+    <canvas id="scene" aria-label="An African Grey parrot on a perch, facing you. Its head turns to you or to the thing you hold up."></canvas>
+    <header class="topbar">
+      <div class="title">
+        <h1>Parrot live preview</h1>
+        <p>Hold something up, speak and watch the brain respond.</p>
+      </div>
+      <div class="tools">
+        <button class="sound off" id="sound" type="button" hidden title="Turn the sound on and play one of its calls">🔇 Sound is off · click to turn it on</button>
+        <div class="status" id="status" role="status"><span class="dot"></span><span id="status-text">Loading</span></div>
+      </div>
+    </header>
+    <p class="coach" id="coach" role="status" aria-live="polite"></p>
+    <div class="bubble" id="bubble" hidden aria-live="polite"></div>
+    <div class="accepted" id="accepted" hidden aria-hidden="true"><span>Pistachio accepted!</span></div>
+    <div class="questions" id="questions" role="group" aria-label="Ask it a question">
+      <span class="lbl">Ask</span>
+    </div>
+    <div class="cambox" id="cambox">
+      <div class="video-wrap">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <p class="cam-off" id="cam-off">The camera is off.</p>
+      </div>
+      <div class="cam-foot">
+        <span class="tag" id="eye-kind">eye: off</span>
+        <div class="percept" id="percept" hidden><span class="swatch" id="swatch"></span><div class="bars" id="bars"></div></div>
+        <span class="ear" title="what its ear hears"><i id="ear-level"></i></span>
+      </div>
+    </div>
+    <div class="brainbox" id="brainbox">
+      <div class="bb-head"><b>Its brain, live</b><span id="bb-note">every neuron and a sample of its synapses, as they settle each moment</span><button type="button" id="brain-hide" title="Hide its brain">Hide</button></div>
+      <canvas id="cortex" aria-label="The parrot's whole brain seen from the side: its senses, two cortical regions, the association region, the prefrontal region with its working memory, the recall memory and the motor region, lit by their activity as they settle"></canvas>
+    </div>
+    <button class="brain-show" id="brain-show" type="button" hidden>Show its brain</button>
+    <button class="nut" id="pistachio" type="button" disabled aria-label="Give it a pistachio">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="34" rx="19" ry="24" fill="#d8c39a"/><path d="M32 10c-9 8-11 32 0 48 11-16 9-40 0-48z" fill="#9fbf5a"/><path d="M32 14c-5 9-6 28 0 40" stroke="#6f8f35" stroke-width="2" fill="none"/></svg>
+      <span>Pistachio</span><small id="nuts">0</small>
+    </button>
+  </section>
+
+</div>
+
+<div class="start" id="start" role="dialog" aria-modal="true" aria-labelledby="start-title">
+  <div class="sheet">
+    <h2 id="start-title">Parrot live preview</h2>
+    <p>The parrot's <a href="https://github.com/muellerberndt/cadence" target="_blank" rel="noopener">Cadence</a> brain runs in this page. Camera readings and sound memories stay in this tab with the local eye.</p>
+    <ol class="how">
+      <li>Hold something up to the camera and say a short phrase. The ear can keep the sound for this visit.</li>
+      <li>Try the recorded questions. Replies to new objects and phrases can be wrong.</li>
+      <li>Give a correct reply a <b>pistachio</b> while the button is active.</li>
+    </ol>
+    <fieldset class="eye-choice">
+      <legend>Its eye for shapes and surfaces</legend>
+      <label><input type="radio" name="eye" value="local" checked> <span><b>Local.</b> It sees each thing's colour, size and place, computed in this page.</span></label>
+      <label id="proxy-choice" hidden><input type="radio" name="eye" value="proxy"> <span><b>Judged.</b> The local proxy sends a small cropped photo to OpenAI's Decisions API for shape and surface ratings. At most one crop goes out every four seconds, up to 150 per visit.</span></label>
+    </fieldset>
+    <p class="start-error" id="start-error" role="alert" hidden></p>
+    <button class="go" id="go" type="button" disabled>Loading the brain…</button>
+    <p class="small">Use Chrome or Edge on a laptop or desktop.</p>
+  </div>
+</div>
+<script type="module" src="live.js"></script>
+</body>
+</html>

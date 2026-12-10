@@ -47,6 +47,7 @@ the page's own code (`site/scene.js`, `site/pistachio.js`); they have no model f
 | `site/vendor/three/three.module.min.js` and `site/vendor/three/jsm/` (`OrbitControls.js`, `GLTFLoader.js`, `RGBELoader.js`, `BufferGeometryUtils.js`) | [three.js](https://github.com/mrdoob/three.js) r160 | the three.js authors | MIT (`site/vendor/three/LICENSE`) |
 | `site/pack/cadence_net-0.101.0-py3-none-any.whl` | [Cadence](https://github.com/muellerberndt/cadence) 0.101.0, the release on PyPI | Bernhard Mueller | GPL-3.0 (the licence text is inside the wheel) |
 | `site/pack/py/parrotbrain/meaning/`, `parrot/`, `words/` | [Cadence](https://github.com/muellerberndt/cadence), its branches `lane-0100-meaning` and `lane-0100-parrot` | Bernhard Mueller | GPL-3.0 |
+| `site/pack-live/cadence_net-*.whl` | [Cadence](https://github.com/muellerberndt/cadence) at the commit `site/pack-live/manifest.json` names (`wheel_source`), built unchanged but for its version, which marks it a development build | Bernhard Mueller | GPL-3.0 (the licence text is inside the wheel) |
 
 ## Generated for this page
 
@@ -71,6 +72,18 @@ is attached; ElevenLabs' terms apply to the output.
 
 Only takes and renderings that Whisper reads as their text are in the folder.
 
+### Test images of the live page's eye
+
+Downscaled copies, in `site/tests/fixtures/vision/`, from which `site/tests/vision_check.py` composes
+its fake webcam. `SOURCES.md` there holds the same list.
+
+| File | Source | Author | Licence |
+| --- | --- | --- | --- |
+| `portrait_nasa_hopkins.jpg` | [Mike Hopkins official portrait 2020 (cropped).jpg](https://commons.wikimedia.org/wiki/File:Mike_Hopkins_official_portrait_2020_(cropped).jpg) | NASA / Norah Moran | Public domain (a work of NASA) |
+| `apple_evan_amos.jpg` | [Honeycrisp-Apple.jpg](https://commons.wikimedia.org/wiki/File:Honeycrisp-Apple.jpg) | Evan-Amos | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `plantain_evan_amos.jpg` | [Plantain-Yellow.jpg](https://commons.wikimedia.org/wiki/File:Plantain-Yellow.jpg) | Evan-Amos | Public domain (released by the author) |
+| `leaf_on_palm_makagonova.jpg` | [Red Maple Leaf Palm (Unsplash).jpg](https://commons.wikimedia.org/wiki/File:Red_Maple_Leaf_Palm_(Unsplash).jpg) | Ksenia Makagonova | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
 ## The page's own work
 
 The page's code, the trained brain (`site/pack/trained/`), the hosts (`site/pack/py/`), the test
@@ -87,3 +100,5 @@ repository's `shared/`) are this repository's own.
 | [NumPy](https://numpy.org), as Pyodide's package | jsDelivr | the NumPy developers | BSD-3-Clause |
 | IBM Plex Sans, IBM Plex Mono | Google Fonts | IBM Corp. | SIL Open Font License 1.1 |
 | Sora | Google Fonts | The Sora Project Authors | SIL Open Font License 1.1 |
+| [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) 0.10.35, the live page's eye (`site/vision.js`) | jsDelivr | Google LLC | Apache-2.0 |
+| MediaPipe's BlazeFace short-range face detector, EfficientDet-Lite0 object detector and hand landmarker models | Google's MediaPipe model store (storage.googleapis.com) | Google LLC | Apache-2.0 |

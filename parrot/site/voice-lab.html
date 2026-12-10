@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadence Parrot: voice lab</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: dark; --bg: #0c0e11; --panel: #12151a; --line: #252a32; --ink: #e8ebf0; --ink-2: #a8b0bc; --ink-3: #6c7583; --accent: #f2b33d; --nut: #9fbf5a; }
+  body { background: var(--bg); color: var(--ink); font: 400 15px/1.5 "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; margin: 0; padding: 28px; }
+  h1 { font: 700 24px/1.2 "Sora", sans-serif; margin: 0 0 6px; }
+  p { color: var(--ink-2); max-width: 75ch; }
+  table { border-collapse: collapse; margin-top: 18px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { font: 600 12px/1.3 "IBM Plex Mono", monospace; color: var(--ink-2); max-width: 200px; }
+  th small { display: block; font-weight: 400; color: var(--ink-3); font-family: "IBM Plex Sans", sans-serif; font-size: 11.5px; margin-top: 4px; }
+  button { font: 500 13px/1 "IBM Plex Mono", monospace; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+  button:hover { border-color: var(--ink-3); }
+  button.rec { border-color: #d23a3a; color: #ff8a80; }
+  .controls { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; align-items: center; }
+  label { font: 500 12.5px/1.2 "IBM Plex Mono", monospace; color: var(--ink-2); display: flex; gap: 8px; align-items: center; }
+  output { color: var(--accent); min-width: 3.5em; }
+</style>
+</head>
+<body>
+<h1>Voice lab: how the parrot says what it heard</h1>
+<p>Each row is a phrase as the parrot's recall memory keeps it (8 kHz). Each column turns it into the parrot's imitation in another way. Play them side by side. <b>Record your own</b> adds a row with your voice; it stays in this page.</p>
+<div class="controls">
+  <label>formants × <input type="range" id="formant" min="1" max="1.6" step="0.02" value="1.22"><output id="formant-v"></output></label>
+  <label>pitch × <input type="range" id="pitch" min="1" max="3.5" step="0.05" value="2.1"><output id="pitch-v"></output></label>
+  <label>whistle share <input type="range" id="whistle" min="0" max="1" step="0.05" value="0.45"><output id="whistle-v"></output></label>
+  <button type="button" id="record">● Record your own</button>
+</div>
+<table id="lab"><thead><tr><th>phrase</th></tr></thead><tbody></tbody></table>
+<script type="module">
+import { parrotize, VARIANTS, DEFAULTS } from './parrotize.js';
+const $ = (id) => document.getElementById(id);
+const CLIPS = [['what_is_this', 'What is this?'], ['what_colour_is_this', 'What colour is this?'], ['where_is_the_apple', 'Where is the apple?'], ['is_this_white', 'Is this white?']];
+let ctx = null;
+const audio = () => (ctx ||= new AudioContext());
+function to8k(x, rate) { // as the recall memory keeps it
+  const n = Math.round((x.length * 8000) / rate), y = new Float32Array(n), k = rate / 8000;
+  for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let j = Math.floor(i * k); j < Math.floor((i + 1) * k); j++) { s += x[j] ?? 0; c++; } y[i] = c ? s / c : 0; }
+  return y;
+}
+function options() { return { formant: +$('formant').value, pitch: +$('pitch').value, whistle: +$('whistle').value }; }
+for (const id of ['formant', 'pitch', 'whistle']) { const show = () => { $(`${id}-v`).textContent = $(id).value; }; $(id).addEventListener('input', show); show(); }
+function play(pcm, rate) {
+  const c = audio(); c.resume();
+  const b = c.createBuffer(1, pcm.length, rate); b.copyToChannel(pcm, 0);
+  const s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start();
+}
+const head = $('lab').tHead.rows[0];
+for (const v of VARIANTS) { const th = document.createElement('th'); th.innerHTML = `${v.title}<small>${v.text}</small>`; head.append(th); }
+function addRow(label, pcm8k) {
+  const tr = document.createElement('tr'), td = document.createElement('td'); td.textContent = label; tr.append(td);
+  for (const v of VARIANTS) {
+    const cell = document.createElement('td'), b = document.createElement('button'); b.type = 'button'; b.textContent = '▶';
+    b.addEventListener('click', () => { const t0 = performance.now(); const out = parrotize(pcm8k, 8000, v.id, options()); b.title = `${Math.round(performance.now() - t0)} ms`; play(out.pcm, out.rate); });
+    cell.append(b); tr.append(cell);
+  }
+  $('lab').tBodies[0].append(tr);
+}
+for (const [file, label] of CLIPS) {
+  const buf = await (await fetch(`voice/questions/${file}.wav`)).arrayBuffer();
+  const decoded = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(buf);
+  addRow(label, to8k(decoded.getChannelData(0), decoded.sampleRate));
+}
+let rec = null;
+$('record').addEventListener('click', async () => {
+  if (rec) { rec.stop(); return; }
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+  const c = audio(); await c.resume();
+  const src = c.createMediaStreamSource(stream), proc = c.createScriptProcessor(4096, 1, 1), chunks = [];
+  proc.onaudioprocess = (e) => chunks.push(Float32Array.from(e.inputBuffer.getChannelData(0)));
+  src.connect(proc); proc.connect(c.destination);
+  $('record').textContent = '■ Stop'; $('record').classList.add('rec');
+  rec = { stop() {
+    src.disconnect(); proc.disconnect(); stream.getTracks().forEach((t) => t.stop());
+    const n = chunks.reduce((a, b) => a + b.length, 0), all = new Float32Array(n); let o = 0; for (const ch of chunks) { all.set(ch, o); o += ch.length; }
+    let lo = 0, hi = all.length; const thr = 0.02; while (lo < hi && Math.abs(all[lo]) < thr) lo++; while (hi > lo && Math.abs(all[hi - 1]) < thr) hi--;
+    addRow(`your take ${$('lab').tBodies[0].rows.length - CLIPS.length + 1}`, to8k(all.subarray(Math.max(0, lo - 800), Math.min(all.length, hi + 800)), c.sampleRate));
+    rec = null; $('record').textContent = '● Record your own'; $('record').classList.remove('rec');
+  } };
+});
+</script>
+</body>
+</html>
