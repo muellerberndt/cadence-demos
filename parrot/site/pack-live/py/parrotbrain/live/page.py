@@ -386,6 +386,9 @@ class Host:
                               float(held.get("distance", 0.6)))
         elif self.held is not None:
             self.held.bearing = float(held["bearing"])
+        if self.waiting is not None and meta.get("presented_moment") == self.moments:
+            # The visitor's reward window begins when this reply is presented.
+            self.waiting = max(self.waiting, min(now, float(meta["presented_at"])))
         paid_moment = meta.get("pistachio_moment")
         paid = self.waiting is not None and paid_moment == self.moments and self.brain.pending_feedback
         replies = []

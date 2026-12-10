@@ -313,7 +313,8 @@ def main() -> int:
         print(f"WebGL renderer: {rec['gl']}")
         if rec["error"]:
             print(f"error: {rec['error']}")
-        f = lambda v, n=2: "-" if v is None else f"{v:.{n}f}"
+        def f(v, n=2):
+            return "-" if v is None else f"{v:.{n}f}"
         print("\nscene     samples  face bearing face_m  held  hue_deg   sat light steady  bearing  dist_m width_m  source (label)")
         for r in table:
             print(f"{r['scene']:<9} {r['samples']:>7} {r['face']:>5.2f} {f(r['bearing'], 3):>7} {f(r['face_m']):>6} {r['held']:>5.2f} {f(r['hue_deg'], 1):>8} {f(r['sat']):>5} {f(r['light']):>5}"

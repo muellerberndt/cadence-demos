@@ -169,8 +169,10 @@ def main() -> int:
         assert echo is not None, "the new phrase was not echoed"
         target = echo["moment"]
         assert rs[-1]["waiting_moment"] == target, "the visible echo does not own the pending reward"
+        clock["t"] += d["pay_ms"]
+        presentation = {"presented_moment": target, "presented_at": clock["t"]}
         for sent, expected in ((target - 1, None), (target, target), (target, None)):
-            paid = hear(None, .1, {"face": face, "held": apple, "pistachio_moment": sent})[0]
+            paid = hear(None, .1, {"face": face, "held": apple, "pistachio_moment": sent, **presentation})[0]
             assert paid["paid_moment"] == expected, f"reward for moment {sent}: {paid['paid_moment']}"
         print(f"pistachio credited once to reply {target}")
     mem = host.memory()

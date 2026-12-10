@@ -37,7 +37,7 @@ const state = {
   log: [], // what it heard and said, for the page's checks (the screen shows its words in the bubble)
   ready: false, started: false, busy: false, eye: 'local',
   face: null, held: null, look: null, percept: null, perceptAt: null, judging: null, judged: 0, lastJudge: -1e9, eyeError: null,
-  pistachio: null, nuts: 0, waiting: null, hearing: false, bearing: 0, said: null, rested: false,
+  pistachio: null, nuts: 0, waiting: null, presentedAt: null, hearing: false, bearing: 0, said: null, rested: false,
   phrases: new Map(), // a sound unit (~k) and the slot of the phrase it stands for this visit
   readings: null, renderings: {}, memory: null, activity: null, moments: 0, stepMs: 0,
 };
@@ -87,11 +87,13 @@ const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 40);
 camera.position.set(0, BAR_Y + 0.17, 0.92);
 const AIM = new THREE.Vector3(0, BAR_Y + 0.12, 0);
 camera.lookAt(AIM);
+let sceneDirty = true;
 function resize() {
   const stage = $('stage'), w = stage.clientWidth, h = stage.clientHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.fov = w / h < 0.9 ? 42 : 30;
   camera.updateProjectionMatrix();
+  sceneDirty = true;
 }
 new ResizeObserver(resize).observe($('stage'));
 let parrot = null, nut = null;
@@ -182,11 +184,13 @@ async function step(now) {
   state.busy = true;
   const { mel, pcm } = audio.moment();
   const paid = state.pistachio; state.pistachio = null;
+  if (state.waiting != null && now - state.presentedAt >= desc.pay_ms) $('pistachio').disabled = true;
   const meta = { t: now, face: state.face ? { present: true, bearing: state.face.bearing } : { present: false }, held: heldMeta(),
-    pistachio_moment: paid?.moment, playing_prompt: asking, own_voice: audio.ownVoice(now), own_level: audio.outLevel() };
+    pistachio_moment: paid?.moment, presented_moment: state.waiting, presented_at: state.presentedAt,
+    playing_prompt: asking, own_voice: audio.ownVoice(now), own_level: audio.outLevel() };
   try {
     const reply = await brain.call('step', { meta, arrays: { mel, pcm } }, [mel.buffer, pcm.buffer]);
-    handle(reply);
+    handle(reply, paid);
   } catch (e) {
     console.error(e); setStatus(`The brain stopped: ${e.message}`, 'error');
     state.ready = false;
@@ -194,14 +198,18 @@ async function step(now) {
   } finally { state.busy = false; }
 }
 
-function handle(reply) {
+function handle(reply, paid) {
+  if (reply.waiting_moment !== state.waiting) state.presentedAt = reply.waiting_moment == null ? null : performance.now();
   state.hearing = !!reply.hearing; state.waiting = reply.waiting_moment;
-  $('pistachio').disabled = state.waiting == null || state.pistachio != null;
+  $('pistachio').disabled = state.waiting == null || state.pistachio != null || performance.now() - state.presentedAt >= desc.pay_ms;
   $('pistachio').classList.toggle('ask', state.waiting != null);
   if (reply.paid_moment != null) {
     state.nuts += 1; $('nuts').textContent = String(state.nuts);
     accepted();
     logLine('gift', 'a pistachio for the last reply');
+  } else if (paid) {
+    logLine('gift', 'the reply had already moved on');
+    if (!reply.said) bubble('That reply’s reward window closed.', false);
   }
   for (const k of reply.kept || []) heardLine(k);
   for (const r of reply.replies || []) { state.moments = r.moment; state.stepMs = r.ms; }
@@ -273,6 +281,7 @@ async function say(said, pcm) {
   bubble(text, kind !== 'word');
   logLine('parrot', kind === 'word' ? esc(word) : kind === 'sound' ? `<span class="s">your phrase ${phraseNo(said.slot)}</span>` : '<span class="s">a call</span>', '', kind === 'sound' ? said.slot : null);
   if (audio.ctx?.state !== 'running') await soundOn();
+  if (asking || state.said !== said) return;
   let spoken = null;
   if (kind === 'word' && pcm?.length && said.slot !== undefined) {
     const own = await loadOwnTake(String(said.slot));
@@ -435,21 +444,26 @@ function attend(now) {
   J.target[J.index.head_roll] = lim('head_roll', state.hearing ? 10 * Math.sin(now / 900) + 8 : 0); // the tilt of a bird that listens
 }
 
-let last = performance.now(), lastStep = 0;
+let last = performance.now(), lastStep = 0, lastDraw = -Infinity, beakEnvelope = 0;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (state.started) readEye(now);
   if (now - lastStep >= STEP_MS) { lastStep = now; step(now); }
   if (parrot) {
     attend(now);
-    nut?.update(dt); // (the beak stays still: it neither talks nor chews)
-    audio.loudness(now); // (ends the record of the word it is saying when the word has played)
+    const eating = nut?.update(dt);
+    beakEnvelope = Math.max(audio.loudness(now), beakEnvelope * Math.exp(-dt / 0.12));
+    parrot.joints.set('beak_open', eating ?? 33 * Math.sqrt(beakEnvelope));
     parrot.update(dt);
   }
   $('ear-level').style.setProperty('--level', `${Math.round(audio.level * 100)}%`);
   drawOverlay(); showPercept(); coach(); showSound(); cortex.frame();
-  renderer.shadowMap.needsUpdate = true;
-  renderer.render(room.scene, camera);
+  if (sceneDirty || (state.started && now - lastDraw >= 1000 / 30)) {
+    renderer.shadowMap.needsUpdate = true;
+    renderer.render(room.scene, camera);
+    sceneDirty = false;
+    lastDraw = now;
+  }
   requestAnimationFrame(frame);
 }
 

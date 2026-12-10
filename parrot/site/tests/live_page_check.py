@@ -57,7 +57,8 @@ def main() -> int:
     ap.add_argument("--judge-key")
     ap.add_argument("--pack", default="", help="another pack beside pack-live/ (pack-<name>)")
     args = ap.parse_args()
-    shots = Path(args.shots); shots.mkdir(parents=True, exist_ok=True)
+    shots = Path(args.shots)
+    shots.mkdir(parents=True, exist_ok=True)
     proxy = None
     if args.judge_key:  # the site and /judge from the local proxy (the key stays in its file)
         proxy = subprocess.Popen([sys.executable, str(SITE / "tools" / "proxy.py"), "--key-file", args.judge_key,
@@ -81,13 +82,15 @@ def main() -> int:
     room = shots / "room.wav"
     rng = np.random.default_rng(0)
     with wave.open(str(room), "wb") as w:
-        w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(16000)
         w.writeframes((rng.standard_normal(16000 * 20) * 60).astype("<i2").tobytes())
     flags.append(f"--use-file-for-fake-audio-capture={room}")
     errors: list[str] = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch(args=flags)
-        page = browser.new_page(viewport={"width": 1440, "height": 900})
+        page = browser.new_page(viewport={"width": 1000, "height": 700})
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
         t0 = time.time()
@@ -97,7 +100,7 @@ def main() -> int:
         page.screenshot(path=str(shots / "1-start.png"))
         if args.judge_key:
             page.check("input[name=eye][value=proxy]")
-        page.click("#go")
+        page.click("#go", timeout=60_000)
         try:
             page.wait_for_function("() => window.livePage.state.started", timeout=120_000)
         except Exception:
@@ -140,7 +143,8 @@ def main() -> int:
             heard_clip("() => livePage.ask('what_is_this')", "the recorded question")
         lines = page.evaluate("() => livePage.state.log.map((l) => `${l.who} ${l.text}`)")
         print("log:", lines[-8:])
-        page.screenshot(path=str(shots / "2-asked.png"))
+        if not binding:
+            assert 'you “what is this”' in lines, "the ear did not recognize the recorded question"
         receipt = page.wait_for_function("""() => {
             const el = document.getElementById('pistachio');
             const moment = livePage.state.waiting;
@@ -148,7 +152,14 @@ def main() -> int:
             el.click();
             return moment;
         }""", timeout=15_000).json_value()
-        page.wait_for_function("() => window.livePage.state.nuts === 1", timeout=10_000)
+        try:
+            page.wait_for_function("() => window.livePage.state.nuts === 1", timeout=20_000)
+        except Exception:
+            print("reward:", page.evaluate("""() => ({
+                status: document.getElementById('status-text').textContent, waiting: livePage.state.waiting,
+                nuts: livePage.state.nuts, log: livePage.state.log.slice(-6)
+            })"""), errors[-6:])
+            raise
         page.wait_for_timeout(350)
         page.screenshot(path=str(shots / "3-pistachio.png"))
         page.wait_for_timeout(2500)
