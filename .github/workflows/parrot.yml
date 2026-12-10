@@ -1,0 +1,36 @@
+name: Parrot
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'parrot/**'
+      - '.github/workflows/parrot.yml'
+  pull_request:
+    paths:
+      - 'parrot/**'
+      - '.github/workflows/parrot.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  parrot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: python -m pip install numpy==2.3.5
+      - run: python parrot/site/tests/live_host_check.py
+      - run: python parrot/site/tests/proxy_check.py
+      - run: node --test parrot/site/tests/judge_check.mjs
+      - run: node parrot/site/tests/dsp_parity.mjs

@@ -44,6 +44,48 @@ understands that sound the next time.
 The page's help (`site/help.html`) explains every part of the screen, and its brain explainer
 (`site/brain-explainer.html`) how the brain answers.
 
+## Live preview with camera and microphone
+
+`site/live.html` runs a separate deep brain with camera and microphone inputs. It can keep a
+new utterance as one sound and play it back when the voice motor selects that sound. The head
+motor selects a horizontal bearing. An active **Pistachio** button scores the spoken reply
+shown at that moment.
+
+```sh
+python3 -m http.server 8842 --directory parrot/site
+# Or serve with the optional judged eye enabled on the local proxy:
+python3 parrot/site/tools/proxy.py --key-file <file>
+```
+
+Open <http://localhost:8842/live.html> in Chrome or Edge.
+
+- **The eye** runs MediaPipe's face, object and hand detectors locally and reports colour, size
+  and place. If you select the judged eye, the local proxy sends crops to OpenAI's Decisions API
+  for estimates of visual features. It sends at most one crop every four seconds and 150 in a
+  visit. A late or failed judgment leaves that look with the local readings. The proxy holds
+  the key, and the microphone stream stays in the browser.
+- **The ear** keeps unfamiliar utterances whole. A question its starting memory knows is heard
+  as a sequence of words. Other phrases use one of 64 sound units. The voice can play their audio.
+- **The brain** has two cortical regions and one association region of 128 neurons each, with
+  apical compartments, deep teaching and returns from the motor region. It uses one recall head
+  with slot strength and importance. Its voice and head each have their own motor slot. After
+  30 seconds away, the host calls `Brain.rest()` and reports whether there was rehearsal work.
+- **Its bootstrap** (`PYTHONPATH=parrot/live python -m parrotlive.bootstrap --school words --out RUN_DIR`)
+  teaches it in a simulated world with visual observations, spoken forms and scores for correct
+  replies. The default schedule runs credit calibration during its first 2,400 blocks. The preview
+  pack records its checkpoint and Cadence wheel in `site/pack-live/manifest.json`. Its shipped
+  training readings do not include a matched held-out comparison.
+
+The shipped live brain has a starting vocabulary. In the host check it heard a preset question
+about a held apple and gave a wrong answer. It did echo a newly recorded sound. The experimental
+`--school binding` starts each life with arbitrary phrases and trains separate answers for an
+object's name and colour. Test a packed binding checkpoint with
+`live_host_check.py --pack PATH --require-binding`. This checks for each object's own answer after
+teaching two conflicting answers with the same question. The seed-2 development checkpoint
+(SHA-256 `f523cd058593941a408fb28472d891e57f5a44b5d9ab639f9aeef5bbb6ea1d14`) got
+one of four first replies right against a four-of-four gate. The preview ships the words-school
+checkpoint. Its host check reached rest after one paid echo and recorded zero consolidation lessons.
+
 ## How it works
 
 - **The ear** (`site/dsp.js`, `ear-worklet.js`) turns the microphone's sound into 40 frequency
@@ -104,6 +146,16 @@ starting memory never heard (the folder ships none); `--only presets` needs none
 `evidence/fresh_clone_release_0101.json` holds a run from a fresh clone, and
 `evidence/release_0101.json` the move to 0.101.0.
 
+The live page:
+
+```sh
+python parrot/site/tests/live_host_check.py    # its host in CPython, laid out as the worker lays out pack-live/
+python parrot/site/tests/live_page_check.py    # the page in headless Chromium: the brain, a question, a pistachio
+python parrot/site/tests/vision_check.py       # the eye on a fake webcam made from the images in tests/fixtures/vision/
+python parrot/site/tests/proxy_check.py        # local judge request and limits, with the upstream response mocked
+node --test parrot/site/tests/judge_check.mjs  # decode the judged eye's response
+```
+
 ```sh
 python3 parrot/site/tests/test_words.py        # hearing, keeping and strengthening a word
 python3 parrot/site/tests/test_sound_memory.py # the sound memory's records and links
@@ -122,6 +174,10 @@ node parrot/site/tests/dsp_parity.mjs          # the page's ear against the libr
 | `site/worker.js`, `site/pack/` | the brain in Pyodide: the manifest (with the SHA-256 of every file, checked before anything runs), the hosts (`py/parrotbrain/`), the wheel, the trained brain |
 | `site/pack/py/parrotbrain/` | `sounds.py` and `host.py` (the hearing, the page's own), `trained.py` and `page.py` (the trained brain's host), and `meaning/`, `parrot/`, `words/`, carried from the library's development branches [`lane-0100-meaning`](https://github.com/muellerberndt/cadence/tree/lane-0100-meaning) and [`lane-0100-parrot`](https://github.com/muellerberndt/cadence/tree/lane-0100-parrot) |
 | `site/help.html`, `site/brain-explainer.html` | the help page and the brain explainer |
+| `site/live.html`, `live.js`, `live.css`, `vision.js`, `judge.js` | the live page: its loop, its eye and its judged eye |
+| `site/pack-live/` | the live brain in Pyodide: the manifest, the hosts (`py/parrotbrain/`, with `live/`), the wheel, the bootstrapped brain (`live/`) |
+| `live/parrotlive/` | the live brain's anatomy, training world, school, bootstrap and page host |
+| `site/tools/proxy.py`, `site/tools/build_live_pack.py` | the local server with the judged eye's proxy; building `pack-live/` |
 | `site/tools/` | building the starting sounds, the question list and the manifest |
 | `site/tests/` | the checks above |
 | `evidence/` | the readings behind the numbers |

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>vision.js check</title>
+<link rel="icon" href="data:,">
+<style>
+  body { font: 13px system-ui, sans-serif; margin: 12px; background: #1d1f22; color: #ddd; }
+  .view { position: relative; width: 480px; height: 360px; background: #000; }
+  video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+  .box { position: absolute; border: 2px solid #4c4; pointer-events: none; display: none; }
+  #held { border-color: #e4e; }
+  pre { white-space: pre-wrap; max-width: 760px; }
+</style>
+</head>
+<body>
+<!-- The camera shown mirrored, as a visitor expects; boxes drawn over it with vision.place(). -->
+<div class="view"><video id="cam" autoplay muted playsinline></video><div id="face" class="box"></div><div id="held" class="box"></div></div>
+<pre id="out">starting…</pre>
+<script type="module">
+import { Vision, colourOf } from '../vision.js';
+
+const video = document.getElementById('cam'), out = document.getElementById('out');
+const params = new URLSearchParams(location.search);
+const vision = window.vision = new Vision(video, { fov: 60, objectsEvery: 200, delegate: params.get('delegate') || 'auto' });
+window.log = []; window.longTasks = [];
+new PerformanceObserver((l) => { for (const e of l.getEntries()) window.longTasks.push([e.startTime, e.duration]); }).observe({ type: 'longtask' });
+window.started = navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } })
+  .then((stream) => vision.start(stream))
+  .then(() => { window.startedDone = true; }, (e) => { out.textContent = String(e); window.startedDone = true; });
+
+// The fixture video's scene number: three blocks in the bottom right corner (one always white, then two bits).
+const mark = new OffscreenCanvas(64, 24), mg = mark.getContext('2d', { willReadFrequently: true });
+function scene() {
+  const W = video.videoWidth, H = video.videoHeight;
+  if (!W) return null;
+  mg.drawImage(video, W - 64, H - 24, 64, 24, 0, 0, 64, 24);
+  const p = mg.getImageData(0, 0, 64, 24).data, at = (x) => p[4 * (12 * 64 + x)] > 128;
+  return at(11) ? (at(31) ? 1 : 0) + (at(51) ? 2 : 0) : null;
+}
+
+function draw(el, box) {
+  const p = box && vision.place(box, video, { mirrored: true });
+  el.style.display = p ? 'block' : 'none';
+  if (p) Object.assign(el.style, { left: `${p.left}px`, top: `${p.top}px`, width: `${p.width}px`, height: `${p.height}px` });
+}
+
+setInterval(() => {
+  const r = window.reading = vision.read(), d = vision.detail();
+  window.log.push({ t: performance.now(), scene: scene(), face: r.face, held: r.held, label: r.held.present && d ? d.label : null, score: r.held.present && d ? d.score : null });
+  draw(document.getElementById('face'), r.face.box);
+  draw(document.getElementById('held'), r.held.box);
+  out.textContent = JSON.stringify({ ready: r.ready, error: r.error, status: vision.status, face: r.face, held: r.held, detail: d }, (k, v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v), 1);
+}, 100);
+
+// --- checks the Python side calls ---------------------------------------------------------------------------
+window.glInfo = () => {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  if (!gl) return 'no WebGL2';
+  const x = gl.getExtension('WEBGL_debug_renderer_info');
+  return x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+};
+
+window.cropCheck = async () => {
+  const W = video.videoWidth, H = video.videoHeight, rows = [];
+  for (const box of [{ x: 400, y: 160, w: 120, h: 130 }, { x: W - 60, y: H - 50, w: 90, h: 70 }]) {
+    const url = await vision.crop(box, 256);
+    const img = new Image(); img.src = url; await img.decode();
+    rows.push({ jpeg: url.startsWith('data:image/jpeg;base64,'), w: img.naturalWidth, h: img.naturalHeight, bytes: url.length });
+  }
+  const ok = rows.every((r) => r.jpeg && r.w === 256 && r.h === 256);
+  return { ok, detail: rows.map((r) => `${r.w}x${r.h} ${r.jpeg ? 'jpeg' : 'not jpeg'} ${r.bytes} chars`).join(', ') };
+};
+
+// colourOf on made-up boxes. Inside: a square 64 pixels wide whose pixels take the colour of the first part whose
+// shape holds at their place ((x, y) from -1 to 1, y downward); around: shares of colours at random places.
+function noise(seed) { let s = seed; return () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648); }
+function paint(rand, [r, g, b], shade = 0.25) { const f = 1 - shade / 2 + shade * rand(); return [r * f + 8 * (rand() - 0.5), g * f + 8 * (rand() - 0.5), b * f + 8 * (rand() - 0.5), 255]; }
+function inside(parts, seed) {
+  const rand = noise(seed), a = new Uint8ClampedArray(4 * 64 * 64);
+  for (let i = 0; i < 64 * 64; i++) {
+    const x = 2 * ((i % 64) + 0.5) / 64 - 1, y = 2 * (((i / 64) | 0) + 0.5) / 64 - 1, part = parts.find(([shape]) => shape(x, y));
+    a.set(paint(rand, part[1], part[2]), 4 * i);
+  }
+  return a;
+}
+function around(shares, seed) { // 48 x 48 around a box grown 1.6 times: the box's own pixels have alpha 0
+  const rand = noise(seed), a = new Uint8ClampedArray(4 * 48 * 48), lo = (1 - 1 / 1.6) / 2 * 48, hi = 48 - lo;
+  for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) {
+    if (x + 0.5 >= lo && x + 0.5 < hi && y + 0.5 >= lo && y + 0.5 < hi) continue;
+    let u = rand(), k = 0;
+    while (k < shares.length - 1 && u > shares[k][0]) { u -= shares[k][0]; k++; }
+    a.set(paint(rand, shares[k][1]), 4 * (y * 48 + x));
+  }
+  return a;
+}
+const disc = (r, cx = 0, cy = 0) => (x, y) => (x - cx) ** 2 + (y - cy) ** 2 <= r * r, below = (y0) => (x, y) => y >= y0, rest = () => true;
+const deg = (r) => (r * 180) / Math.PI, near = (h, d, tol) => { const x = Math.abs(deg(h) - d) % 360; return Math.min(x, 360 - x) < tol; };
+const SKIN = [218, 168, 138], WALL = [200, 195, 185], SUIT = [30, 70, 150], BLUE = [40, 70, 200];
+window.colourChecks = () => {
+  const cases = [
+    { name: 'a blue thing on a palm: the skin does not dominate', hand: true,
+      inner: [[disc(0.4), BLUE], [disc(0.85), SKIN], [rest, WALL]], around: [[0.7, WALL], [0.3, SKIN]], ok: (c) => near(c.hue, 228, 20) && c.saturation > 0.4 },
+    { name: 'a small blue thing on a palm, a blue shirt further off, dark leaves behind the hand: blue', hand: true,
+      inner: [[disc(0.22), BLUE], [disc(0.75), SKIN], [rest, [30, 60, 25]]], around: [[0.15, BLUE], [0.85, WALL]], ok: (c) => near(c.hue, 228, 20) },
+    { name: 'a red apple with a highlight, fingers below: red, saturated', hand: false,
+      inner: [[disc(0.2, 0.3, -0.35), [250, 238, 236], 0.05], [disc(0.95), [190, 25, 35], 0.6], [below(0.6), SKIN], [rest, WALL]], around: [[0.8, WALL], [0.2, SKIN]],
+      ok: (c) => near(c.hue, 0, 12) && c.saturation > 0.6 },
+    { name: 'a white thing before a blue suit: white', hand: false,
+      inner: [[disc(0.85), [236, 236, 232], 0.1], [below(0.6), SKIN], [rest, SUIT]], around: [[0.6, SUIT], [0.4, SKIN]], ok: (c) => c.saturation < 0.15 && c.lightness > 0.85 },
+    { name: 'a black thing before a wall: black', hand: false,
+      inner: [[disc(0.85), [22, 22, 26], 0.3], [below(0.6), SKIN], [rest, WALL]], around: [[0.8, WALL], [0.2, SKIN]], ok: (c) => c.saturation < 0.2 && c.lightness < 0.15 },
+    { name: 'a white thing before a white wall, in a hand: white', hand: true,
+      inner: [[disc(0.5), [238, 238, 236], 0.08], [disc(0.85), SKIN], [rest, [232, 232, 230]]], around: [[0.8, [232, 232, 230]], [0.2, SKIN]],
+      ok: (c) => c.saturation < 0.15 && c.lightness > 0.85 },
+    { name: 'a skin-coloured thing (bread) before a blue suit: its own colour', hand: false,
+      inner: [[disc(0.9), [205, 160, 115]], [rest, SUIT]], around: [[0.8, SUIT], [0.2, WALL]], ok: (c) => near(c.hue, 30, 12) },
+  ];
+  return cases.map((k, i) => {
+    const c = colourOf(inside(k.inner, 11 + i), around(k.around, 101 + i), null, k.hand);
+    return { name: k.name, ok: !!c && k.ok(c), detail: c ? `hue ${deg(c.hue).toFixed(0)} deg, saturation ${c.saturation.toFixed(2)}, lightness ${c.lightness.toFixed(2)}, kept ${c.kept.toFixed(2)}` : 'no colour' };
+  });
+};
+</script>
+</body>
+</html>

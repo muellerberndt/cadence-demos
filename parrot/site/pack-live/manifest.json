@@ -1,0 +1,56 @@
+{
+ "schema": "cadence-parrot-pack/1",
+ "packed": "2026-12-10",
+ "pyodide": "314.0.7",
+ "packages": [
+  "numpy"
+ ],
+ "package": "parrotbrain",
+ "brain": "live: the deep brain the live school bootstrapped (parrot/live/parrotlive), behind the page's hearing layer",
+ "sources": [
+  "__init__.py",
+  "host.py",
+  "live/__init__.py",
+  "live/anatomy.py",
+  "live/binding.py",
+  "live/page.py",
+  "live/school.py",
+  "live/senses.py",
+  "live/world.py",
+  "sounds.py"
+ ],
+ "sources_sha256": {
+  "__init__.py": "aad6e4970d412d3fc56376e9321f46760a285a32d2086c5fc76d1740b02c082f",
+  "host.py": "05598e798e32f7ef657901ae6dd348d0e6cdae52d9283321469d2640bd3346e8",
+  "live/__init__.py": "b1b20bc8fdc46db7b92486ed6205aa98e09971055f04b78d98131b1811b23b2c",
+  "live/anatomy.py": "f887f8bb3befcb4ec24465caef3c75a6ac90b60b05c0ff3ba3c740731a534916",
+  "live/binding.py": "bf060812fddc721bac49f569a86dc40fbc0da84e51722e1d7c7d2dba00957fc0",
+  "live/page.py": "ff6cf2a71e49bcad3d40c0553b4d21d72aaf66d57f974c6ec69c33424d467380",
+  "live/school.py": "a81c2a92c551cf69584e225392e039e439d7463a1ab781c813630c96e78ad82f",
+  "live/senses.py": "0d35616c4e4fd4ca6541a23e3c071f2929e1437a24b7e532048c4de7cef71d0e",
+  "live/world.py": "f0db5a666f4274f39c6c583197ee24889b199c245dec73fa5d6221c89571297e",
+  "sounds.py": "1c3ae1ef0688f1d6d12f0443319456c8cecfccf576d101fe63594ae9d266ec35"
+ },
+ "files": {
+  "words.json": "9f3ff4f5ed8e1ff18194677591f83f4ef4360100551eadee0b2ac8639c052f0e",
+  "calls.json": "645453a2f0c7c4874addbf143bac95861505484018dac7f64bb5fe39fde0dbf7"
+ },
+ "config": {},
+ "hosts": {
+  "live": "parrotbrain.live.page"
+ },
+ "host_files": {
+  "live": {
+   "live/parrot.cadence.npz": "dc33a5d585a6e717c76a35e3cb9455f9f16b5636ee78554cb5fa113c5b5dc32b",
+   "live/parrot.json": "bace19e1f01d42b22817b8ecf8314dc49b9d9e3d1a18de01f33b5955e1409b45"
+  }
+ },
+ "wheel": "cadence_net-0.106.2.dev0+ga3b694f8-py3-none-any.whl",
+ "wheel_sha256": "00d89ebad0afb51e032692dbaca6f5a36b6f99349fda26e2b47ca4a336a84cc9",
+ "cadence": "0.106.2.dev0+ga3b694f8, unreleased",
+ "wheel_source": "cadence-net main at a3b694f8 (0.106.1 with #421), built locally, version marked as a development build",
+ "founder": {
+  "seed": 1,
+  "blocks": null
+ }
+}
