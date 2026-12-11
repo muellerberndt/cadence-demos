@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A car's Cadence brain runs in your browser: it sees a child vanish behind a van, keeps the child on its map, imagines it stepping out and stops in time.">
+<title>Behind the Van · Cadence</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="cadence-explain.css">
+<script src="cadence-explain.js" defer></script>
+  <link rel="stylesheet" href="/cadence-theme.css">
+</head>
+<body data-demo="crossing">
+<header class="bar">
+  <h1 data-standalone>Behind the Van</h1>
+  <div class="scenes" role="group" aria-label="Drive" id="scenes"
+       data-explain-title="Drives"
+       data-explain="Four drives down the same street, each run live by the brain in your browser. The child crosses through the gap behind the van, stops at the kerb, or walks along the pavement. Prediction off is the same crossing with a brain that does not imagine: its map holds the hidden child where it vanished.">
+    <button type="button" data-scene="crosses" aria-pressed="true">Crosses</button>
+    <button type="button" data-scene="stops at the kerb" aria-pressed="false">Stops at the kerb</button>
+    <button type="button" data-scene="walks along" aria-pressed="false">Walks along</button>
+    <button type="button" data-scene="without prediction" aria-pressed="false" class="off">Prediction off</button>
+  </div>
+  <button type="button" id="play" aria-label="Pause" data-explain="Plays or pauses the drive (space bar). The drive plays at half its own speed, five moments a second; at the end the brain drives it again." data-explain-mark="none">❚❚</button>
+  <span class="spacer"></span>
+  <a class="help" data-help href="help.html" target="_blank" rel="noopener" data-explain="The whole demo explained: the street, the brain's parts, what it imagines, how the car decides, the numbers and the limits." data-explain-mark="none">help</a>
+</header>
+
+<main id="main">
+  <section class="left">
+    <div class="street" id="street-box" aria-label="The street from above"
+         data-explain-title="The street"
+         data-explain="Seen from above. The car's two eyes light the street ahead; behind the van they see nothing. Under the child glows the brain's map of it: blue where the eyes see the child, amber where the child is hidden and the map carries it on. The violet figures are where the brain imagines the child in half a second to two seconds; the dashed box is the car's way."
+         data-explain-mark="corner">
+      <svg id="street" preserveAspectRatio="xMidYMid slice" role="img" aria-label="the street, the car, the child and the brain's map"></svg>
+    </div>
+    <p class="say" id="say" aria-live="polite"
+       data-explain-title="What happens"
+       data-explain="What the brain and the car do at this moment of the drive."
+       data-explain-mark="none"></p>
+  </section>
+
+  <section class="right" id="right">
+    <header class="brain-title" data-explain-title="The car's Cadence brain"
+            data-explain="The brain's map of the street, every neuron and synapse of it, running in this browser in Python (cadence-net in Pyodide). A moment is a tenth of a second of the drive: the eyes look, the map settles, imagines the next two seconds, and the car's rule reads it. The time is the brain's own work for one moment on this computer."
+            data-explain-mark="corner">
+      <h2>The car's Cadence brain</h2>
+      <p id="brain-sub"></p>
+    </header>
+    <div class="brain-box" id="brain-box">
+      <canvas id="brain" width="920" height="950" aria-label="the car's brain: its eyes, its map's regions and synapses, what it imagines and the car's speed"></canvas>
+      <div class="loading" id="loading" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="live.js"></script>
+</body>
+</html>
