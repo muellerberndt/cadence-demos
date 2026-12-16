@@ -1,0 +1,9 @@
+{
+  "name": "parrot-live-soundcode",
+  "private": true,
+  "type": "module",
+  "description": "The live page's ear for sounds (WavLM base+ through transformers.js), run in Node for the harness: npm ci, then live_symbols_check.py --soundcode",
+  "dependencies": {
+    "@huggingface/transformers": "4.3.2"
+  }
+}

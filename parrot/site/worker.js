@@ -22,6 +22,10 @@ async function checked(url, expected) {
   return bytes;
 }
 
+async function present(url) {
+  try { const r = await fetch(url, { method: 'HEAD' }); return r.ok && !/text\/html/.test(r.headers.get('content-type') || ''); } catch { return false; }
+}
+
 async function initialize(payload) {
   const began = performance.now();
   const base = new URL(payload?.pack || 'pack/', self.location.href);
@@ -30,7 +34,9 @@ async function initialize(payload) {
   if (!response.ok) throw new Error('The brain pack is missing.');
   manifest = await response.json();
   if (manifest.schema !== 'cadence-parrot-pack/1') throw new Error('This is not a parrot brain pack.');
-  const cdn = `https://cdn.jsdelivr.net/pyodide/v${manifest.pyodide}/full/`;
+  // Pyodide from the site's vendor folder where it is there (tools/vendor_runtimes.py), else from jsDelivr
+  const vendored = new URL(`vendor/pyodide/v${manifest.pyodide}/full/`, self.location.href).href;
+  const cdn = (await present(vendored + 'pyodide.mjs')) ? vendored : `https://cdn.jsdelivr.net/pyodide/v${manifest.pyodide}/full/`;
   status('Starting Python in your browser');
   const { loadPyodide } = await import(cdn + 'pyodide.mjs');
   python = await loadPyodide({ indexURL: cdn });
@@ -39,6 +45,11 @@ async function initialize(payload) {
   if (manifest.wheel) {
     status(`Loading Cadence ${manifest.cadence || ''}`.trim());
     python.unpackArchive(await checked(new URL(manifest.wheel, base), manifest.wheel_sha256), 'wheel');
+  }
+  // the release's compiled kernels (cadence._wasm): named before cadence is imported, the brain settles in WebAssembly
+  for (const [name, sha] of Object.entries(manifest.kernel || {})) {
+    python.FS.writeFile(`/home/pyodide/${name}`, await checked(new URL(name, base), sha));
+    python.runPython(`import os; os.environ['CADENCE_WASM'] = '/home/pyodide/${name}'`);
   }
   const pkg = manifest.package || 'parrotbrain';
   python.FS.mkdirTree(`/home/pyodide/${pkg}`);
@@ -84,8 +95,9 @@ def _parrot_buffer(name):
     return _parrot_host.buffers[name]
 `);
   const out = call({ command: 'describe' });
+  out.reply.kernel = !!python.runPython(`import sys; m = sys.modules.get('cadence._wasm'); bool(m and m.available())`);
   out.reply.startup_ms = Math.round(performance.now() - began);
-  out.reply.manifest = { schema: manifest.schema, packed: manifest.packed, cadence: manifest.cadence || null, brain: manifest.brain || null };
+  out.reply.manifest = { schema: manifest.schema, packed: manifest.packed, cadence: manifest.cadence || null, brain: manifest.brain || null, school: manifest.school || null };
   out.reply.brain_kind = chosen;
   return out;
 }

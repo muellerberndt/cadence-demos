@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cadence Parrot live preview</title>
-<meta name="description" content="A live preview of a deep Cadence brain with camera, microphone, recall and two motor slots, running in your browser.">
-<meta name="cadence-pack" content="pack-live/">
+<title>Cadence Parrot 1.0: teach it with your camera</title>
+<meta name="description" content="An African Grey parrot whose deep Cadence brain watches you through your webcam, learns the names you give the things you hold up, says them back in your own words, and answers your questions. Its brain runs in your browser.">
+<meta name="cadence-pack" content="pack-v1/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,15 +19,48 @@
     <canvas id="scene" aria-label="An African Grey parrot on a perch, facing you. Its head turns to you or to the thing you hold up."></canvas>
     <header class="topbar">
       <div class="title">
-        <h1>Parrot live preview</h1>
-        <p>Hold something up, speak and watch the brain respond.</p>
+        <h1>Teach the parrot</h1>
+        <p>Ask about a thing you hold up, say the answer, and pay right answers with pistachios.</p>
       </div>
       <div class="tools">
         <button class="sound off" id="sound" type="button" hidden title="Turn the sound on and play one of its calls">🔇 Sound is off · click to turn it on</button>
         <div class="status" id="status" role="status"><span class="dot"></span><span id="status-text">Loading</span></div>
+        <button class="howto-open" id="howto-open" type="button" hidden aria-controls="howto">How to teach it</button>
+        <button class="howto-open if-school" id="voices-open" type="button" aria-controls="voices">Voices</button>
       </div>
     </header>
     <p class="coach" id="coach" role="status" aria-live="polite"></p>
+    <aside class="howto" id="howto" hidden aria-labelledby="howto-title">
+      <div class="ht-head"><b id="howto-title">How to teach it</b><button type="button" id="howto-close" title="Close the guide (How to teach it, at the top, brings it back)">Got it</button></div>
+      <p class="ht-patience if-newborn"><b>Like a real parrot, it needs patience.</b> It knows no words: it learns each one from you, and only a pistachio tells it that a word was right. A word takes two or three pistachios, usually after a wrong guess or two.</p>
+      <p class="ht-patience if-school if-sentences"><b>It has been to pre-school.</b> It knows <span class="school-words">red, yellow, blue, cup, ball and book</span>, and sentences like <i>“The colour is green”</i>, <i>“This is a cup”</i> and <i>“It’s made of wood”</i>: ask it about a thing and it answers. Tell it a new word in such a sentence while it sees the thing, and it keeps the word under that question. A pistachio tells it a word was right. <b>Like a real parrot, it needs patience:</b> a new word takes a wrong guess before it is right.</p>
+      <p class="ht-patience if-school if-habit"><b>It has been to pre-school.</b> It knows <span class="school-words">red, yellow, blue, cup, ball and book</span>: show it one and it calls it out, so pay it when it is right. Every other word it learns from you, and only a pistachio tells it that a word was right. <b>Like a real parrot, it needs patience:</b> a new word takes a wrong guess before it is right.</p>
+      <ol class="ht-steps">
+        <li><b>Show one thing.</b> Hold it up close, in good light, in the middle of the picture.
+          <span class="look">Look for a gold box marked <i>a thing</i> in the camera view and its colour in the square below. No box? Try a cup, a fruit, a ball, a book or a phone, or hold the thing in your raised hand.</span></li>
+        <li><b>Ask, then stay quiet.</b> Press <i>What colour is this?</i> A button asks the same way every time, which is easier for it than asking aloud. It answers about a second after you stop.
+          <span class="look">Look for <i>heard “What colour is this?”</i> under the microphone.</span></li>
+        <li><b>Its first answer is a guess.</b> Wrong? Say only the word, <i>“red”</i>, pause, and ask again.
+          <span class="look">Look for <i>heard your phrase #1 (new)</i>: it keeps your sound, not an English word.</span></li>
+        <li><b>Pay a right answer at once.</b> Click <b>Pistachio</b> while it pulses, within a few seconds. It pays what the parrot has just said.</li>
+        <li class="if-newborn"><b>Teach each word on two different things.</b> Pay <i>“red”</i> on an apple and on a red cup: what both share, their colour, becomes what <i>“red”</i> means. Then ask about a red thing it has never seen.</li>
+        <li class="if-school"><b>Teach each new word on two different things.</b> Pay <i>“green”</i> on an apple and on a green cup: what both share, their colour, becomes what <i>“green”</i> means. Then ask about a green thing it has never seen.</li>
+      </ol>
+      <ul class="ht-notes">
+        <li>Teach one word at a time, and a few words (red, yellow, white) before you mix them. Dim light or a busy background takes more pistachios.</li>
+        <li>Say one word or one short phrase, then pause. It does not hear you while it speaks.</li>
+        <li>Sentences work too: once it has heard two of yours that open alike, <i>“this is red”</i> and <i>“this is yellow”</i>, it takes the word after <i>“this is”</i>.</li>
+        <li class="if-newborn">With <i>talkative</i> high it also speaks up unasked; turn it down if it chatters.</li>
+        <li class="if-school">Calling out a thing it knows is a habit from its pre-school; after you tell it a word it listens. With <i>talkative</i> high it also tries words it has heard.</li>
+      </ul>
+    </aside>
+    <aside class="wordsbox" id="wordsbox" hidden aria-label="What it has learned">
+      <div class="wb-head"><b>What its words mean</b><span>learned from your pistachios</span></div>
+      <div class="sees" id="sees" hidden aria-label="What it recognises in view: the concepts the thing stirs"></div>
+      <canvas id="map" aria-label="A map of the things it was paid for: each dot a thing, each word among the things it was paid for, a ring for the thing you hold up"></canvas>
+      <p class="wb-note">Each dot: a moment it kept of a thing it saw, placed by what the thing means to it: the code its brain has learned for it, from what it saw and heard. Ringed gold where a pistachio paid it. Each word sits among the things it was paid for. The white ring: what you hold up now.</p>
+      <ul class="words" id="words"></ul>
+    </aside>
     <div class="bubble" id="bubble" hidden aria-live="polite"></div>
     <div class="accepted" id="accepted" hidden aria-hidden="true"><span>Pistachio accepted!</span></div>
     <div class="questions" id="questions" role="group" aria-label="Ask it a question">
@@ -41,13 +74,24 @@
       </div>
       <div class="cam-foot">
         <span class="tag" id="eye-kind">eye: off</span>
+        <span class="tag" id="ears-kind">ear: plain</span>
         <div class="percept" id="percept" hidden><span class="swatch" id="swatch"></span><div class="bars" id="bars"></div></div>
-        <span class="ear" title="what its ear hears"><i id="ear-level"></i></span>
       </div>
+      <div class="mic-line" id="mic-line">
+        <div class="mic-head"><i class="dot" id="mic-dot"></i><span id="mic-status">microphone: not started</span></div>
+        <select class="mic-pick" id="mic-pick" title="Which microphone the parrot hears" hidden></select>
+        <div class="mic-meter"><span class="mic-bar"><i id="mic-bar"></i><b id="mic-peak"></b></span><span class="mic-db" id="mic-db">– dB</span><span class="mic-speech" id="mic-speech" hidden>speech</span></div>
+      </div>
+      <div class="heard-line" id="heard-line">it has heard nothing yet: speak a phrase, then pause
+      </div>
+      <label class="talk-line" title="Asked something, it always answers: a word a pistachio paid for, else a word you told it, else your question back. Talkative, it also speaks up unasked: told a word, it says it back; shown a thing, it says the word it heard with things like it. After you speak, each turn it lets pass makes it likelier to speak in the next">
+        <span>talkative</span><input type="range" id="talk" min="0" max="100" step="5" value="60"><b id="talk-val">60%</b>
+      </label>
     </div>
     <div class="brainbox" id="brainbox">
       <div class="bb-head"><b>Its brain, live</b><span id="bb-note">every neuron and a sample of its synapses, as they settle each moment</span><button type="button" id="brain-hide" title="Hide its brain">Hide</button></div>
-      <canvas id="cortex" aria-label="The parrot's whole brain seen from the side: its senses, two cortical regions, the association region, the prefrontal region with its working memory, the recall memory and the motor region, lit by their activity as they settle"></canvas>
+      <div class="whole" id="whole-box" hidden><canvas id="whole" role="img" aria-label="The parrot's whole brain, live: every neuron in its zone and every synapse between them, lit by their activity, with its memories along the top; below, the same brain as a scan that glows where its synapses are busiest."></canvas><canvas id="whole-names" aria-hidden="true"></canvas></div>
+      <canvas id="cortex" aria-label="The parrot's whole brain seen from the side: its senses (eyes, the question asked, the ear and its own voice), the learned code, cortex 1, the association region (cortex 2), the prefrontal region with its working memory, the recall memory, the forecast and its turn, lit by their activity as they settle; below them, its records of moments"></canvas>
     </div>
     <button class="brain-show" id="brain-show" type="button" hidden>Show its brain</button>
     <button class="nut" id="pistachio" type="button" disabled aria-label="Give it a pistachio">
@@ -60,21 +104,32 @@
 
 <div class="start" id="start" role="dialog" aria-modal="true" aria-labelledby="start-title">
   <div class="sheet">
-    <h2 id="start-title">Parrot live preview</h2>
-    <p>The parrot's <a href="https://github.com/muellerberndt/cadence" target="_blank" rel="noopener">Cadence</a> brain runs in this page. Camera readings and sound memories stay in this tab with the local eye.</p>
+    <h2 id="start-title">Teach the parrot</h2>
+    <p>The parrot watches you through your camera and hears you through your microphone. Its brain, a deep <a href="https://github.com/muellerberndt/cadence" target="_blank" rel="noopener">Cadence</a> brain, runs in this page. Nothing it sees or hears is recorded or sent anywhere<span class="not-minimal">, unless you turn on the judged eye below</span>.</p>
+    <p class="only-minimal">Hold something up and ask: <i>“What is this?”</i>, <i>“What colour is this?”</i>, <i>“Is this red?”</i> Right? Give it a pistachio. Wrong? Say the right word. Its first words come from <button type="button" class="link voices-link">real people's voices</button>. <a href="live-help.html" target="_blank" rel="noopener">How it works</a></p>
     <ol class="how">
-      <li>Hold something up to the camera and say a short phrase. The ear can keep the sound for this visit.</li>
-      <li>Try the recorded questions. Replies to new objects and phrases can be wrong.</li>
-      <li>Give a correct reply a <b>pistachio</b> while the button is active.</li>
+      <li class="if-newborn">It knows no words. Every word it says is one of yours, and a word means what you paid it for with pistachios.</li>
+      <li class="if-school">It has been to pre-school: it knows <span class="school-words">red, yellow, blue, cup, ball and book</span>, learned from recordings of <button type="button" class="link voices-link">real people's voices</button>. <span class="if-habit">Show it one and it calls it out.</span><span class="if-sentences">Ask it about one and it answers; it understands sentences like “The colour is green”.</span></li>
+      <li>Hold a thing up and ask. When it is wrong, say the right word; when it is right, give it a pistachio. A short guide stays beside it once you start.</li>
+      <li class="if-newborn">Like a real parrot, it needs patience: a word takes two or three pistachios.</li>
+      <li class="if-school">Like a real parrot, it needs patience: a new word takes a wrong guess before it is right.</li>
     </ol>
     <fieldset class="eye-choice">
       <legend>Its eye for shapes and surfaces</legend>
-      <label><input type="radio" name="eye" value="local" checked> <span><b>Local.</b> It sees each thing's colour, size and place, computed in this page.</span></label>
-      <label id="proxy-choice" hidden><input type="radio" name="eye" value="proxy"> <span><b>Judged.</b> The local proxy sends a small cropped photo to OpenAI's Decisions API for shape and surface ratings. At most one crop goes out every four seconds, up to 150 per visit.</span></label>
+      <label><input type="radio" name="eye" value="local" checked> <span><b>Local.</b> It sees each thing's colour, size, shape and surface, computed in this page.</span></label>
+      <label id="proxy-choice" hidden><input type="radio" name="eye" value="proxy"> <span><b>Judged.</b> The local proxy sends a small cropped photo of each new thing to OpenAI's Decisions API, which rates its shape and surface: at most one every four seconds, up to 150 a visit.</span></label>
     </fieldset>
     <p class="start-error" id="start-error" role="alert" hidden></p>
     <button class="go" id="go" type="button" disabled>Loading the brain…</button>
-    <p class="small">Use Chrome or Edge on a laptop or desktop.</p>
+    <p class="small">Chrome or Edge on a laptop or desktop, with sound on. <a href="live-help.html" target="_blank" rel="noopener">How it works</a></p>
+  </div>
+</div>
+<div class="voices" id="voices" role="dialog" aria-modal="true" aria-labelledby="voices-title" hidden>
+  <div class="sheet">
+    <h2 id="voices-title">Its first words</h2>
+    <p>The parrot learned its first words in a pre-school, from recordings of real people saying them. The recordings come from <a href="https://lingualibre.org" target="_blank" rel="noopener">Lingua Libre</a> and <a href="https://www.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a> and are published on <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a> under the licences shown. The parrot heard each of them; it keeps copies of some, resampled to 16 kHz and trimmed, as the voice it answers in, and those copies keep each recording's licence. Each word below links to its recording.</p>
+    <ul class="voice-list" id="voice-list"><li>Loading the credits…</li></ul>
+    <button class="go" id="voices-close" type="button">Close</button>
   </div>
 </div>
 <script type="module" src="live.js"></script>

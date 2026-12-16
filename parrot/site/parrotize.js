@@ -6,6 +6,7 @@
 // parameters are starting points to be set from measurements of Grey parrot speech.
 //
 //   parrotize(pcm, rate, variant, options) -> { pcm: Float32Array at 16 kHz, rate: 16000 }
+//   (the fast variant, 'chipmunk', returns the phrase at 1.35 times its own rate)
 
 const OUT = 16000;
 
@@ -246,7 +247,10 @@ export function parrotize(pcm, rate, variant = 'buzz', options = {}) {
   const o = { ...DEFAULTS, ...options };
   const x = Float32Array.from(pcm);
   if (variant === 'recording') return { pcm: resample(x, rate, OUT), rate: OUT };
-  if (variant === 'chipmunk') return { pcm: bandpass(resample(x, rate * 1.35, OUT), OUT, o.band), rate: OUT };
+  if (variant === 'chipmunk') { // the phrase itself played 1.35 times as fast: no resampling, so its whole band stays
+    const fast = rate * 1.35;
+    return { pcm: bandpass(x, fast, [o.band[0], Math.min(1.35 * o.band[1], 0.45 * fast)]), rate: fast };
+  }
   const A = analyse(x, rate);
   let y;
   if (variant === 'alex') {

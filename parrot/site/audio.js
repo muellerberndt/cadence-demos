@@ -65,6 +65,11 @@ export function parrotVoice(ctx, buffer, dest, pitch = PARROT.pitch, when = 0, P
   return { src, tones, duration: dur };
 }
 
+/** The microphone as it is: no echo cancelling, no noise suppression and no automatic gain. The ear judges a sound
+ *  against the room it heard just before and its sound codes ignore loudness, so it needs no gain control; a gain that
+ *  rises in the quiet between words lifts the room's hum until it stands above the level the ear remembers. */
+const MIC = { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+
 export class ParrotAudio {
   constructor() {
     this.ctx = null; this.mic = false; this.level = 0;
@@ -75,7 +80,7 @@ export class ParrotAudio {
 
   /** The parrot's own voice is sounding (or just was: the room and the microphone's delay carry it a little longer).
    *  The brain's ear is told, so it does not take its own voice for the visitor's. */
-  ownVoice(now = performance.now()) { return now < this.voiceUntil + 250; }
+  ownVoice(now = performance.now(), tail = 250) { return now < this.voiceUntil + tail; }
   said(spoken, seconds) { if (spoken) this.voiceUntil = Math.max(this.voiceUntil, performance.now() + 1000 * seconds); return spoken; }
   /** For the page's checks: samples given to the ear along the microphone's own path, as a visitor's voice
    *  reaches it (not played aloud; `aloud`: also to the page's output, so a recording of the page holds the
@@ -127,10 +132,11 @@ export class ParrotAudio {
   /** The ear's worklet, with or without the microphone: what reaches it is heard. */
   async openEar() {
     if (this.node) return;
-    if (!this.workletReady) { await this.ctx.audioWorklet.addModule(new URL('./ear-worklet.js', import.meta.url)); this.workletReady = true; }
+    // (the version: a browser keeps a worklet's module even through a hard reload, and an ear of before the resampler hears nothing)
+    if (!this.workletReady) { await this.ctx.audioWorklet.addModule(new URL('./ear-worklet.js?v=2', import.meta.url)); this.workletReady = true; }
     if (this.node) return;
     this.node = new AudioWorkletNode(this.ctx, 'parrot-ear');
-    this.node.port.onmessage = ({ data }) => this.heard(data);
+    this.node.port.onmessage = ({ data }) => { if (data.hello) this.earInfo = data.hello; else this.heard(data); };
     this.listening = true;
   }
   /** A remembered word rendered offline through the parrot voice (for checks). */
@@ -148,7 +154,8 @@ export class ParrotAudio {
   open() {
     if (this.ctx) return;
     const AC = window.AudioContext || window.webkitAudioContext;
-    this.ctx = new AC({ sampleRate: RATE });
+    this.ctx = new AC(); // (the device's own rate: a forced rate can keep a Mac's audio from starting; the ear resamples)
+    this.earInfo = null;
     this.gain = this.ctx.createGain(); this.gain.gain.value = 0.9; this.gain.connect(this.ctx.destination);
     this.outA = this.ctx.createAnalyser(); this.outA.fftSize = 4096; this.gain.connect(this.outA); this.outBuf = new Float32Array(4096); this.outPrev = 0; // (what the page plays: its own voice's copy for the ear)
   }
@@ -160,7 +167,17 @@ export class ParrotAudio {
     return this.ctx.state === 'running';
   }
 
-  async startMic() {
+  /** Hear another microphone (a device id from enumerateDevices), the ear's path kept. */
+  async useMic(deviceId) {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: deviceId }, ...MIC } });
+    this.stream?.getTracks().forEach((t) => t.stop());
+    this.source?.disconnect();
+    this.stream = stream;
+    this.source = this.ctx.createMediaStreamSource(stream);
+    this.source.connect(this.micGain);
+  }
+
+  async startMic(deviceId = null) {
     // the context starts here; a browser lets it run only after a click or a key, so a page that opens
     // with the microphone on hears from the first click or key on
     this.open();
@@ -170,7 +187,13 @@ export class ParrotAudio {
       for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, go, true);
     }
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new Error('The microphone works only on localhost or https.');
-    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: false, autoGainControl: true } });
+    const constraints = MIC;
+    try { // the microphone chosen on this page before, if it is still there
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: deviceId ? { ...constraints, deviceId: { exact: deviceId } } : constraints });
+    } catch (e) {
+      if (!deviceId) throw e;
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: constraints });
+    }
     this.source = this.ctx.createMediaStreamSource(this.stream);
     await this.openEar();
     this.micGain = this.ctx.createGain();
@@ -186,6 +209,9 @@ export class ParrotAudio {
   }
 
   heard({ samples, frame, rms }) {
+    if (!this.earInfo || (Math.abs(this.ctx.sampleRate - 16000) > 1 && !this.earInfo.resampled)) { // (an ear that would hear at the wrong rate hears nothing)
+      this.staleFrames = (this.staleFrames || 0) + 1; return;
+    }
     this.samples.copyWithin(0, HOP); this.samples.set(samples, 1600 - HOP);
     if (frame) {
       this.frames.push(frame); if (this.frames.length > 10) this.frames.shift(); // the ear's display
@@ -193,6 +219,7 @@ export class ParrotAudio {
       this.pcmQueue.push(samples); if (this.pcmQueue.length > 1000) this.pcmQueue.shift(); // and its 160 samples of audio
     }
     this.level += (Math.min(1, rms * 6) - this.level) * 0.3;
+    this.rms = rms; this.frameCount = (this.frameCount || 0) + 1; // (the page shows them: does sound arrive?)
     if (rms > 0.02) this.heardLoud = true;
   }
 

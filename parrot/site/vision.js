@@ -2,8 +2,8 @@
 // the visitor holds up (its box, distance, width and colour), with a count of the things shown (looks) and
 // whether the current one is held still. It senses only; what the parrot makes of it is the page's business.
 //
-// Every frame is read on this machine. MediaPipe Tasks Vision (its code and wasm from jsDelivr, its models from
-// Google's model store) runs in two workers: one reads faces on every frame the browser delivers, the other reads
+// Every frame is read on this machine. MediaPipe Tasks Vision (its code and wasm from the site's vendor folder
+// where it is there, else from jsDelivr; its models from Google's model store) runs in two workers: one reads faces on every frame the browser delivers, the other reads
 // the things held up and their colour every `objectsEvery` ms. The main thread only hands them downscaled copies
 // of frames (ImageBitmaps, transferred, not copied again) and keeps the readings, so the page's frames never wait
 // on a model. Version 0.10.35 is pinned: the 1.x releases post usage statistics to Google once a minute, 0.10.35
@@ -18,6 +18,13 @@
 
 const MP = '0.10.35';
 export const MEDIAPIPE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP}`;
+const VENDORED = new URL(`vendor/mediapipe/${MP}`, import.meta.url).href;
+let base = null;
+/** Where the workers load MediaPipe from: the site's vendor folder where it is there, else jsDelivr (asked once). */
+export function mediapipe() {
+  return (base ??= fetch(VENDORED + '/vision_bundle.mjs', { method: 'HEAD' })
+    .then((r) => (r.ok && !/text\/html/.test(r.headers.get('content-type') || '') ? VENDORED : MEDIAPIPE), () => MEDIAPIPE));
+}
 export const MODELS = {
   face: 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',
   objects: 'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite',
@@ -372,7 +379,7 @@ export class Vision {
     const names = Object.keys(MODEL_ROLE).filter((k) => MODEL_ROLE[k] === role);
     const fail = (e) => { for (const k of names) { this.status[k] = 'failed'; this.errors[k] = message(e); } };
     for (const k of names) this.status[k] = 'loading';
-    return new Promise((done) => {
+    return mediapipe().then((root) => new Promise((done) => {
       let worker;
       try {
         const url = URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' }));
@@ -399,9 +406,9 @@ export class Vision {
         w.ready = m.on.length > 0;
         done();
       };
-      worker.postMessage({ type: 'init', role, base: MEDIAPIPE, module, models: MODELS, delegates, holdable: HOLDABLE,
+      worker.postMessage({ type: 'init', role, base: root, module, models: MODELS, delegates, holdable: HOLDABLE,
         minScore: SIGHT.minScore, startScore: SIGHT.startScore, grow: SIGHT.hand, around: SIGHT.around, raised: SIGHT.raised });
-    });
+    }));
   }
 
   next() {
@@ -513,6 +520,18 @@ export class Vision {
     const sx = fit === 'fill' ? ew / W : s, sy = fit === 'fill' ? eh / H : s, ox = (ew - W * sx) / 2, oy = (eh - H * sy) / 2;
     const x = mirrored ? W - box.x - box.w : box.x;
     return { left: ox + x * sx, top: oy + box.y * sy, width: box.w * sx, height: box.h * sy };
+  }
+
+  /** A picture of a box's region of the current frame for the page's own eye: the same square as ``crop``'s, as a bitmap. */
+  async picture(box, size = 224) {
+    const v = this.video, W = v.videoWidth, H = v.videoHeight;
+    if (!box || !W) throw new Error('nothing to see');
+    const side = Math.max(box.w, box.h) * 1.15, sx = box.x + box.w / 2 - side / 2, sy = box.y + box.h / 2 - side / 2, k = size / side;
+    const c = this.pictured ||= new OffscreenCanvas(size, size), g = c.getContext('2d');
+    g.fillStyle = '#808080'; g.fillRect(0, 0, size, size);
+    const x0 = Math.max(0, sx), y0 = Math.max(0, sy), x1 = Math.min(W, sx + side), y1 = Math.min(H, sy + side);
+    if (x1 > x0 && y1 > y0) g.drawImage(v, x0, y0, x1 - x0, y1 - y0, (x0 - sx) * k, (y0 - sy) * k, (x1 - x0) * k, (y1 - y0) * k);
+    return createImageBitmap(c);
   }
 
   /** A JPEG data URL of a box's region of the current frame, unmirrored (text reads the right way round): a square

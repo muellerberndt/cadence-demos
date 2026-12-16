@@ -50,6 +50,15 @@ RANGE = {"head_yaw": (-75.0, 75.0), "head_pitch": (-25.0, 35.0), "head_roll": (-
 DISTANCE_UNITS = 12
 END_QUIET = 30   # frames of quiet that end an utterance (0.3 s: the pauses inside a spoken phrase are shorter)
 ONSET, STAY = 2.5, 1.5  # nats above the room's level at which an utterance begins, and above which it goes on (11 dB and 6.5 dB: a voice 10 dB above a room's noise is heard whole; with 4.0 for both, short words in a room at 20 dB were cut to their peaks and left out as clicks)
+STANDS = 2.0  # nats an utterance's loud core (its loudest 80 ms) stands above the room both just before it (0.1 to 0.3 s before its
+              # onset) and after it (the quiet that ended it), each the room's median: a word rises out of the room and falls back
+              # to it (ONSET above the room's low percentile is about this far above its median). The room itself, risen above a
+              # level that held its quieter past (a fan speeding up, a microphone's gain coming back up), does neither
+VOICES, VOICE_BELOW = 5, 4.0  # the visitor's speaking level: the loudest core of the last five utterances it took in (not clips played
+                              # straight into its ear); one whose core lies more than 4 nats (17 dB) below it is the room's (a fan's
+                              # surge, a voice across the room), not a word said to it. In one visitor's room its sounds lay 4.2 to 7.0
+                              # below the visitor's voice, the visitor's phrases at most 3.7 (a murmur), a word said 12 dB softer 2.8
+NO_SIGNAL = math.log(40 * 1e-6) + 0.05  # a frame's energy (log power) at the ear's digital silence: no sound reached the ear (a microphone muted while a clip plays straight into the ear, or a moment that brought no frames). It tells nothing of the room: kept out of the room's level and spectrum, a room's sound coming back after it would stand above them and be heard as an utterance until they caught up (3 s)
 OWN_TAIL = 3     # moments after its own voice in which a sound counts as its own (the room's echo of it)
 ROOM = 256  # the slots a memory keeps free for a visit's sounds beyond the saved memory it starts from
 SHORTEST = 8  # frames (80 ms): the least a word stands above the room
@@ -264,6 +273,9 @@ class Host:
         self.running = math.log(1e-6)  # the ear's running level, which a sudden sound breaks
         self.quiet_for = 0
         self.pre: list = []      # the last 80 ms before a sound's onset (its soft start: an h, an f)
+        self.pre_n = 0           # of the sound being heard, the frames heard before its onset
+        self.room_before = None  # of the sound being heard, the room's level just before it (log power)
+        self.voices: list = []   # the loud cores of the last utterances taken in (log power): the visitor's speaking level
         self.spoiled = False     # the visitor's sound overlapped the parrot's own: only a fragment was heard
         self.since_loud = 99     # frames since the last loud one
         self.startled = -100
@@ -356,6 +368,22 @@ class Host:
         p = np.exp(frames.astype(np.float64))
         q = np.maximum(p - np.exp(self.noise)[None, :], 0.2 * p)
         return np.log(q + 1e-6).astype(np.float32)
+
+    def stands(self, quiet: int) -> tuple[float | None, float | None, float | None]:
+        """How far the utterance just ended stands above the room (nats): its loud core (the loudest 80 ms) against the
+        room just before it (``room_before``: 0.1 to 0.3 s before its onset, the last frames of sound heard then) and
+        against the room it fell back to (the ``quiet`` frames that ended it), each the median of its frames; None where
+        those frames hold too little sound (digital silence: a clip played straight into the ear, the microphone muted
+        around it); and the core itself."""
+        e = np.log(np.exp(np.asarray(self.sound, np.float64)).sum(axis=1))
+        body, after = e[self.pre_n: len(e) - quiet], e[len(e) - quiet:]
+        if not len(body):
+            return None, None, None
+        core = float(np.sort(body)[-SHORTEST:].mean())
+        after = after[after >= NO_SIGNAL]
+        rise = core - self.room_before if self.room_before is not None else None
+        fall = core - float(np.median(after)) if len(after) >= 10 else None
+        return rise, fall, core
 
     def hear_sound(self, frames: np.ndarray, pcm: np.ndarray | None = None) -> dict | None:
         """A voice-like sound the visitor made, cleaned of the background, told to the memories; the
@@ -735,18 +763,20 @@ class Host:
         spotted = []     # the words that became known this moment, in the utterance being heard
         for f, chunk in zip(frames, chunks):
             e = float(np.log(np.exp(f.astype(np.float64)).sum()))
-            # a sudden sound: a loud onset after quiet that the ear's running level did not predict
-            if self.saying <= 0 and e - self.running > 5.0 and self.quiet_for > 30 and self.t - self.startled > 20:
-                startle = True; self.startled = self.t
-            self.quiet_for = self.quiet_for + 1 if e < self.running + 2.0 else 0
-            self.running += 0.05 * (e - self.running)
-            # the background's level: a low percentile of the last three seconds' frames
-            self.levels[self.level_at % len(self.levels)] = e; self.level_at += 1
-            seen = self.levels[: min(self.level_at, len(self.levels))]
-            self.floor = float(np.percentile(seen, 10)) if len(seen) >= 20 else max(self.floor, e)
-            if e < self.floor + STAY:
-                self.noise = np.logaddexp(self.noise + math.log(0.97), f.astype(np.float64) + math.log(0.03))
-            loud = e > self.floor + (STAY if self.sound else ONSET)
+            signal = e >= NO_SIGNAL  # (a frame of digital silence is quiet, and tells nothing of the room)
+            if signal:
+                # a sudden sound: a loud onset after quiet that the ear's running level did not predict
+                if self.saying <= 0 and e - self.running > 5.0 and self.quiet_for > 30 and self.t - self.startled > 20:
+                    startle = True; self.startled = self.t
+                self.quiet_for = self.quiet_for + 1 if e < self.running + 2.0 else 0
+                self.running += 0.05 * (e - self.running)
+                # the background's level: a low percentile of the last three seconds' frames
+                self.levels[self.level_at % len(self.levels)] = e; self.level_at += 1
+                seen = self.levels[: min(self.level_at, len(self.levels))]
+                self.floor = float(np.percentile(seen, 10)) if len(seen) >= 20 else max(self.floor, e)
+                if e < self.floor + STAY:
+                    self.noise = np.logaddexp(self.noise + math.log(0.97), f.astype(np.float64) + math.log(0.03))
+            loud = signal and e > self.floor + (STAY if self.sound else ONSET)
             self.since_loud = 0 if loud else self.since_loud + 1
             foreign = loud and self.saying > 0 and self.calling and self._foreign(e, voiced_now)
             if foreign:  # a voice coming in over a word it says by itself: after 30 ms of it, it stops
@@ -764,6 +794,10 @@ class Host:
             if loud and self.saying <= 0:
                 if not self.sound:
                     self.sound = list(self.pre)  # the word's soft start, heard just before its onset
+                    self.pre_n = len(self.pre)
+                    # the room just before it: 0.1 to 0.3 s before its onset, behind the soft start the 80 ms before hold
+                    back = [(self.level_at - k) % len(self.levels) for k in range(10, 32)] if self.level_at >= 32 else []
+                    self.room_before = float(np.median(self.levels[back])) if back else None
                     self.sound_pcm = list(self.pre_pcm)
                     self.follower.start()
                     self.gap = 0
@@ -787,7 +821,14 @@ class Host:
                     parts = self.sound_pcm[:keep]
                     heard_pcm = np.concatenate(parts) if parts and all(c is not None for c in parts) else None
                     ok, why = self.voice_like(heard, heard_pcm)
+                    rise, fall, core = self.stands(self.quiet)
+                    if ok and min((v for v in (rise, fall) if v is not None), default=STANDS) < STANDS:
+                        ok, why = False, "room"
+                    elif ok and core is not None and self.voices and core < max(self.voices) - VOICE_BELOW:
+                        ok, why = False, "far"
                     got = None
+                    if ok and not self.spoiled and core is not None and fall is not None:  # (a clip played into its ear falls to digital silence: not the visitor's voice)
+                        self.voices = (self.voices + [core])[-VOICES:]
                     if ok and not self.spoiled:  # a fragment heard over its own voice is not learned
                         got = self.hear_sound(heard, heard_pcm)
                         learned = got or learned
@@ -798,7 +839,7 @@ class Host:
                         ended = True
                     e_h = np.log(np.exp(heard.astype(np.float64)).sum(axis=1))
                     self.events = (self.events + [{"t": self.t, "frames": len(heard), "loud": int(np.sum(e_h > self.floor + STAY)), "kind": why, "gap": int(self.gap), "start": int(self.level_at - len(self.sound)),
-                                                   "spoiled": bool(self.spoiled), "audio": 0 if heard_pcm is None else int(len(heard_pcm)),
+                                                   "spoiled": bool(self.spoiled), "audio": 0 if heard_pcm is None else int(len(heard_pcm)), "rise": None if rise is None else round(rise, 2), "fall": None if fall is None else round(fall, 2),
                                                    "kept": got is not None, "write": None if got is None else self.heard_event["write"]}])[-40:]
                     self.sound = []; self.sound_pcm = []; self.quiet = 0; self.spoiled = False
             self.pre = (self.pre + [f])[-8:]
