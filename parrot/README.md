@@ -100,6 +100,8 @@ page's sensors, live. `?panels` shows the page with every panel for work on it.
 | answer "is this ...?" with the right yes or no | 229 of 240 |
 | name what its school showed it, in new views | every colour and shape, 85% of the names, 80% of the materials |
 | after one telling, name a real thing held in a hand (films of CORe50, the thing shown again elsewhere) | 48 of 62 |
+| in the page itself: learn four new words each (orange, black, metal, spoon) from one telling, for four visitors | 16 of 16, also for another thing with the same trait and at the end of the visit |
+| in the page itself: answer soon | every question; 0.8 to 0.9 seconds after it ended, at the median |
 
 **Its limits.**
 
