@@ -1,0 +1,21 @@
+{
+ "model": "dinov2-small",
+ "d": 384,
+ "k": 64,
+ "readouts": [
+  "round",
+  "long",
+  "hollow",
+  "handle",
+  "flat",
+  "tall",
+  "gloss",
+  "rough",
+  "clear",
+  "soft"
+ ],
+ "axes": "principal axes of COCO train2017 crops",
+ "mean": "CORe50 hand-held things, places 1 to 3",
+ "photos": 5895,
+ "frames": 1800
+}

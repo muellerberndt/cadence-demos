@@ -47,7 +47,22 @@ the page's own code (`site/scene.js`, `site/pistachio.js`); they have no model f
 | `site/vendor/three/three.module.min.js` and `site/vendor/three/jsm/` (`OrbitControls.js`, `GLTFLoader.js`, `RGBELoader.js`, `BufferGeometryUtils.js`) | [three.js](https://github.com/mrdoob/three.js) r160 | the three.js authors | MIT (`site/vendor/three/LICENSE`) |
 | `site/pack/cadence_net-0.101.0-py3-none-any.whl` | [Cadence](https://github.com/muellerberndt/cadence) 0.101.0, the release on PyPI | Bernhard Mueller | GPL-3.0 (the licence text is inside the wheel) |
 | `site/pack/py/parrotbrain/meaning/`, `parrot/`, `words/` | [Cadence](https://github.com/muellerberndt/cadence), its branches `lane-0100-meaning` and `lane-0100-parrot` | Bernhard Mueller | GPL-3.0 |
-| `site/pack-live/cadence_net-*.whl` | [Cadence](https://github.com/muellerberndt/cadence) at the commit `site/pack-live/manifest.json` names (`wheel_source`), built unchanged but for its version, which marks it a development build | Bernhard Mueller | GPL-3.0 (the licence text is inside the wheel) |
+| `site/pack-v1/cadence_net-0.110.0-py3-none-any.whl`, `site/pack-v1/cadence_kernel.wasm` | [Cadence](https://github.com/muellerberndt/cadence) 0.110.0, the release | Bernhard Mueller | GPL-3.0 (the licence text is inside the wheel) |
+
+### What Parrot 1.0 was schooled on
+
+`site/pack-v1/live/CREDITS.json` lists every recording its school used, with its text, speaker, author, licence and page.
+
+| What | Source | Author | Licence | Changes |
+| --- | --- | --- | --- | --- |
+| spoken words (colours, shapes, materials, names of things, yes and no, praise) | [Lingua Libre](https://lingualibre.org) and Wiktionary pronunciation files on [Wikimedia Commons](https://commons.wikimedia.org) | the speakers `CREDITS.json` names | CC0, CC BY-SA 4.0, CC BY-SA 3.0, CC BY 4.0, CC BY 3.0 US or public domain, as `CREDITS.json` says for each | cut to the word, 16 kHz, one loudness; kept as samples and as the codes the page's ear makes of them. A sound made from a CC BY-SA recording stays under that licence |
+| spoken sentences, seventy-four | recorded for the parrot | Bernhard Mueller, and a speaker who goes by Chris | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | the same |
+| questions asked aloud, in twenty-six voices, and the visitor's voice in `site/tests/fixtures/visit.npz` | generated with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | hexgrad | Apache-2.0 (the model) | the same; six of the voices were held back for tests |
+| pictures of things, as the codes the page's eye makes of them (no picture is in the folder) | [COCO](https://cocodataset.org) train2017 | the COCO Consortium; each photo its Flickr author's | annotations CC BY 4.0; each photo under its own Creative Commons licence | cropped to the thing, then reduced to 64 numbers |
+| films of things held in a hand, as the same codes | [CORe50](https://vlomonaco.github.io/core50/) | V. Lomonaco and D. Maltoni | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | the same |
+
+`site/soundcode.bin` was fitted on sentences spoken by Kokoro voices in five languages (`site/tools/fit_sound_code.py`), and
+`site/objectcode.bin` on the COCO and CORe50 pictures above.
 
 ## Generated for this page
 
@@ -100,5 +115,8 @@ repository's `shared/`) are this repository's own.
 | [NumPy](https://numpy.org), as Pyodide's package | jsDelivr | the NumPy developers | BSD-3-Clause |
 | IBM Plex Sans, IBM Plex Mono | Google Fonts | IBM Corp. | SIL Open Font License 1.1 |
 | Sora | Google Fonts | The Sora Project Authors | SIL Open Font License 1.1 |
+| [WavLM base+](https://huggingface.co/microsoft/wavlm-base-plus), Parrot 1.0's ear for sounds, in the ONNX form of [Xenova/wavlm-base-plus](https://huggingface.co/Xenova/wavlm-base-plus) | Hugging Face | Microsoft | MIT |
+| [DINOv2 small](https://huggingface.co/facebook/dinov2-small), Parrot 1.0's eye for things, in the ONNX form of [onnx-community/dinov2-small](https://huggingface.co/onnx-community/dinov2-small) | Hugging Face | Meta AI | Apache-2.0 |
+| [Transformers.js](https://github.com/huggingface/transformers.js), which runs the two | jsDelivr | Hugging Face | Apache-2.0 |
 | [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) 0.10.35, the live page's eye (`site/vision.js`) | jsDelivr | Google LLC | Apache-2.0 |
 | MediaPipe's BlazeFace short-range face detector, EfficientDet-Lite0 object detector and hand landmarker models | Google's MediaPipe model store (storage.googleapis.com) | Google LLC | Apache-2.0 |

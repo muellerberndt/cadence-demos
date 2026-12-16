@@ -95,7 +95,7 @@ settled state behind every action, and Eyes shows the whole brain settling for o
 
 ## The demos
 
-Every demo runs on `cadence-net` 0.95.2, except Out of Sight (0.99.0), Parrot (0.101.0) and Behind the Van (0.106.1, recorded). Each says on its page what it
+Every demo runs on `cadence-net` 0.95.2, except Out of Sight (0.99.0), Parrot (0.110.0) and Behind the Van (0.106.1, recorded). Each says on its page what it
 shows about Cadence and why that matters, explains every part of itself under a small question
 mark, and has a help page; [shared/STANDARD.md](shared/STANDARD.md) states the standard they share.
 
@@ -114,7 +114,7 @@ mark, and has a help page; [shared/STANDARD.md](shared/STANDARD.md) states the s
 | [Wild](wildlife/) | **Brains that learn in life and evolve.** Every animal has a Cadence brain of its own with real memory and a real state, running in real time: it learns from what its actions bring, its young watch it and learn (Evolution v2), and its genes pass to its young with small changes. Runs in your browser; a world server of your own keeps worlds running while nobody watches. | Cadence's native core (Rust) per animal; in the browser as WebAssembly, on a server in Docker |
 | [Castlevania](castlevania/) · [watch](https://cadence.floatingpragma.ai/demos/castlevania) | **Real memory, a real state, in real time.** A frozen Cadence brain plays from what its eye sees, with a memory of this game's moments and a state it carries from move to move. A look-ahead on the emulator checks its moves near enemies: stage 3 on all nine starts, lives lost 36 to 5. | A deep `Brain.compose` with recall, raised by a savestate teacher and search; a local server runs the emulator |
 | [Super Mario Bros.](mario/) | **World 1 from the screen, on your own ROM.** A frozen Cadence brain sees grey blocks of the screen and a few readings of Mario's own body and settles on its buttons every four frames, beside its brain view. In one five-life run it cleared 1-1 to 1-4 with the same weights. | `Brain.compose` (256), raised by a savestate coach with DAgger; a local window runs the emulator |
-| [Parrot](parrot/) | **Sounds as symbols.** A parrot's brain hears a spoken question and answers in sound: each sound it keeps is linked to its meaning, and an answer brings back its sound. The questions come from a list, and it answers about the thing in focus. | `cadence-net` 0.101.0 with the demo's own packages, in the browser, in Pyodide |
+| [Parrot](parrot/) | **Teach it with your camera.** Hold something up, ask *What colour is this?* aloud, and the parrot answers in its own voice. Tell it a word it never heard once, and that word answers from then on: it becomes a new memory in its brain, which you watch whole beside it, every neuron and synapse. Pay right answers with a pistachio. | One `Brain.compose` with `cadence.bound` records, 2,681 neurons; in the browser, `cadence-net` 0.110.0 in Pyodide. Its first page, a drawn room with five things, runs 0.101.0 |
 
 ## Putting a demo on your own site
 

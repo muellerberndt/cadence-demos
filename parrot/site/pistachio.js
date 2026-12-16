@@ -45,6 +45,12 @@ export class Pistachio {
     return true;
   }
 
+  /** The nut thrown before is taken at once: one in flight is caught now (`onCatch`), one in the beak eaten. */
+  finish() {
+    if (this.phase === 'flying') { this.phase = 'caught'; this.onCatch?.(); }
+    if (this.phase === 'caught') { this.phase = 'idle'; this.nut.visible = false; this.scene.attach(this.nut); this.onDone?.(); }
+  }
+
   beakPoint(out = new THREE.Vector3()) {
     const s = this.parrot.sockets.mouth || this.parrot.bones.lower_mandible || this.parrot.bones.head;
     s.getWorldPosition(out);

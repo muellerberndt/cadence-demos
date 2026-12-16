@@ -44,47 +44,76 @@ understands that sound the next time.
 The page's help (`site/help.html`) explains every part of the screen, and its brain explainer
 (`site/brain-explainer.html`) how the brain answers.
 
-## Live preview with camera and microphone
+## Parrot 1.0: teach it with your camera
 
-`site/live.html` runs a separate deep brain with camera and microphone inputs. It can keep a
-new utterance as one sound and play it back when the voice motor selects that sound. The head
-motor selects a horizontal bearing. An active **Pistachio** button scores the spoken reply
-shown at that moment.
+`site/live.html` is a page of its own with a brain of its own. The parrot watches you through your camera and
+hears you through your microphone. Hold something up and ask *What is this?*, *What colour is this?*, *What
+shape is it?*, *What is it made of?* or *Is this red?* When it is right, give it a pistachio. When it is wrong,
+say the right word. A word it never heard it learns from one telling, for that thing and for others like it.
 
 ```sh
-python3 -m http.server 8842 --directory parrot/site
-# Or serve with the optional judged eye enabled on the local proxy:
-python3 parrot/site/tools/proxy.py --key-file <file>
+python3 -m http.server 8842 --directory parrot/site       # then open http://localhost:8842/live.html
 ```
 
-Open <http://localhost:8842/live.html> in Chrome or Edge.
+Open it in Chrome or Edge on a laptop or desktop with a graphics chip. The first visit loads its ear and its eye, two
+public models, from Hugging Face; the browser keeps them. To serve them yourself, or to run on a computer without a
+graphics chip, fetch them into the folder first: `python3 parrot/site/tools/fetch_models.py` (362 MB; `--small`: 129 MB,
+eight bits, for the processor alone). What it sees and hears stays on your computer.
 
-- **The eye** runs MediaPipe's face, object and hand detectors locally and reports colour, size
-  and place. If you select the judged eye, the local proxy sends crops to OpenAI's Decisions API
-  for estimates of visual features. It sends at most one crop every four seconds and 150 in a
-  visit. A late or failed judgment leaves that look with the local readings. The proxy holds
-  the key, and the microphone stream stays in the browser.
-- **The ear** keeps unfamiliar utterances whole. A question its starting memory knows is heard
-  as a sequence of words. Other phrases use one of 64 sound units. The voice can play their audio.
-- **The brain** has two cortical regions and one association region of 128 neurons each, with
-  apical compartments, deep teaching and returns from the motor region. It uses one recall head
-  with slot strength and importance. Its voice and head each have their own motor slot. After
-  30 seconds away, the host calls `Brain.rest()` and reports whether there was rehearsal work.
-- **Its bootstrap** (`PYTHONPATH=parrot/live python -m parrotlive.bootstrap --school words --out RUN_DIR`)
-  teaches it in a simulated world with visual observations, spoken forms and scores for correct
-  replies. The default schedule runs credit calibration during its first 2,400 blocks. The preview
-  pack records its checkpoint and Cadence wheel in `site/pack-live/manifest.json`. Its shipped
-  training readings do not include a matched held-out comparison.
+**One brain.** A Cadence brain of 2,681 neurons and 817,728 synapses (`cadence-net` 0.110.0) decides what the
+parrot says and when. Its senses are the thing in view (colour, shape, material, size, and which thing it is),
+the question it was asked, the sound it just heard, its own voice, a clock, and how near what it heard lies to a
+question it knows. Ten times a second the whole brain settles, and its motor region stays quiet, answers, says
+a word back or names the thing. No rule of the page says when to speak.
 
-The shipped live brain has a starting vocabulary. In the host check it heard a preset question
-about a held apple and gave a wrong answer. It did echo a newly recorded sound. The experimental
-`--school binding` starts each life with arbitrary phrases and trains separate answers for an
-object's name and colour. Test a packed binding checkpoint with
-`live_host_check.py --pack PATH --require-binding`. This checks for each object's own answer after
-teaching two conflicting answers with the same question. The seed-2 development checkpoint
-(SHA-256 `f523cd058593941a408fb28472d891e57f5a44b5d9ab639f9aeef5bbb6ea1d14`) got
-one of four first replies right against a four-of-four gate. The preview ships the words-school
-checkpoint. Its host check reached rest after one paid echo and recorded zero consolidation lessons.
+**What it learned before you meet it.** It was schooled in this order, on recordings under free licences (see
+[ATTRIBUTION.md](ATTRIBUTION.md)):
+
+1. *Taking turns.* Four acts, ten moments a second, and nothing but pistachios: for an answer soon after a
+   question, for a word said back after it was told one. A timing region of 64 neurons reads the ear, the clock
+   and the nearness to a question straight from the senses.
+2. *Words.* Sixteen: five colours (red, yellow, blue, white, green), three shapes (round, flat, long), three
+   materials (plastic, wood, glass) and five names (ball, cup, book, apple, bottle), each learned by asking, guessing, being told and being paid.
+3. *Yes and no.* Asked *is this red?* it asks itself what colour it would say. Whether that is the word it heard
+   is what "yes" and "no" were paid for.
+
+**What it learns from you.** In a visit its synapses stay as its school left them. What grows is its memory:
+every moment is kept as a record that binds what it saw, what it was asked, what it heard and what it said
+(`cadence.bound`). A word told once answers from then on; a pistachio keeps its record for good, and a "no"
+brings another word. A question finds by itself which sense it asks about: a field that every thing called *red*
+shares, and that differs from word to word, is what *what colour* means. A visit starts from the school's memory
+and ends with the page.
+
+**What you see.** Bottom right is the whole brain, twice, as it runs. Above, every neuron stands in its labelled
+zone and every synapse is a curve lit by its weight and its sender's activity; the dots along the top are its
+records, gold-rimmed where a pistachio paid them, and lit when an answer comes from them. A pistachio sets off
+a burst of dopamine, whose size is what the brain reckoned: what came less what it expected. Below is the same
+brain as a scan that glows where its synapses are busiest. The retina and the inner ear at its edge are the
+page's sensors, live. `?panels` shows the page with every panel for work on it.
+
+**How it did.** Measured with visitors whose voices its school never used (six of Kokoro's twenty-six, held back):
+
+| What it was asked to do | Result |
+| --- | --- |
+| answer a question, and not repeat it | 316 of 316 answered, none repeated |
+| say back a word it is told | 284 of 284 |
+| answer "is this ...?" with the right yes or no | 229 of 240 |
+| name what its school showed it, in new views | every colour and shape, 85% of the names, 80% of the materials |
+| after one telling, name a real thing held in a hand (films of CORe50, the thing shown again elsewhere) | 48 of 62 |
+| in the page itself: learn four new words each (orange, black, metal, spoon) from one telling, for four visitors | 16 of 16, also for another thing with the same trait and at the end of the visit |
+| in the page itself: answer soon | every question; 0.8 to 0.9 seconds after it ended, at the median |
+
+**Its limits.**
+
+- It takes one thing at a time, held up near the camera, and one short sentence at a time.
+- It confuses things that look alike, a cup and a bottle above all, and words that sound alike.
+- Asked about something it cannot know, it guesses: it has no word for "I do not know".
+- It finds a thing it was taught by seeing it. Told only a name, with nothing in view, it recalls the right
+  thing less than half the time among eight.
+- Every pistachio surprises it alike: it does not learn to expect one.
+
+`site/tools/proxy.py --key-file FILE` serves the page with an optional judged eye (`?panels`): crops of the
+things you hold up then go to OpenAI's Decisions API, which rates shape and surface.
 
 ## How it works
 
@@ -146,15 +175,16 @@ starting memory never heard (the folder ships none); `--only presets` needs none
 `evidence/fresh_clone_release_0101.json` holds a run from a fresh clone, and
 `evidence/release_0101.json` the move to 0.101.0.
 
-The live page:
+Parrot 1.0:
 
 ```sh
-python parrot/site/tests/live_host_check.py    # its host in CPython, laid out as the worker lays out pack-live/
-python parrot/site/tests/live_page_check.py    # the page in headless Chromium: the brain, a question, a pistachio
+python parrot/site/tests/live_visit_check.py   # a short visit with its brain in CPython, laid out as the worker lays it out
 python parrot/site/tests/vision_check.py       # the eye on a fake webcam made from the images in tests/fixtures/vision/
-python parrot/site/tests/proxy_check.py        # local judge request and limits, with the upstream response mocked
-node --test parrot/site/tests/judge_check.mjs  # decode the judged eye's response
+python parrot/site/tests/proxy_check.py        # the judged eye's local proxy and its limits, the upstream response mocked
+node --test parrot/site/tests/judge_check.mjs  # decoding the judged eye's response
 ```
+
+The first page:
 
 ```sh
 python3 parrot/site/tests/test_words.py        # hearing, keeping and strengthening a word
@@ -174,10 +204,11 @@ node parrot/site/tests/dsp_parity.mjs          # the page's ear against the libr
 | `site/worker.js`, `site/pack/` | the brain in Pyodide: the manifest (with the SHA-256 of every file, checked before anything runs), the hosts (`py/parrotbrain/`), the wheel, the trained brain |
 | `site/pack/py/parrotbrain/` | `sounds.py` and `host.py` (the hearing, the page's own), `trained.py` and `page.py` (the trained brain's host), and `meaning/`, `parrot/`, `words/`, carried from the library's development branches [`lane-0100-meaning`](https://github.com/muellerberndt/cadence/tree/lane-0100-meaning) and [`lane-0100-parrot`](https://github.com/muellerberndt/cadence/tree/lane-0100-parrot) |
 | `site/help.html`, `site/brain-explainer.html` | the help page and the brain explainer |
-| `site/live.html`, `live.js`, `live.css`, `vision.js`, `judge.js` | the live page: its loop, its eye and its judged eye |
-| `site/pack-live/` | the live brain in Pyodide: the manifest, the hosts (`py/parrotbrain/`, with `live/`), the wheel, the bootstrapped brain (`live/`) |
-| `live/parrotlive/` | the live brain's anatomy, training world, school, bootstrap and page host |
-| `site/tools/proxy.py`, `site/tools/build_live_pack.py` | the local server with the judged eye's proxy; building `pack-live/` |
+| `site/live.html`, `live.js`, `live.css`, `wholebrain.js`, `live-help.html` | Parrot 1.0: the page, its loop, the two views of its brain and its help |
+| `site/vision.js`, `objectcode.*`, `soundcode*`, `models/`, `judge.js` | its eye (the hand and the thing, then which thing it is), its ear for sounds, their two models' settings (the models come from Hugging Face, or from this folder after `tools/fetch_models.py`), the judged eye |
+| `site/pack-v1/` | Parrot 1.0's brain in Pyodide: the manifest (with the SHA-256 of every file), its host (`py/parrotbrain/`), the released wheel and its compiled kernels, the schooled brain, what it remembers and its teachers' credits (`live/`) |
+| `live/parrotlive/` | `symbols.py`, the host of Parrot 1.0 (its brain's anatomy, its turns, its words, yes and no), and the hosts and worlds of earlier live brains |
+| `site/tools/proxy.py`, `site/tools/build_live_pack.py` | the local server with the judged eye's proxy; building a live pack |
 | `site/tools/` | building the starting sounds, the question list and the manifest |
 | `site/tests/` | the checks above |
 | `evidence/` | the readings behind the numbers |

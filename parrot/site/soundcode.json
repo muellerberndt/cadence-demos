@@ -1,0 +1,21 @@
+{
+ "model": "wavlm-base-plus-12",
+ "dtype": "q8",
+ "layer": "last",
+ "d": 768,
+ "k": 64,
+ "part_axes": 48,
+ "segments": 4,
+ "loud_db": 20.0,
+ "sentences": 77,
+ "frames": 6243,
+ "languages": [
+  "en",
+  "es",
+  "fr",
+  "it",
+  "pt"
+ ],
+ "variance_kept": 0.8129,
+ "sha256": "bc8a2be4aa1903c7e0e7cff5f61a54d879348a90682e367bd0693e93da4f6138"
+}
