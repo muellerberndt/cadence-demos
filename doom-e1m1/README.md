@@ -28,3 +28,8 @@ python tools/check_explain.py doom-e1m1
 
 The game is Freedoom (BSD licence) in ViZDoom; the video replays the brain's commands at 1920x1080
 and arrives at the same pose as the recorded game at every decision.
+
+The brain was developed and tested with [Simulusion](https://www.simulusion.co/), a platform for
+training and testing AI agents in simulated worlds. The level, the 160x120 screen and the moves the
+brain can send are those of Simulusion's Freedoom E1M1 world; the lessons and the test games ran in a
+local copy of that world.

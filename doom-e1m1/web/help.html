@@ -42,6 +42,7 @@
     <p><b>The eye.</b> A vision network reads each 160x120 frame and reports the body's heading, the floor's height, how near the surface is in each of 40 columns, where enemies are in each column, and where the body stands. The brain's map (the library's map of things, read as a sense) holds where the body stands and where enemies were seen, cell by cell over the level.</p>
     <p><b>The brain.</b> A Cadence brain of 3,912 neurons: 3,280 sensory inputs and 632 neurons in its regions. Each pathway has two cortices. Walking reads the heading, the floor's height and the map of where the body stands, and answers which way to turn and whether to walk on. Doors read the same and how near the surface ahead is and how long ago the use key was pressed, and answer when to press. Fighting reads the heading, the eye's enemy columns, the map of enemies and of where the body stands, health and ammunition, and how long ago an enemy fell, and answers whether to fight, where to aim and whether to back off. The association region joins the pathways; the working memory carries its state from decision to decision; the motor region holds every slot's answer and the move the game receives. At each decision the whole brain settles to an equilibrium; the note beside "The brain" counts the sweeps it took.</p>
     <p><b>How it learned.</b> By lessons from a teacher program that plans its way through the level from the level's own map and the game's true positions. The teacher also labelled the moments the brain reached in its own games, so the brain learned what to do in the places its own mistakes lead to. The brain on this page is frozen: it learns nothing while it plays.</p>
+    <p><b>Where it was developed.</b> With <a href="https://www.simulusion.co/" target="_blank" rel="noopener">Simulusion</a>, a platform for training and testing AI agents in simulated worlds. The level, the 160x120 screen and the moves the brain can send are those of Simulusion's Freedoom E1M1 world. The brain's lessons and its test games ran in a local copy of that world, and an earlier brain of the same line reached the exit on the platform itself, in a recorded game.</p>
 
     <h2 id="numbers">The numbers</h2>
     <table><thead><tr><th>Reading</th><th>Value</th></tr></thead><tbody>
@@ -63,7 +64,7 @@
       <li>The brain decides every two game frames. The video replays its commands at a higher resolution and a wider view than the brain saw.</li>
     </ul>
 
-    <footer>Recorded with Cadence 0.106.0 in ViZDoom. <a href="https://github.com/muellerberndt/cadence-demos/tree/main/doom-e1m1" target="_blank" rel="noopener">The demo on GitHub</a> · <a href="https://github.com/muellerberndt/cadence" target="_blank" rel="noopener">Cadence on GitHub</a></footer>
+    <footer>Recorded with Cadence 0.106.0 in ViZDoom. Developed and tested with <a href="https://www.simulusion.co/" target="_blank" rel="noopener">Simulusion</a>. <a href="https://github.com/muellerberndt/cadence-demos/tree/main/doom-e1m1" target="_blank" rel="noopener">The demo on GitHub</a> · <a href="https://github.com/muellerberndt/cadence" target="_blank" rel="noopener">Cadence on GitHub</a></footer>
   </main>
 </body>
 </html>
