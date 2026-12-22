@@ -1,0 +1,145 @@
+{
+ "schema": "physical-spider-promise/1",
+ "checked_utc": "2026-12-22T17:30:55.518205+00:00",
+ "claim": {
+  "kicker": "LEARNS IN ITS OWN LIFE, FROM OUTCOMES",
+  "tagline": "One life: 3,661,907 moments, 8,146 meals, no gait given"
+ },
+ "evidence": "evidence/hunter-2026-12-21.json",
+ "checks": [
+  {
+   "name": "claim_numbers_are_the_evidence",
+   "passed": true,
+   "detail": {
+    "tagline": "One life: 3,661,907 moments, 8,146 meals, no gait given",
+    "moments": "3,661,907",
+    "meals": "8,146"
+   }
+  },
+  {
+   "name": "the_save_is_the_one_the_evidence_names",
+   "passed": true,
+   "detail": {
+    "spider.json": "d23aefe0aeb5919e1f85a06143d3c06aa51da96e254eb6af088f7f5975e04b68",
+    "spider.npz": "17402eba6077fcec269054bb606e6b391b08eb5e805ee326c2fa2a50889a08f3"
+   }
+  },
+  {
+   "name": "the_page_continues_the_life_the_evidence_describes",
+   "passed": true,
+   "detail": {
+    "first": {
+     "moment": 3661955,
+     "eaten": 8146,
+     "policy": "brain"
+    },
+    "later": {
+     "moment": 3662035,
+     "eaten": 8148
+    }
+   }
+  },
+  {
+   "name": "the_continued_life_goes_on",
+   "passed": true,
+   "detail": {
+    "first": {
+     "moment": 3661955,
+     "eaten": 8146,
+     "policy": "brain"
+    },
+    "later": {
+     "moment": 3662035,
+     "eaten": 8148
+    }
+   }
+  },
+  {
+   "name": "the_save_is_left_unchanged",
+   "passed": true,
+   "detail": "saves/hunter-2026-12-21"
+  },
+  {
+   "name": "a_newborn_brain_lives_on_the_page",
+   "passed": true,
+   "detail": {
+    "start": {
+     "moment": 41,
+     "policy": "brain"
+    },
+    "moments": 1112,
+    "modes_seen": [
+     "aroused"
+    ],
+    "learning_sweeps": 35,
+    "sweeps": 32
+   }
+  },
+  {
+   "name": "its_outcomes_arouse_it_and_it_learns",
+   "passed": true,
+   "detail": {
+    "start": {
+     "moment": 41,
+     "policy": "brain"
+    },
+    "moments": 1112,
+    "modes_seen": [
+     "aroused"
+    ],
+    "learning_sweeps": 35,
+    "sweeps": 32
+   }
+  },
+  {
+   "name": "pause_stops_the_moments_and_resume_continues_them",
+   "passed": true,
+   "detail": {
+    "held": 1234,
+    "two_seconds_later": 1234,
+    "after_resume": 1354
+   }
+  },
+  {
+   "name": "no_console_error_page_error_or_failed_request",
+   "passed": true,
+   "detail": []
+  }
+ ],
+ "errors": [],
+ "load_average": [
+  1.13232421875,
+  5.26171875,
+  6.5341796875
+ ],
+ "hunter": {
+  "first": {
+   "moment": 3661955,
+   "eaten": 8146,
+   "policy": "brain"
+  },
+  "later": {
+   "moment": 3662035,
+   "eaten": 8148
+  }
+ },
+ "newborn": {
+  "start": {
+   "moment": 41,
+   "policy": "brain"
+  },
+  "moments": 1112,
+  "modes_seen": [
+   "aroused"
+  ],
+  "learning_sweeps": 35,
+  "sweeps": 32
+ },
+ "pause": {
+  "held": 1234,
+  "two_seconds_later": 1234,
+  "after_resume": 1354
+ },
+ "seconds": 52.4,
+ "passed": true
+}

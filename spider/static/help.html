@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learning Physical Spider · Help</title>
+  <meta name="description" content="What the Learning Physical Spider shows: one Cadence brain in an eight-legged body under MuJoCo physics, which learns all its life from what its acts bring, to walk and then to hunt.">
+  <link rel="stylesheet" href="cadence-help.css">
+  <script src="cadence-explain.js"></script>
+</head>
+<body>
+  <header class="help-bar"><span class="crumb">cadence / <b>Learning Physical Spider</b> / help</span><span class="spacer"></span><a href="./">Back to the demo</a></header>
+  <main class="help">
+    <h1>Learning Physical Spider</h1>
+    <p class="lede">A spider of eight legs and twenty-four joints lives in a physics world. One Cadence brain moves every joint, moment by moment, and learns from what its moves bring: metres forward and food it catches and eats.</p>
+    <p class="shows"><b>What it shows about Cadence</b>A Cadence brain learns during its life, from the world's outcomes alone, with real memory and a real state. Nobody shows it how to walk or how to hunt, and no program between brain and muscles makes a gait. In one life of 3,661,907 moments the same brain learned to stand, to walk and to find, catch and eat 8,146 pieces of food.</p>
+    <nav class="toc" aria-label="On this page"><a href="#see">What you see</a><a href="#why">Why it matters</a><a href="#do">What you can do</a><a href="#how">How it works</a><a href="#numbers">The numbers</a><a href="#limits">Limits</a></nav>
+
+    <h2 id="see">What you see</h2>
+    <p>In the middle, the spider in its world, drawn from the physics each moment: the body, its legs and feet, the ground (a plane, hills, rocks or boulders), shrubs where they stand, and grasshoppers and beetles, its food.</p>
+    <ul>
+      <li><b>The readings</b> (top left): the moment, the brain's mode, metres forward and from birth, the speed, the reward, the falls, the feet on the floor, and the senses: obstacles felt and seen, food felt through the ground and seen.</li>
+      <li><b>The reward</b>: each part of what the world pays and takes, given in green and taken in red.</li>
+      <li><b>The law</b>: the settings of the reward, which you can change while the spider lives.</li>
+      <li><b>The brain</b>: the living brain's activity and its live settings (temperature, need, heat, memory).</li>
+      <li><b>The world, the body, food</b>: the arena and shrubs, the spider's look, and the food you place.</li>
+    </ul>
+
+    <h2 id="why">Why it matters</h2>
+    <p>A walking robot is usually given a gait, a balance controller or a teacher. Here the brain gets the joints' angles, the feet's contacts, the body's tilt and motion and a few senses, and sets each joint to one end of its range or holds it. What a gait is, how to turn to food, when to stop and eat: the brain finds out from what each move brings, while it lives. Its memory and state go on from moment to moment and across saves, so a life can run for days.</p>
+
+    <h2 id="do">What you can do</h2>
+    <ul>
+      <li><b>Place food</b>: choose a grasshopper or a beetle, press place and click on the ground, or press scatter 20. Watch whether the spider turns to it.</li>
+      <li><b>Change the law</b>: pay more or less per metre, switch shaping hints on or off, and see how the gait and the hunting change over the next tens of thousands of moments.</li>
+      <li><b>Change the world</b>: a different arena, shrubs, refill of eaten food.</li>
+      <li><b>Retune the living brain</b>: its temperature and the other live settings.</li>
+      <li><b>Compare with controls</b>: switch to random (a baseline) or frozen (a brain that answers and learns nothing).</li>
+      <li><b>Save, load, reset</b>: a saved life goes on from the same moment; reset starts a newborn.</li>
+    </ul>
+
+    <h2 id="how">How it works</h2>
+    <p><b>The body.</b> MuJoCo simulates the spider: gravity, mass, friction, contacts, tilting and falling. Each joint has a servo with bounded torque; a command sets its target to one end of its range or keeps it. One moment is 50 ms of the world.</p>
+    <p><b>The brain.</b> One Cadence brain, composed once and living through <code>Brain.live</code>, with a slot per leg (27 choices of its three joints), a recall memory and a state carried from moment to moment. It is aroused, and learns, when it wants more than it gets.</p>
+    <p><b>The senses.</b> Joint angles and targets, speed, turning, tilt, each foot's contact and load, touch on each leg, sight of the nearest obstacle in eight directions, vibration of nearby prey in each foot, and sight of the nearest food in eight directions.</p>
+    <p><b>The reward.</b> Metres forward along its own heading, held within a cap, and each moment of eating food it caught. Shaping hints are optional additions the owner can switch on: they take or give reward for posture, held-up or dragged legs, turning, effort and closing on food. The help from outside: while the body has lain for 200 moments the fallen temperature samples its acts more widely, and while it stands without moving for 200 moments the stuck temperature does; neither chooses an act.</p>
+
+    <h2 id="numbers">The numbers</h2>
+    <table><thead><tr><th>Reading of one life (body 3fb856595553ae40, seed 0)</th><th>Value</th></tr></thead><tbody>
+      <tr><td>Moments lived at the save</td><td class="n">3,661,907</td></tr>
+      <tr><td>Pieces of food eaten</td><td class="n">8,146</td></tr>
+      <tr><td>Moments per meal over the whole life</td><td class="n">449.5</td></tr>
+      <tr><td>Metres forward along its heading</td><td class="n">48,088</td></tr>
+      <tr><td>Metres from its point of birth</td><td class="n">1,990</td></tr>
+      <tr><td>Falls</td><td class="n">6</td></tr>
+      <tr><td>Reward a moment, 30,000 moments' mean, at moment 540,525 (circling)</td><td class="n">0.0106</td></tr>
+      <tr><td>The same at moment 3,561,225 (hunting)</td><td class="n">0.1322</td></tr>
+      <tr><td>Live changes of the law in this life</td><td class="n">18</td></tr>
+    </tbody></table>
+    <p class="note">From <code>evidence/hunter-2026-12-21.json</code>, written by <code>tools/evidence_from_save.py</code> from the save of that life, bound to it by the save's SHA-256.</p>
+
+    <h2 id="limits">Limits</h2>
+    <ul>
+      <li>The numbers are one life on one machine. Its law was changed live 18 times, among the changes the shaping hints <code>approach_pay</code> and <code>yaw_pay</code>; no life without them and no control was measured beside it.</li>
+      <li>The body's numbers (sizes, masses, torques, friction) are chosen and unmeasured against a real spider.</li>
+      <li>Its gait is its own: in that life it carried itself on a few legs and dragged its left hind leg.</li>
+      <li>Learning takes long: hundreds of thousands of moments for a walk, millions for hunting.</li>
+      <li>The demo runs on your own machine with Python, MuJoCo and <code>cadence-net</code> on the CPU; the page is a window on the server's life.</li>
+    </ul>
+
+    <footer>The brain runs on your machine with cadence-net 0.110.0. <a href="https://github.com/blumenkistl/learning-physical-spider" target="_blank" rel="noopener">The demo on GitHub</a> · <a href="https://github.com/muellerberndt/cadence" target="_blank" rel="noopener">Cadence on GitHub</a></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "slug": "spider",
+  "title": "Learning Physical Spider",
+  "page_dir": "static",
+  "card": "An eight-legged spider under real physics, one Cadence brain moving every joint. It learns to walk and to hunt in its own life.",
+  "tagline": "One life: 3,661,907 moments, 8,146 meals, no gait given",
+  "kicker": "LEARNS IN ITS OWN LIFE, FROM OUTCOMES",
+  "feature": "One Cadence brain with real memory and a real state moves the 24 joints of a spider in MuJoCo. Paid only for metres forward and food eaten, it learned in one life to walk and to find, catch and eat its prey.",
+  "howTo": "Place grasshoppers and beetles and watch it turn to them. Change what the world pays, the arena or the shrubs, retune the living brain, or switch to a random or a frozen control.",
+  "help": "help.html",
+  "evidence": [
+    "spider/evidence/hunter-2026-12-21.json",
+    "spider/evidence/promise_test-20261222.json"
+  ],
+  "localOnly": {
+    "reason": "The spider's physics runs in MuJoCo on a Python server, so this page needs the server on your own machine.",
+    "command": "cd spider && python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt && .venv/bin/python server.py"
+  },
+  "promise_test": "cd spider && .venv/bin/python tools/promise_test.py --out evidence/promise_test-<date>.json"
+}
