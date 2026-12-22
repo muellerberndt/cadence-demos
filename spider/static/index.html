@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learning Physical Spider</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/cadence-explain.css">
+  <script src="/static/cadence-explain.js"></script>
+  <script type="importmap">
+    {"imports": {"three": "/static/vendor/three/three.module.min.js"}}
+  </script>
+</head>
+<body>
+  <canvas id="world"></canvas>
+  <div id="init" class="show" role="status" aria-live="polite"><div class="init-box"><span class="spinner"></span>Initializing, please wait</div></div>
+
+  <aside id="hud">
+    <h1>Learning Physical Spider <span id="policy" class="tag">–</span> <a data-help href="help.html" target="_blank" rel="noopener" class="help-link">help</a></h1>
+    <div class="grid">
+      <div data-explain-mark="none" data-explain="The moments this brain has lived. One moment is 50 ms of the spider&#x27;s world: the brain answers once and the world gives one outcome."><span class="k">moment</span><span class="v" id="moments">0</span></div>
+      <div data-explain-mark="none" data-explain="What the brain does this moment: aroused, it learns from the outcome; routine, it answers and learns nothing; refused, it gave no answer."><span class="k">mode</span><span class="v" id="mode">idle</span></div>
+      <div data-explain-mark="none" data-explain="Metres walked along the body&#x27;s own heading over its whole life. This is what the reward pays; a circle counts too."><span class="k">forward</span><span class="v" id="forward">0.000 m</span></div>
+      <div data-explain-mark="none" data-explain="Straight-line metres from where the spider was born, whatever the way. Walking in circles adds little here."><span class="k">from birth</span><span class="v" id="net">0.000 m</span></div>
+      <div data-explain-mark="none" data-explain="The mean forward speed over the last 100 moments."><span class="k">speed ø</span><span class="v" id="speed">0.000 m/s</span></div>
+      <div data-explain-mark="none" data-explain="The mean reward a moment over the last 1,000 moments: what the world paid the brain for its acts."><span class="k">reward ø</span><span class="v" id="reward">–</span></div>
+      <div class="wide speedrow" data-explain-mark="none" data-explain="The speed as a bar: blue forward, red backward, over the last 1,000 moments; the tick is the last 100."><span class="k">mean</span><div class="speedbar"><div class="zero"></div><div id="speed-fill"></div><div id="speed-mean"></div></div><span class="v" id="speed-label">0.000 m/s</span></div>
+    </div>
+    <div id="learning" data-explain-mark="none" data-explain="How much of the last 1,000 moments the brain spent aroused, which is when it learns.">
+      <div class="scale"><span>Brain Stall</span><span class="v" id="learning-pct">–</span><span>Learning</span></div>
+      <div class="bar"><div id="learning-cover"></div></div>
+      <p class="small" id="learning-note"></p>
+    </div>
+    <div class="buttons">
+      <button data-op="pause" id="pause" data-explain-mark="none" data-explain="Stops and resumes the life. Nothing is lost while it is paused.">Pause</button>
+      <button data-op="recentre" data-explain-mark="none" data-explain="Puts the body back over the middle of the arena, with its pose, speed and heading kept.">Recentre</button>
+      <button data-op="save" data-explain-mark="none" data-explain="Writes the brain, its last outcome and the world to disk. The server also saves by itself every few minutes.">Save</button>
+      <button data-op="load" data-explain-mark="none" data-explain="Goes on with the saved life: the same brain, world and law, from the saved moment.">Load</button>
+      <button data-op="reset" id="reset" class="danger" data-explain-mark="none" data-explain="Ends this life after you confirm: the save is deleted and a newborn brain starts with the settings below.">Reset</button>
+    </div>
+    <div class="buttons">
+      <span class="k">policy</span>
+      <button data-op="policy" data-value="brain" data-explain-mark="none" data-explain="The living brain moves the body and learns.">brain</button>
+      <button data-op="policy" data-value="random" data-explain-mark="none" data-explain="A control: every joint gets a random command. It shows what a brain that learns nothing would do.">random</button>
+      <button data-op="policy" data-value="frozen" data-explain-mark="none" data-explain="A control: a copy of the brain that answers with its best guess and never learns.">frozen copy</button>
+    </div>
+    <div class="buttons">
+      <span class="k">pace</span>
+      <button data-op="pace" data-value="20" data-explain-mark="none" data-explain="Runs the world at its own speed: 20 moments a second, 1 s of the spider&#x27;s time each second.">1×</button>
+      <button data-op="pace" data-value="40" data-explain-mark="none" data-explain="Runs the world twice as fast as its own speed.">2×</button>
+      <button data-op="pace" data-value="100" data-explain-mark="none" data-explain="Runs the world five times as fast as its own speed.">5×</button>
+      <button data-op="pace" data-value="0" data-explain-mark="none" data-explain="Runs the world as fast as this machine can. The spider learns more per minute.">max</button>
+    </div>
+    <section id="pay" data-explain-mark="none" data-explain="What the world pays and takes, part by part, over the last 300 moments: given in green, taken in red.">
+      <div class="pay-head"><span>reward &amp; pay</span><span class="v" id="pay-summary">–</span></div>
+      <div id="pay-terms"></div>
+      <div class="pay-row pay-sum" data-explain-mark="none" data-explain="All parts added up, and what was paid after the cap of 0.5 a moment."><span class="k">sum</span><div class="pay-bar"><div class="zero"></div><div class="cap lo"></div><div class="cap hi"></div><div class="fill"></div><div class="tick"></div></div><span class="v" id="pay-sum">–</span></div>
+      <div class="pay-row" data-explain-mark="none" data-explain="The mean reward of every 100 moments since the page opened, newest on the right."><span class="k">history</span><canvas id="pay-history" width="300" height="44"></canvas><span class="v" id="pay-last">–</span></div>
+    </section>
+    <div class="grid box">
+      <div class="wide satrow" data-explain-mark="none" data-explain="How many of the brain&#x27;s motor outputs sit at their extremes: a sign of how sure its answers are."><span class="k">saturation</span><div class="satbar"><div id="saturation-fill"></div></div><span class="v" id="saturation">–</span></div>
+      <div class="wide" data-explain-mark="none" data-explain="The long record: the mean reward a moment over each 30,000 moments of the life. A rising line means it learns."><span class="k">progress</span><span class="v" id="progress">–</span></div>
+      <div class="wide" data-explain-mark="none" data-explain="The share of the life spent upright, and how often it fell."><span class="k">upright share / falls</span><span class="v" id="falls">–</span></div>
+      <div data-explain-mark="none" data-explain="Arousal: how strongly the brain wants more reward than it gets. Above the line it learns."><span class="k">level / want</span><span class="v" id="arousal">–</span></div>
+      <div data-explain-mark="none" data-explain="How many settling sweeps the brain took to reach its answer this moment, and how many of them learned."><span class="k">sweeps</span><span class="v" id="sweeps">–</span></div>
+      <div data-explain-mark="none" data-explain="How many of the eight feet touch the floor."><span class="k">feet planted</span><span class="v" id="stance">–</span></div>
+      <div class="wide" data-explain-mark="none" data-explain="The touch sense: which legs, and whether the front, press against a shrub or a rock."><span class="k">touching</span><span class="v" id="touching">–</span></div>
+      <div class="wide" data-explain-mark="none" data-explain="The sight sense: the nearest obstacle in eight directions round the body, up to 1.5 m."><span class="k">obstacle</span><span class="v" id="sight">–</span></div>
+      <div class="wide" data-explain-mark="none" data-explain="The vibration sense: how strongly each foot on the floor feels the steps of nearby prey."><span class="k">vibration</span><span class="v" id="vibration">–</span></div>
+      <div class="wide" data-explain-mark="none" data-explain="The prey sight: how far the nearest grasshopper or beetle is, and in which direction, up to 4 m."><span class="k">food seen</span><span class="v" id="prey-sight">–</span></div>
+      <div class="wide" data-explain-mark="none" data-explain="Pieces of food eaten in this life, and how many moments ago the last one was."><span class="k">eaten</span><span class="v" id="eaten">–</span></div>
+      <div class="wide" data-explain-mark="none" data-explain="The mean number of feet on the floor over the recent moments."><span class="k">mean stance</span><span class="v" id="mean-stance">–</span></div>
+      <div class="wide" data-explain-mark="none" data-explain="The mean reward a moment over the recent moments."cap" in red: every act pays the same and nothing is learned from the difference"><span class="k">reward / moment</span><span class="v" id="reward-mean">–</span></div>
+      <div class="wide" data-explain-mark="none" data-explain="Everything the law gave over the recent moments, before the cap."><span class="k">given</span><span class="v" id="reward-given">–</span></div>
+      <div class="wide" data-explain-mark="none" data-explain="Everything the law took over the recent moments, before the cap."><span class="k">taken</span><span class="v" id="reward-taken">–</span></div>
+      <div class="wide" data-explain-mark="none" data-explain="The most the law&#x27;s charges can take in one moment, and how often the cap held the reward."><span class="k">worst charge / capped</span><span class="v" id="worst-charge">–</span></div>
+      <div data-explain-mark="none" data-explain="How far the heading has turned over the life, and how fast it turns this moment."><span class="k">turned</span><span class="v" id="turned">–</span></div>
+      <div data-explain-mark="none" data-explain="Moments in which the brain gave no answer because its settle did not agree. The joints hold."><span class="k">refusals</span><span class="v" id="refusals">0</span></div>
+      <div data-explain-mark="none" data-explain="What one moment costs in time on this machine."><span class="k">ms / moment</span><span class="v" id="ms">–</span></div>
+      <div data-explain-mark="none" data-explain="Moments a second asked for, and how many the machine makes."><span class="k">pace</span><span class="v" id="pace">–</span></div>
+    </div>
+
+    <details id="settings">
+      <summary class="k" data-explain-mark="none" data-explain="The settings of this life: the reward law, the living brain&#x27;s settings, and what Reset gives birth to.">settings</summary>
+      <div class="settings">
+        <div class="col">
+          <p class="small" data-explain-mark="none" data-explain="The reward law. A change acts from the next moment on and is noted in the life&#x27;s history.">law, live</p>
+          <p class="group" data-explain-mark="none" data-explain="What the law gives: metres forward, food, and the optional hints that give.">paid</p>
+          <label><span data-explain-mark="none" data-explain="Reward for each metre forward, held within the cap of 0.5 a moment.">pay per metre</span><input id="law-pay_per_metre" type="number" step="any" min="0.1"></label>
+          <label><span data-explain-mark="none" data-explain="A shaping hint, off at 0: reward for each moment the body stands on its feet.">stand pay</span><input id="law-stand_pay" type="number" step="0.01" min="0" max="0.5"></label>
+          <label><span data-explain-mark="none" data-explain="A shaping hint, off at 0: reward each time a leg that was held up is set down again. It helps every leg take part.">touchdown pay</span><input id="law-touchdown_pay" type="number" step="0.01" min="0"></label>
+          <label><span data-explain-mark="none" data-explain="Reward for each moment the spider eats food it caught. 40 moments finish a meal.">meal pay</span><input id="law-meal_pay" type="number" step="0.1" min="0" max="1"></label>
+          <label><span data-explain-mark="none" data-explain="A shaping hint, off at 0: reward for each metre the spider closes on the nearest food it sees, taken back when it moves away.">approach pay</span><input id="law-approach_pay" type="number" step="0.1" min="0"></label>
+          <p class="group" data-explain-mark="none" data-explain="What the law takes: walking backward and the optional hints that charge.">charged</p>
+          <label><span data-explain-mark="none" data-explain="How much a metre backward costs, as a share of a metre forward.">backward pay</span><input id="law-backward_pay" type="number" step="0.1" min="0" max="1"></label>
+          <div class="stance-box">
+            <label><span data-explain-mark="none" data-explain="A shaping hint, off at 0: a charge for each foot short of the stance floor.">stance pay</span><input id="law-stance_pay" type="number" step="0.01" min="0"></label>
+            <label><span data-explain-mark="none" data-explain="How many feet the stance hint and the stand hint want on the floor.">stance floor</span><input id="law-stance_floor" type="number" step="1" min="1" max="8"></label>
+            <label><span data-explain-mark="none" data-explain="Counts the feet for the stance hint only while the body is upright.">stance upright</span><input id="law-stance_upright" type="checkbox"></label>
+            <p class="stance-sum" id="stance-sum" data-explain-mark="none" data-explain="What the stance hint takes for each count of feet on the floor."></p>
+          </div>
+          <label><span data-explain-mark="none" data-explain="A shaping hint, off at 0: a charge for each leg held up too long, more the higher its foot.">idle leg pay</span><input id="law-idle_leg_pay" type="number" step="0.01" min="0"></label>
+          <label><span data-explain-mark="none" data-explain="How many moments a foot may stay up before its leg counts as held up.">idle moments</span><input id="law-idle_moments" type="number" step="1" min="1"></label>
+          <label><span data-explain-mark="none" data-explain="The foot height at which a held-up leg is charged in full.">idle height</span><input id="law-idle_height" type="number" step="0.01" min="0"></label>
+          <label><span data-explain-mark="none" data-explain="A shaping hint, off at 0: a charge when the front body sits too low.">low pay</span><input id="law-low_pay" type="number" step="0.01" min="0"></label>
+          <label><span data-explain-mark="none" data-explain="A shaping hint, off at 0: a charge when the abdomen sits too low.">rear pay</span><input id="law-rear_pay" type="number" step="0.01" min="0"></label>
+          <label><span data-explain-mark="none" data-explain="A shaping hint, off at 0: a charge for each moment the head touches the floor.">head pay</span><input id="law-head_pay" type="number" step="0.01" min="0"></label>
+          <label><span data-explain-mark="none" data-explain="A shaping hint, off at 0: a charge for rocking back and forth without getting anywhere.">sway pay</span><input id="law-sway_pay" type="number" step="0.1" min="0"></label>
+          <label><span data-explain-mark="none" data-explain="Over how many moments the rocking is measured.">sway moments</span><input id="law-sway_moments" type="number" step="1" min="2"></label>
+          <label><span data-explain-mark="none" data-explain="A shaping hint, off at 0: a charge for each metre a foot slides along the floor, as a dragged leg does.">slip pay</span><input id="law-slip_pay" type="number" step="0.1" min="0"></label>
+          <label><span data-explain-mark="none" data-explain="A shaping hint, off at 0: a charge for leaning away from level.">upright pay</span><input id="law-upright_pay" type="number" step="0.025" min="0"></label>
+          <label><span data-explain-mark="none" data-explain="A shaping hint, off at 0: a charge for the strength the muscles use.">torque pay</span><input id="law-torque_pay" type="number" step="0.01" min="0"></label>
+          <label><span data-explain-mark="none" data-explain="A shaping hint, off at 0: a charge for each radian the body turns. It discourages walking in circles.">yaw pay</span><input id="law-yaw_pay" type="number" step="0.1" min="0"></label>
+          <button id="apply-law" data-explain-mark="none" data-explain="Applies the law above from the next moment on.">Apply law</button>
+        </div>
+        <div class="col">
+          <p class="small" data-explain-mark="none" data-explain="Settings of the living brain, changed during its life. Each change is noted.">brain, live</p>
+          <label><span data-explain-mark="none" data-explain="Pulls the brain&#x27;s choices toward trying everything evenly.">entropy</span><input id="live-entropy" type="number" step="0.01" min="0" max="1"></label>
+          <button id="apply-entropy" data-explain-mark="none" data-explain="Sets the entropy to the value above.">Apply entropy</button>
+          <label><span data-explain-mark="none" data-explain="The reward a moment the brain wants. Below it, the brain becomes aroused and learns.">need</span><input id="live-need" type="number" step="0.01" min="0" max="0.5"></label>
+          <button id="apply-need" data-explain-mark="none" data-explain="Sets the need to the value above.">Apply need</button>
+          <label><span data-explain-mark="none" data-explain="How widely the brain samples its answers. Higher tries more, lower repeats what works.">temperature</span><input id="live-temperature" type="number" step="0.01" min="0.01" max="2"></label>
+          <button id="apply-temperature" data-explain-mark="none" data-explain="Sets the temperature to the value above.">Apply temperature</button>
+          <label><span data-explain-mark="none" data-explain="Help from outside: the temperature used while the body has lain for 200 moments, until it stands again. Empty is off.">fallen temperature</span><input id="live-fallen_temperature" type="number" step="0.1" min="0.01" max="2" placeholder="off"></label>
+          <button id="apply-fallen_temperature" data-explain-mark="none" data-explain="Sets the fallen temperature to the value above; empty turns it off.">Apply fallen temperature</button>
+          <label><span data-explain-mark="none" data-explain="Help from outside: the temperature used while the body stands upright without moving for 200 moments, as when it hangs at a shrub. Empty is off.">stuck temperature</span><input id="live-stuck_temperature" type="number" step="0.1" min="0.01" max="2" placeholder="off"></label>
+          <button id="apply-stuck_temperature" data-explain-mark="none" data-explain="Sets the stuck temperature to the value above; empty turns it off.">Apply stuck temperature</button>
+          <label><span data-explain-mark="none" data-explain="How much wider the brain samples when its reward drops below the usual.">heat</span><input id="live-heat" type="number" step="0.1" min="0" max="4"></label>
+          <button id="apply-heat" data-explain-mark="none" data-explain="Sets the heat to the value above.">Apply heat</button>
+          <label><span data-explain-mark="none" data-explain="How fast the recall memory teaches the rest of the brain what paid.">consolidation</span><input id="live-consolidation" type="number" step="0.01" min="0" max="1"></label>
+          <button id="apply-consolidation" data-explain-mark="none" data-explain="Sets the consolidation to the value above.">Apply consolidation</button>
+          <label><span data-explain-mark="none" data-explain="How deep a moment in the recall memory must be to be kept for good.">kept</span><input id="live-kept" type="number" step="0.5" min="1" max="64"></label>
+          <button id="apply-kept" data-explain-mark="none" data-explain="Sets kept to the value above.">Apply kept</button>
+          <label><span data-explain-mark="none" data-explain="How big a step the brain takes when it learns from an outcome.">eta</span><input id="live-eta" type="number" step="0.001" min="0.0001" max="1"></label>
+          <button id="apply-eta" data-explain-mark="none" data-explain="Sets the learning rate to the value above.">Apply eta</button>
+          <p class="group" data-explain-mark="none" data-explain="How the progress the law pays is measured. Neither paid nor charged by itself.">how progress is read</p>
+          <label><span data-explain-mark="none" data-explain="Over how many moments the progress is averaged before it is paid.">window</span><input id="law-window" type="number" step="1" min="1"></label>
+          <label><span data-explain-mark="none" data-explain="Pays progress along one fixed direction of the world instead of the body&#x27;s own heading.">course</span><input id="law-course" type="checkbox"></label>
+          <label><span data-explain-mark="none" data-explain="Under the course, pays the lesser of the progress along the course and along the heading.">strict</span><input id="law-strict" type="checkbox"></label>
+          <label><span data-explain-mark="none" data-explain="Pays forward progress only while the belly is off the floor.">carried</span><input id="law-carry" type="checkbox"></label>
+          <label><span data-explain-mark="none" data-explain="Under carried, walking backward on the belly costs nothing either.">carried backward free</span><input id="law-carry_back" type="checkbox"></label>
+          <button id="apply-law-progress" data-explain-mark="none" data-explain="Applies the law from the next moment on.">Apply law</button>
+        </div>
+        <div class="col birth">
+          <p class="small" data-explain-mark="none" data-explain="What Reset gives birth to: these settings are fixed for the brain&#x27;s whole life.">next birth, on Reset</p>
+          <label><span data-explain-mark="none" data-explain="The random seed the newborn brain is made with. The same seed and settings make the same brain.">seed</span><input id="birth-seed" type="number" step="1" min="0"></label>
+          <label><span data-explain-mark="none" data-explain="How the brain&#x27;s answer moves the body: one slot per joint, per leg or per pair of legs.">slots</span><select id="birth-layout"><option value="joint">per joint</option><option value="leg">per leg</option><option value="pair">per pair</option></select></label>
+          <label><span data-explain-mark="none" data-explain="A sense: the body&#x27;s heading.">compass</span><input id="birth-compass" type="checkbox"></label>
+          <label><span data-explain-mark="none" data-explain="A sense: the speed over the ground in the world&#x27;s directions.">ground</span><input id="birth-ground" type="checkbox"></label>
+          <label><span data-explain-mark="none" data-explain="A sense: which way is up, seen from the body.">up</span><input id="birth-up" type="checkbox"></label>
+          <label><span data-explain-mark="none" data-explain="A sense: how much weight each foot carries.">load</span><input id="birth-load" type="checkbox"></label>
+          <label><span data-explain-mark="none" data-explain="How long the brain&#x27;s memory of its recent acts lasts when it learns.">hold</span><input id="birth-hold" type="number" step="0.01" min="0" max="1" placeholder="none"></label>
+          <label><span data-explain-mark="none" data-explain="The newborn&#x27;s pull toward trying every choice evenly.">entropy</span><input id="birth-entropy" type="number" step="0.05" min="0"></label>
+          <label><span data-explain-mark="none" data-explain="How much of its recent past the newborn brain hears with each moment.">history</span><input id="birth-history" type="text" placeholder="none" spellcheck="false"></label>
+          <label class="span"><span data-explain-mark="none" data-explain="Other settings for the newborn, written as name=value.">genes</span><input id="birth-genes" type="text" placeholder="founder" spellcheck="false"></label>
+          <p class="small span" id="genesline" data-explain-mark="none" data-explain="The settings and seed this brain was born with.">–</p>
+        </div>
+      </div>
+    </details>
+    <div class="grid settings-desc">
+      <div class="wide" data-explain-mark="none" data-explain="The reward law this life is paid under."><span class="k">law</span><span class="v" id="law">–</span></div>
+      <div class="wide" data-explain-mark="none" data-explain="The body: its model&#x27;s fingerprint. A save goes on only in the same body."><span class="k">body</span><span class="v" id="body">–</span></div>
+    </div>
+    <p class="small">drag to turn the world · wheel to zoom · <span id="link">connecting…</span></p>
+    <details id="history">
+      <summary class="k" data-explain-mark="none" data-explain="Every change of the law and every load in this life, with its moment.">Law change history</summary>
+      <p id="notes" class="small"></p>
+    </details>
+  </aside>
+
+  <aside id="brainpanel">
+    <div class="top">
+      <span>Inside the brain <span class="small" id="brainpanel-note"></span></span>
+      <span class="tools"><button id="view-fit" data-explain-mark="none" data-explain="Back to the resting view.">fit</button><button id="view-spin" class="on" data-explain-mark="none" data-explain="Turns the view slowly until you drag.">spin</button></span>
+    </div>
+    <p class="small" id="brainline">–</p>
+    <p class="small" id="memoryline" hidden data-explain-mark="none" data-explain="The recall memory: the moments the brain keeps and reads back when it decides.">–</p>
+    <canvas id="memorybar" width="416" height="12" hidden data-explain-mark="none" data-explain="The recall memory&#x27;s slots, oldest on the left. Gold marks moments kept for good."></canvas>
+    <canvas id="brain" width="416" height="104" data-explain-mark="none" data-explain="The brain&#x27;s activity this moment, region by region."></canvas>
+    <div class="host" id="view-host" data-explain-mark="none" data-explain="The whole brain, every neuron and synapse: blue is activity, gold marks synapses that changed this moment. Drag to turn it, wheel to zoom."></div>
+    <p class="small">blue: activity · gold: synapses changed this moment · drag to orbit, wheel to zoom</p>
+  </aside>
+
+  <div id="rightlow">
+  <aside id="worldpanel">
+    <div class="top"><span data-explain-mark="none" data-explain="The arena, the shrubs and how the world is drawn.">The world</span></div>
+    <div class="buttons">
+      <label for="arena" class="k" data-explain-mark="none" data-explain="The ground: a plane, hills, steep hills, rocks, or boulders to climb. The brain does not sense its height.">arena</label>
+      <select id="arena">
+        <option value="flat">flat</option>
+        <option value="hills">hills</option>
+        <option value="steep">steep</option>
+        <option value="rocks">rocks</option><option value="boulders">boulders</option>
+      </select>
+    </div>
+    <div class="buttons">
+      <label for="surface" class="k" data-explain-mark="none" data-explain="How the ground looks. It changes nothing for the body.">surface</label>
+      <select id="surface">
+        <option value="plain">plain</option>
+        <option value="meadow">meadow</option>
+        <option value="gravel">gravel</option>
+        <option value="mixed">meadow & gravel</option>
+      </select>
+    </div>
+    <div class="buttons">
+      <label for="shrubs" class="k" data-explain-mark="none" data-explain="Shrubs on the ground: solid obstacles the spider can touch and see.">shrubs</label>
+      <select id="shrubs">
+        <option value="none">none</option>
+        <option value="some">some</option>
+        <option value="many">many</option>
+      </select>
+      <label for="follow" class="k" data-explain-mark="none" data-explain="Whether the camera follows the spider or stays where it is.">view</label>
+      <select id="follow">
+        <option value="follows">follows</option>
+        <option value="fixed">fixed</option>
+      </select>
+    </div>
+    <div class="buttons">
+      <label for="ground-colour" class="k" data-explain-mark="none" data-explain="The colour of the ground. Kept in this browser only.">ground</label>
+      <input type="color" id="ground-colour" value="#1b2230">
+      <label for="grid-colour" class="k" data-explain-mark="none" data-explain="The colour of the grid lines. Kept in this browser only.">grid</label>
+      <input type="color" id="grid-colour" value="#262e3c">
+      <button id="view-default" data-explain-mark="none" data-explain="Back to the page&#x27;s own colours and light.">default</button>
+    </div>
+    <div class="buttons">
+      <label for="light" class="k" data-explain-mark="none" data-explain="How bright the light is.">light</label>
+      <input type="range" id="light" min="0.3" max="3" step="0.1" value="1">
+      <span class="v" id="light-value">1.0×</span>
+    </div>
+  </aside>
+  <aside id="bodypanel">
+    <div class="top"><span data-explain-mark="none" data-explain="How the spider is drawn. The body and its physics stay the same in every look.">The body</span></div>
+    <div class="buttons">
+      <label for="look" class="k" data-explain-mark="none" data-explain="Draws the spider as a tarantula or as a robot.">look</label>
+      <select id="look">
+        <option value="tarantula">tarantula</option>
+        <option value="robot">robot</option>
+      </select>
+    </div>
+    <div class="buttons">
+      <label for="skin-prosoma" class="k" id="skin-prosoma-name" data-explain-mark="none" data-explain="The colour of the front body.">prosoma</label>
+      <input type="color" id="skin-prosoma">
+      <label for="skin-abdomen" class="k" id="skin-abdomen-name" data-explain-mark="none" data-explain="The colour of the abdomen.">abdomen</label>
+      <input type="color" id="skin-abdomen">
+    </div>
+    <div class="buttons">
+      <label for="skin-legs" class="k" id="skin-legs-name" data-explain-mark="none" data-explain="The colour of the legs.">legs</label>
+      <input type="color" id="skin-legs">
+      <label for="skin-knees" class="k" id="skin-knees-name" data-explain-mark="none" data-explain="The colour of the knees and the legs&#x27; bands.">knees</label>
+      <input type="color" id="skin-knees">
+      <button id="skin-default" data-explain-mark="none" data-explain="Back to the look&#x27;s own colours.">default</button>
+    </div>
+  </aside>
+  <aside id="foodpanel">
+    <div class="top"><span data-explain-mark="none" data-explain="Food you place for the spider: grasshoppers and beetles. Eating them pays.">Food</span></div>
+    <div class="buttons">
+      <label for="food" class="k" data-explain-mark="none" data-explain="Which kind of food to place.">food</label>
+      <select id="food"><option value="grasshopper">grasshopper</option><option value="beetle" title="a beetle: small, broad and slow, about 14 cm long as drawn, walking a 15 cm circle">beetle</option></select>
+      <button id="food-place" data-explain-mark="none" data-explain="Then click on the ground where the food is to sit. Esc stops.">place</button>
+      <button id="food-scatter" data-explain-mark="none" data-explain="Lays 20 pieces of food spread over the arena, grasshoppers and beetles in turn.">scatter 20</button>
+      <button id="food-clear" data-explain-mark="none" data-explain="Takes all the food away.">clear</button>
+      <label><input type="checkbox" id="food-refill"> <span data-explain-mark="none" data-explain="Every piece eaten comes back at once, 1 to 3 m from the spider.">refill</span></label>
+    </div>
+    <div class="small" id="food-line">none placed</div>
+  </aside>
+  <aside id="cadencepanel">
+    <div class="top"><span data-explain-mark="none" data-explain="The version of the Cadence library the brain runs on.">Cadence</span><span class="v" id="cadence-version">–</span></div>
+    <div class="top" data-explain-mark="none" data-explain="The version of MuJoCo the physics runs on."><span>MuJoCo</span><span class="v" id="mujoco-version">–</span></div>
+  </aside>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

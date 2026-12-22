@@ -1,0 +1,125 @@
+:root { color-scheme: dark; --bg: #0e1116; --panel: rgba(16, 20, 28, 0.86); --ink: #e7ebf2; --dim: #8b94a7; --accent: #5ad1ff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+#world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#hud { position: fixed; top: 12px; left: 12px; width: 400px; max-height: calc(100% - 24px); overflow: auto; padding: 12px 14px; background: var(--panel); border: 1px solid #262c38; border-radius: 10px; backdrop-filter: blur(6px); }
+#hud h1 { font-size: 16px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: #233; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3px 10px; }
+.grid div { display: flex; justify-content: space-between; gap: 6px; min-width: 0; white-space: nowrap; }
+.grid div .v { overflow: hidden; text-overflow: ellipsis; }
+.grid .wide { grid-column: 1 / -1; white-space: normal; }
+.grid .wide .v { overflow: visible; text-align: right; }
+.k { color: var(--dim); }
+.v { font-variant-numeric: tabular-nums; }
+.small { color: var(--dim); font-size: 12px; margin: 8px 0 0; white-space: pre-line; }
+#notes { max-height: 6.5em; overflow: auto; padding-right: 6px; scrollbar-width: thin; }   /* the law's changes and the loads add up: the newest line stays in view */
+.buttons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+button { background: #1b2230; color: var(--ink); border: 1px solid #2d3647; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.danger { border-color: #5a2a2a; color: #ff9b9b; } button.danger:hover { border-color: #ff6b6b; }
+button.on { background: #203a4a; border-color: var(--accent); }
+#settings { margin-top: 8px; font-size: 12px; } #settings summary { cursor: pointer; font-size: 15px; }
+.settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 12px; margin-top: 4px; }
+.settings .col { display: flex; flex-direction: column; gap: 3px; }
+.settings .col > .small { margin: 0 0 2px; color: var(--ink); }
+.settings .col.birth { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3px 12px; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px solid #2d3647; }
+.settings .col.birth > .small:first-child, .settings .col.birth > .span { grid-column: 1 / -1; }
+.settings .group { margin: 6px 0 0; font-size: 11px; color: var(--ink); text-transform: uppercase; letter-spacing: 0.04em; }
+.settings label { display: flex; justify-content: space-between; align-items: center; gap: 6px; color: var(--dim); white-space: nowrap; }
+.settings input[type=number], .settings input[type=text], .settings select { width: 60px; min-width: 0; background: #1b2230; color: var(--ink); border: 1px solid #2d3647; border-radius: 4px; padding: 2px 5px; font: inherit; }
+.settings input[type=text] { flex: 1; width: auto; }
+.settings .col > .small:last-child { white-space: normal; }
+.settings button { align-self: flex-start; margin-top: 3px; font-size: 12px; padding: 2px 8px; }
+.grid .speedrow { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.speedbar { position: relative; flex: 1; height: 8px; margin: 3px 0 2px; border: 1px solid #2d3647; border-radius: 4px; background: #1b2230; overflow: hidden; }
+.speedbar .zero { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #3a4458; }
+#speed-fill { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; background: var(--accent); transition: left 0.1s, width 0.1s; }
+#speed-fill.back { background: #ff6b6b; }
+#speed-mean { position: absolute; top: -1px; bottom: -1px; left: 50%; width: 2px; margin-left: -1px; background: var(--ink); transition: left 0.3s; }
+.grid .satrow { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.satbar { position: relative; flex: 1; height: 8px; margin: 3px 0 2px; border: 1px solid #2d3647; border-radius: 4px; background: #1b2230; overflow: hidden; }
+#saturation-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; background: var(--accent); transition: width 0.3s; }
+#learning { margin-top: 10px; }
+#learning .scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim); }
+#learning .scale .v { color: var(--ink); }
+#learning .bar { position: relative; height: 10px; margin-top: 3px; border: 1px solid #2d3647; border-radius: 5px; overflow: hidden; background: linear-gradient(90deg, #ff6b6b, #ffb454 50%, #7ee787); }
+#learning-cover { position: absolute; top: 0; right: 0; bottom: 0; width: 100%; background: #1b2230; }
+#learning .small { margin-top: 3px; }
+#memorybar { display: block; flex: none; width: 100%; height: 12px; margin: 4px 0 0; background: #0a0d12; border-radius: 3px; image-rendering: pixelated; }
+#memorybar[hidden] { display: none; }
+#brain { display: block; flex: none; width: 100%; height: 104px; margin: 4px 0 8px; background: #0a0d12; border-radius: 6px; }
+#upright.fallen { color: #ff6b6b; }
+.grid .v.warn { color: #ff6b6b; }
+#mode.aroused { color: #ffb454; } #mode.routine { color: #7ee787; } #mode.refused { color: #ff6b6b; }
+#brainpanel { position: fixed; top: 12px; right: 12px; width: 440px; height: min(560px, calc(100% - 24px)); display: flex; flex-direction: column; padding: 10px 12px 8px; background: var(--panel); border: 1px solid #262c38; border-radius: 10px; backdrop-filter: blur(6px); }
+#brainpanel .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 8px; }
+#brainpanel .top .small { margin: 0 0 0 6px; }
+#brainpanel #brainline, #brainpanel #memoryline { margin: 0; }
+#brainpanel .tools { display: flex; gap: 6px; }
+#brainpanel .tools button { padding: 2px 8px; font-size: 12px; }
+#brainpanel .host { position: relative; flex: 1; min-height: 0; border-radius: 6px; overflow: hidden; background: #000; }
+#brainpanel > .small { margin-top: 6px; }
+@media (max-width: 600px) { #hud { width: calc(100% - 24px); } }
+#rightlow { position: fixed; right: 12px; top: calc(min(560px, 100% - 24px) + 24px); width: 440px; display: flex; flex-direction: column; gap: 12px; }
+#worldpanel, #bodypanel, #foodpanel, #cadencepanel { padding: 10px 12px 8px; background: var(--panel); border: 1px solid #262c38; border-radius: 10px; backdrop-filter: blur(6px); }
+#worldpanel .top { font-size: 14px; margin-bottom: 2px; }
+#bodypanel .top, #foodpanel .top { font-size: 14px; margin-bottom: 2px; }
+#foodpanel .buttons { margin-top: 4px; }
+#foodpanel button.on { border-color: var(--accent); color: var(--accent); }
+#foodpanel .small { margin-top: 4px; }
+#world.placing { cursor: crosshair; }
+#bodypanel .buttons { margin-top: 4px; }
+#bodypanel input[type=color] { width: 44px; height: 24px; padding: 0 2px; background: #0a0d12; border: 1px solid #2d3647; border-radius: 4px; cursor: pointer; }
+#cadencepanel .top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+#cadencepanel .top + .top { margin-top: 4px; }
+#worldpanel .buttons { margin-top: 4px; }
+#worldpanel input[type=range] { flex: 1; min-width: 120px; accent-color: var(--accent); }
+#worldpanel input[type=color] { width: 44px; height: 24px; padding: 0 2px; background: #0a0d12; border: 1px solid #2d3647; border-radius: 4px; cursor: pointer; }
+@media (max-width: 960px) { #brainpanel, #rightlow { display: none; } }
+.toast { position: fixed; transform: translate(-50%, -4px); padding: 3px 9px; border-radius: 6px; background: #233; color: var(--accent); font-size: 12px; pointer-events: none; opacity: 0; transition: opacity 0.15s, transform 0.3s; z-index: 10; }
+.toast.show { opacity: 1; transform: translate(-50%, -26px); }
+/* the brain view's overlay is the demo's, tinted green by its own stylesheet; the page tints it blue over that */
+#brainpanel .bv-overlay { color: #a9c4e6; }
+#brainpanel .bv-legend { background: rgba(4, 8, 16, 0.84); border-color: rgba(90, 160, 230, 0.25); }
+#brainpanel .bv-legend em { color: #6f8fb3; }
+/* the wait until the spider moves: shown while the server starts, a newborn is composed or the
+   first moments run; it lets every click through, so the page stays usable behind it */
+#init { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: opacity 0.3s; z-index: 20; }
+#init.show { opacity: 1; }
+#init .init-box { display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-radius: 10px; background: var(--panel); border: 1px solid rgba(90, 209, 255, 0.3); color: var(--ink); font-size: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); }
+#init .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(90, 209, 255, 0.25); border-top-color: var(--accent); animation: init-spin 0.9s linear infinite; }
+@keyframes init-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #init .spinner { animation: none; } }
+.settings .stance-box { display: flex; flex-direction: column; gap: 3px; margin: 1px 0; padding: 2px 0 3px 6px; border-left: 2px solid #4a6a9a; }
+.settings .stance-sum { margin: 0; font-size: 11px; color: var(--dim); white-space: normal; }
+/* reward & pay: one bar per term on a shared scale, the sum against the cap, and the history */
+#pay { margin: 8px 0; padding: 8px 10px; border: 1px solid #262c38; border-radius: 8px; background: rgba(10, 13, 18, 0.55); --give: #7ee787; --take: #ff6b6b; }
+#pay .pay-head { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+#pay .pay-head .v { text-transform: none; letter-spacing: 0; color: var(--dim); }
+#pay .pay-row { display: grid; grid-template-columns: 70px minmax(0, 1fr) 58px; align-items: center; gap: 8px; font-size: 12px; margin: 2px 0; }
+#pay .pay-row .v { text-align: right; }
+#pay .pay-sum { margin-top: 5px; padding-top: 5px; border-top: 1px solid #262c38; }
+#pay .pay-bar { position: relative; height: 9px; border: 1px solid #2d3647; border-radius: 3px; background: #1b2230; overflow: hidden; }
+#pay .pay-bar .zero { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #4a556b; }
+#pay .pay-bar .cap { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed #8b94a7; display: none; }
+#pay .pay-bar .fill { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; transition: left 0.2s, width 0.2s; }
+#pay .pay-bar .fill.give { background: var(--give); } #pay .pay-bar .fill.take { background: var(--take); }
+#pay .pay-bar .tick { position: absolute; top: -1px; bottom: -1px; width: 2px; margin-left: -1px; left: 50%; background: var(--ink); display: none; }
+#pay .v.give { color: var(--give); } #pay .v.take { color: var(--take); } #pay .v.warn { color: var(--take); font-weight: 600; }
+#pay-history { display: block; width: 100%; height: 44px; background: #0a0d12; border-radius: 4px; }
+.settings-desc { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid #2d3647; font-size: 12px; }
+#history { margin-top: 6px; } #history summary { cursor: pointer; font-size: 12px; } #history #notes { max-height: 12em; }
+#learning { margin-bottom: 4px; }
+.grid.box { margin: 8px 0; padding: 8px 10px; border: 1px solid #262c38; border-radius: 8px; background: rgba(10, 13, 18, 0.55); }
+#settings > summary { color: var(--ink); }
+.settings > .col:not(.birth) { padding: 6px 8px; border: 1px solid #262c38; border-radius: 8px; background: rgba(10, 13, 18, 0.55); }
+.settings > .col.birth { padding: 6px 8px; border: 1px solid #262c38; border-radius: 8px; background: rgba(10, 13, 18, 0.55); }
+#reward-mean { white-space: nowrap; }   /* one line: a wrap that comes and goes moves the rows below */
+label.over-cap > span { color: #ff6b6b; }   /* the worst charge at the fields' values reaches the cap (app.js worstSum) */
+#hud h1 .help-link { margin-left: auto; font-size: 11px; font-weight: 400; color: #8ab4c8; text-decoration: none; }
+#hud h1 .help-link:hover { text-decoration: underline; }
+
+/* the explained parts: no question mark beside each (the card opens on a hover), the help cursor marks them */
+[data-explain] { cursor: help; }
+button[data-explain], select[data-explain], input[data-explain], label[data-explain] input, label[data-explain] select { cursor: pointer; }
