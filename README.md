@@ -95,7 +95,7 @@ settled state behind every action, and Eyes shows the whole brain settling for o
 
 ## The demos
 
-Every demo runs on `cadence-net` 0.95.2, except Out of Sight (0.99.0), Parrot (0.110.0) and Behind the Van (0.106.1, recorded). Each says on its page what it
+Every demo runs on `cadence-net` 0.95.2, except Out of Sight (0.99.0), Parrot (0.110.0), Learning Physical Spider (0.110.0) and Behind the Van (0.106.1, recorded). Each says on its page what it
 shows about Cadence and why that matters, explains every part of itself under a small question
 mark, and has a help page; [shared/STANDARD.md](shared/STANDARD.md) states the standard they share.
 
@@ -114,6 +114,7 @@ mark, and has a help page; [shared/STANDARD.md](shared/STANDARD.md) states the s
 | [Wild](wildlife/) | **Brains that learn in life and evolve.** Every animal has a Cadence brain of its own with real memory and a real state, running in real time: it learns from what its actions bring, its young watch it and learn (Evolution v2), and its genes pass to its young with small changes. Runs in your browser; a world server of your own keeps worlds running while nobody watches. | Cadence's native core (Rust) per animal; in the browser as WebAssembly, on a server in Docker |
 | [Castlevania](castlevania/) · [watch](https://cadence.floatingpragma.ai/demos/castlevania) | **Real memory, a real state, in real time.** A frozen Cadence brain plays from what its eye sees, with a memory of this game's moments and a state it carries from move to move. A look-ahead on the emulator checks its moves near enemies: stage 3 on all nine starts, lives lost 36 to 5. | A deep `Brain.compose` with recall, raised by a savestate teacher and search; a local server runs the emulator |
 | [Super Mario Bros.](mario/) | **World 1 from the screen, on your own ROM.** A frozen Cadence brain sees grey blocks of the screen and a few readings of Mario's own body and settles on its buttons every four frames, beside its brain view. In one five-life run it cleared 1-1 to 1-4 with the same weights. | `Brain.compose` (256), raised by a savestate coach with DAgger; a local window runs the emulator |
+| [Learning Physical Spider](spider/) | **It learns to use a body in its own life.** One Cadence brain moves the 24 joints of an eight-legged spider under real physics. Nothing gives it a gait: it learns from what its moves bring. One life of 3.7 million moments, with shaping hints in its reward, learned to walk and to hunt: 8,146 meals. | One continuing `Brain.live` brain, 2,587 neurons; a local Python server runs MuJoCo and the brain on the CPU |
 | [Parrot](parrot/) | **Teach it with your camera.** Hold something up, ask *What colour is this?* aloud, and the parrot answers in its own voice. Tell it a word it never heard once, and that word answers from then on: it becomes a new memory in its brain, which you watch whole beside it, every neuron and synapse. Pay right answers with a pistachio. | One `Brain.compose` with `cadence.bound` records, 2,681 neurons; in the browser, `cadence-net` 0.110.0 in Pyodide. Its first page, a drawn room with five things, runs 0.101.0 |
 
 ## Putting a demo on your own site
@@ -208,6 +209,23 @@ cd mario && python -m smb.rom ~/roms && python play.py   # the five-life run, wi
 ```
 
 See the [Mario README](mario/README.md).
+
+## [Learning Physical Spider](spider/): a body it learns to use
+
+A spider of eight legs and 24 joints lives in MuJoCo, with mass, friction and falls. One Cadence
+brain sets every joint, 20 times a second of its world, and learns while it lives from what its
+moves bring: metres forward, and food it catches and eats. No gait, balance controller or teacher
+sits between the brain and the joints. The page starts a newborn and shows its reward term by term,
+its senses and its whole brain; you place grasshoppers and beetles, change what the world pays, or
+hand the body to a random or a frozen control. In one life of 3,661,907 moments a brain learned to
+walk and to hunt, with shaping hints in its reward; the help page names them. By Gerald Wallner.
+
+```sh
+cd spider && python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python server.py   # open http://127.0.0.1:8080
+```
+
+See the [spider README](spider/README.md).
 
 ## [Patch World](patch-world/): creatures that learn the seasons
 
