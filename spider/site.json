@@ -10,6 +10,7 @@
   "help": "help.html",
   "evidence": [
     "spider/evidence/hunter-2026-12-21.json",
+    "spider/evidence/newborn-2026-12-31.json",
     "spider/evidence/promise_test-20261222.json"
   ],
   "localOnly": {

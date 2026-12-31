@@ -9,7 +9,8 @@ on flat ground two of two went 452 and 483 m per 10,000 moments (about 93 cm/s) 
 about six times the founder before ("Cadence 0.110.0" below). Following a course and walking on
 `hills` and `steep` are unmeasured with this founder.
 
-This README describes the project as it stands at its last commit. The readings that led here (earlier bodies, founders, laws and
+This README describes the project as it stands at its last commit. The page ships with a later founder, body and layout,
+which learn slower (["The founder as shipped"](#the-founder-as-shipped)). The readings that led here (earlier bodies, founders, laws and
 live lives' schedules) are in
 [the README of v0.8.0](https://github.com/blumenkistl/learning-physical-spider/blob/v0.8.0/README.md).
 The rules the project keeps are in [AGENTS.md](AGENTS.md).
@@ -72,7 +73,8 @@ A newborn gets a slot per leg, the founder's layout since 2026-12-19. In the mea
 went further (`--layout pair`).
 
 1. **Let it learn to walk.** Flat ground, no course, every hint at 0: the law the measurement below was
-   made under, but for the shrubs, which it had none of (`--shrubs none` gives that). In the first 20,000 moments little shows; from about 30,000 the body speeds up.
+   made under, but for the shrubs, which it had none of (`--shrubs none` gives that). As shipped little shows in the first 30,000 moments;
+   by 50,000 a newborn makes about 20 m forward per 10,000 moments (["The founder as shipped"](#the-founder-as-shipped)).
 2. **Lower `pay per metre` to 10** on the page once it runs about 40 cm/s (the two measured lives: moment
    40,000), so that the cap does not hide further speed.
 3. **Then give it more to learn**: a course, `hills`, `steep`. Unmeasured with this founder.
@@ -159,6 +161,21 @@ not erase. It is the owner's choice, made without a nursery comparison against `
 exception to the rule for founder genes, named here as one. Not measured on this body: whether a walk is kept
 better, or learned slower. `--gene maturity=false` gives the brain without it. Every save of the founder of that
 day without maturity is of body `999824f0c662c374`, which no later body continues.
+
+### The founder as shipped
+
+Newborns with every setting as the page ships it (slot per leg, recall, maturity, body `3fb856595553ae40`, every sense, some
+shrubs, 20 a metre, no hints, no food), 50,000 moments, 2026-12-31, on a Mac (`evidence/newborn-2026-12-31.json`):
+
+| metres forward | seed 0 | seed 1 | random |
+| --- | --- | --- | --- |
+| first 10,000 moments | 1.8 | 8.9 | 4.5 |
+| last 10,000 moments | 22.1 | 17.9 | 5.7 |
+| from birth at the end | 4.9 | 5.9 | 6.5 |
+
+Both learn, and neither has come farther from its birth than random moves have. The founder of 2026-12-16 went 139 and 76 m in its
+10,000 moments to 50,000 with the same seeds and a slot per leg (the table above), before recall, maturity, the stronger
+adhesion, the later senses and the shrubs. Which of these costs the pace is not measured.
 
 ## The body (`spider/model.py`)
 
