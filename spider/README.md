@@ -27,13 +27,13 @@ The rules the project keeps are in [AGENTS.md](AGENTS.md).
 From nothing to the page, on a new computer:
 
 ```sh
-git clone https://github.com/blumenkistl/learning-physical-spider.git
-cd learning-physical-spider
+git clone https://github.com/muellerberndt/cadence-demos.git
+cd cadence-demos/spider
 sudo apt install python3-venv python3-pip             # once, on Debian or Ubuntu; WSL2 too
 python3 -m venv .venv                                 # the project's own Python, in .venv/
 .venv/bin/python3 -m pip install --upgrade pip
 .venv/bin/python3 -m pip install -r requirements.txt
-.venv/bin/python3 -m pytest                            # 145 pass, in about a minute
+.venv/bin/python3 -m pytest                            # 182 pass, in a few minutes
 .venv/bin/python3 server.py                            # then open http://127.0.0.1:8080
 ```
 
@@ -53,7 +53,8 @@ loads and continues, and the load notes that the continuation is not bit-identic
 continuation stays exact. Physics alone took 3.3 ms a moment on `flat` against 5.2 under 4.0.1, and 16.8
 against 18.7 on `rocks` (400 moments, random commands, this machine).
 CPU only: nothing installs torch or CUDA, and no graphics card is used. Developed on Python 3.12
-under Linux (WSL2); other versions and systems are untried.
+under Linux (WSL2). The tests, the page's gate and the promise test also pass on macOS (Apple silicon, Python 3.13).
+Windows without WSL is untried.
 
 ## How to get your spider running
 
@@ -388,8 +389,8 @@ the heard history (`history_decays`), `hold`, `apical` and the observation codes
 
 ## One life's schedule: the hunter of 2026-12-21
 
-One life on the page, and no measured recipe: its law was changed live eighteen times, among the changes two shaping
-hints, and there is no comparison with a life without them. Body `3fb856595553ae40`, Cadence 0.110.0, MuJoCo
+One life on the page, and no measured recipe: its law was changed live eighteen times and held shaping hints all
+along (the tables below), and there is no comparison with a life without them. Body `3fb856595553ae40`, Cadence 0.110.0, MuJoCo
 4.0.1, seed 0, the founder of 2026-12-19 with recall, layout `leg`, every sense (`compass`, `ground`, `up`, `load`,
 `touch`, `sight`, `vibration`, `prey_sight`: 745 inputs, 2,587 neurons), `fallen temperature` 1.5. Saved at moment
 3,661,907 and copied to `saves/hunter-2026-12-21/` (untracked).

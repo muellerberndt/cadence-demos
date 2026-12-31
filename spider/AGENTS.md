@@ -1,7 +1,7 @@
 # Building on the learning physical spider
 
 This is an application of [Cadence](https://github.com/muellerberndt/cadence). Cadence's rules
-apply unchanged: read `~/git/github/cadence/AGENTS.md` before changing how the brain is composed,
+apply unchanged: read [its AGENTS.md](https://github.com/muellerberndt/cadence/blob/main/AGENTS.md) before changing how the brain is composed,
 taught or measured.
 
 ## What this project is

@@ -123,7 +123,8 @@ def main() -> int:
     work = Path(tempfile.mkdtemp(prefix="spider-promise-"))
     try:
         with sync_playwright() as pw:
-            browser = pw.chromium.launch()
+            # the shared gate's flags (tools/check_explain.py): without a GPU a Mac draws this page about twice a second
+            browser = pw.chromium.launch(args=["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist"])
 
             def visit(url: str):
                 page = browser.new_page(viewport={"width": 1512, "height": 860})
