@@ -1,0 +1,8 @@
+cadence-net[fast]==0.110.0
+mujoco==4.2.0
+numpy>=1.26,<3
+scipy>=1.11
+aiohttp>=3.9
+pytest>=8
+pytest-aiohttp>=1.0
+pytest-asyncio>=1.0

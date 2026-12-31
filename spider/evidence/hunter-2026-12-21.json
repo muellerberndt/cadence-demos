@@ -1,0 +1,1265 @@
+{
+ "what": "readings of one saved life of the learning physical spider, taken from its save",
+ "source": {
+  "sidecar": "spider.json",
+  "sidecar_sha256": "d23aefe0aeb5919e1f85a06143d3c06aa51da96e254eb6af088f7f5975e04b68",
+  "brain": "spider.npz",
+  "brain_sha256": "17402eba6077fcec269054bb606e6b391b08eb5e805ee326c2fa2a50889a08f3"
+ },
+ "body": "3fb856595553ae40",
+ "mujoco": "4.0.1",
+ "cadence": "0.110.0",
+ "founder": "2026-12-19",
+ "seed": 0,
+ "layout": "leg",
+ "senses": {
+  "per": 8,
+  "compass": true,
+  "ground": true,
+  "up": true,
+  "load": true,
+  "touch": true,
+  "sight": true,
+  "vibration": true,
+  "prey_sight": true
+ },
+ "fallen_temperature": 1.5,
+ "stuck_temperature": null,
+ "moments": 3661907,
+ "meals": 8146,
+ "moments_per_meal": 449.5,
+ "forward_m": 48088.2,
+ "from_birth_m": 1990.1,
+ "falls": 6,
+ "upright_moments": 3661877,
+ "law_now": {
+  "stance_pay": 0.001,
+  "yaw_pay": 0.3,
+  "window": 1,
+  "high_water": false,
+  "old_ground": 0.0,
+  "pay_per_metre": 0.4,
+  "backward_pay": 1.0,
+  "course": null,
+  "strict": false,
+  "upright_pay": 0.0,
+  "stance_upright": true,
+  "torque_pay": 0.0,
+  "stance_floor": 4,
+  "stand_pay": 0.0,
+  "carry": false,
+  "carry_back": true,
+  "idle_leg_pay": 0.01,
+  "idle_moments": 10,
+  "idle_height": 0.3,
+  "low_pay": 0.02,
+  "rear_pay": 0.03,
+  "head_pay": 0.01,
+  "touchdown_pay": 0.0,
+  "sway_pay": 0.0,
+  "sway_moments": 10,
+  "meal_pay": 1.0,
+  "approach_pay": 2.0,
+  "arena": "flat",
+  "shrubs": "none"
+ },
+ "law_changes": [
+  {
+   "moment": 153,
+   "law": {
+    "stance_pay": 0.0,
+    "yaw_pay": 0.0,
+    "window": 1,
+    "high_water": false,
+    "old_ground": 0.0,
+    "pay_per_metre": 0.1,
+    "backward_pay": 1.0,
+    "course": null,
+    "strict": false,
+    "upright_pay": 0.0,
+    "stance_upright": true,
+    "torque_pay": 0.0,
+    "stance_floor": 4,
+    "stand_pay": 0.0,
+    "carry": false,
+    "carry_back": true,
+    "idle_leg_pay": 0.0,
+    "idle_moments": 10,
+    "idle_height": 0.3,
+    "low_pay": 0.02,
+    "rear_pay": 0.01,
+    "head_pay": 0.01,
+    "touchdown_pay": 0.0,
+    "sway_pay": 0.0,
+    "sway_moments": 10,
+    "meal_pay": 1.0,
+    "arena": "flat",
+    "shrubs": "none"
+   }
+  },
+  {
+   "moment": 1283,
+   "law": {
+    "stance_pay": 0.0,
+    "yaw_pay": 0.0,
+    "window": 1,
+    "high_water": false,
+    "old_ground": 0.0,
+    "pay_per_metre": 10.0,
+    "backward_pay": 1.0,
+    "course": null,
+    "strict": false,
+    "upright_pay": 0.0,
+    "stance_upright": true,
+    "torque_pay": 0.0,
+    "stance_floor": 4,
+    "stand_pay": 0.0,
+    "carry": false,
+    "carry_back": true,
+    "idle_leg_pay": 0.0,
+    "idle_moments": 10,
+    "idle_height": 0.3,
+    "low_pay": 0.02,
+    "rear_pay": 0.01,
+    "head_pay": 0.01,
+    "touchdown_pay": 0.0,
+    "sway_pay": 0.0,
+    "sway_moments": 10,
+    "meal_pay": 1.0,
+    "arena": "flat",
+    "shrubs": "none"
+   }
+  },
+  {
+   "moment": 347848,
+   "law": {
+    "stance_pay": 0.0,
+    "yaw_pay": 0.0,
+    "window": 1,
+    "high_water": false,
+    "old_ground": 0.0,
+    "pay_per_metre": 1.0,
+    "backward_pay": 1.0,
+    "course": null,
+    "strict": false,
+    "upright_pay": 0.0,
+    "stance_upright": true,
+    "torque_pay": 0.0,
+    "stance_floor": 4,
+    "stand_pay": 0.0,
+    "carry": false,
+    "carry_back": true,
+    "idle_leg_pay": 0.0,
+    "idle_moments": 10,
+    "idle_height": 0.3,
+    "low_pay": 0.02,
+    "rear_pay": 0.01,
+    "head_pay": 0.01,
+    "touchdown_pay": 0.0,
+    "sway_pay": 0.0,
+    "sway_moments": 10,
+    "meal_pay": 1.0,
+    "arena": "flat",
+    "shrubs": "none"
+   }
+  },
+  {
+   "moment": 352034,
+   "law": {
+    "stance_pay": 0.0,
+    "yaw_pay": 0.0,
+    "window": 1,
+    "high_water": false,
+    "old_ground": 0.0,
+    "pay_per_metre": 0.1,
+    "backward_pay": 1.0,
+    "course": null,
+    "strict": false,
+    "upright_pay": 0.0,
+    "stance_upright": true,
+    "torque_pay": 0.0,
+    "stance_floor": 4,
+    "stand_pay": 0.0,
+    "carry": false,
+    "carry_back": true,
+    "idle_leg_pay": 0.0,
+    "idle_moments": 10,
+    "idle_height": 0.3,
+    "low_pay": 0.02,
+    "rear_pay": 0.01,
+    "head_pay": 0.01,
+    "touchdown_pay": 0.0,
+    "sway_pay": 0.0,
+    "sway_moments": 10,
+    "meal_pay": 1.0,
+    "arena": "flat",
+    "shrubs": "none"
+   }
+  },
+  {
+   "moment": 372394,
+   "law": {
+    "stance_pay": 0.0,
+    "yaw_pay": 0.0,
+    "window": 1,
+    "high_water": false,
+    "old_ground": 0.0,
+    "pay_per_metre": 0.1,
+    "backward_pay": 1.0,
+    "course": null,
+    "strict": false,
+    "upright_pay": 0.0,
+    "stance_upright": true,
+    "torque_pay": 0.0,
+    "stance_floor": 4,
+    "stand_pay": 0.0,
+    "carry": false,
+    "carry_back": true,
+    "idle_leg_pay": 0.0,
+    "idle_moments": 10,
+    "idle_height": 0.3,
+    "low_pay": 0.02,
+    "rear_pay": 0.03,
+    "head_pay": 0.01,
+    "touchdown_pay": 0.0,
+    "sway_pay": 0.0,
+    "sway_moments": 10,
+    "meal_pay": 1.0,
+    "approach_pay": 0.0,
+    "arena": "flat",
+    "shrubs": "none"
+   }
+  },
+  {
+   "moment": 376401,
+   "law": {
+    "stance_pay": 0.0,
+    "yaw_pay": 0.0,
+    "window": 1,
+    "high_water": false,
+    "old_ground": 0.0,
+    "pay_per_metre": 0.1,
+    "backward_pay": 1.0,
+    "course": null,
+    "strict": false,
+    "upright_pay": 0.0,
+    "stance_upright": true,
+    "torque_pay": 0.0,
+    "stance_floor": 4,
+    "stand_pay": 0.0,
+    "carry": false,
+    "carry_back": true,
+    "idle_leg_pay": 0.0,
+    "idle_moments": 10,
+    "idle_height": 0.3,
+    "low_pay": 0.02,
+    "rear_pay": 0.03,
+    "head_pay": 0.01,
+    "touchdown_pay": 0.0,
+    "sway_pay": 0.0,
+    "sway_moments": 10,
+    "meal_pay": 1.0,
+    "approach_pay": 1.0,
+    "arena": "flat",
+    "shrubs": "none"
+   }
+  },
+  {
+   "moment": 382454,
+   "law": {
+    "stance_pay": 0.0,
+    "yaw_pay": 0.0,
+    "window": 1,
+    "high_water": false,
+    "old_ground": 0.0,
+    "pay_per_metre": 0.1,
+    "backward_pay": 1.0,
+    "course": null,
+    "strict": false,
+    "upright_pay": 0.0,
+    "stance_upright": true,
+    "torque_pay": 0.0,
+    "stance_floor": 4,
+    "stand_pay": 0.0,
+    "carry": false,
+    "carry_back": true,
+    "idle_leg_pay": 0.0,
+    "idle_moments": 10,
+    "idle_height": 0.3,
+    "low_pay": 0.02,
+    "rear_pay": 0.03,
+    "head_pay": 0.01,
+    "touchdown_pay": 0.0,
+    "sway_pay": 0.0,
+    "sway_moments": 10,
+    "meal_pay": 1.0,
+    "approach_pay": 10.0,
+    "arena": "flat",
+    "shrubs": "none"
+   }
+  },
+  {
+   "moment": 383890,
+   "law": {
+    "stance_pay": 0.0,
+    "yaw_pay": 0.0,
+    "window": 1,
+    "high_water": false,
+    "old_ground": 0.0,
+    "pay_per_metre": 0.1,
+    "backward_pay": 1.0,
+    "course": null,
+    "strict": false,
+    "upright_pay": 0.0,
+    "stance_upright": true,
+    "torque_pay": 0.0,
+    "stance_floor": 4,
+    "stand_pay": 0.0,
+    "carry": false,
+    "carry_back": true,
+    "idle_leg_pay": 0.0,
+    "idle_moments": 10,
+    "idle_height": 0.3,
+    "low_pay": 0.02,
+    "rear_pay": 0.03,
+    "head_pay": 0.01,
+    "touchdown_pay": 0.0,
+    "sway_pay": 0.0,
+    "sway_moments": 10,
+    "meal_pay": 1.0,
+    "approach_pay": 10.0,
+    "arena": "hills",
+    "shrubs": "none"
+   }
+  },
+  {
+   "moment": 387671,
+   "law": {
+    "stance_pay": 0.0,
+    "yaw_pay": 0.0,
+    "window": 1,
+    "high_water": false,
+    "old_ground": 0.0,
+    "pay_per_metre": 0.1,
+    "backward_pay": 1.0,
+    "course": null,
+    "strict": false,
+    "upright_pay": 0.0,
+    "stance_upright": true,
+    "torque_pay": 0.0,
+    "stance_floor": 4,
+    "stand_pay": 0.0,
+    "carry": false,
+    "carry_back": true,
+    "idle_leg_pay": 0.01,
+    "idle_moments": 10,
+    "idle_height": 0.3,
+    "low_pay": 0.02,
+    "rear_pay": 0.03,
+    "head_pay": 0.01,
+    "touchdown_pay": 0.0,
+    "sway_pay": 0.0,
+    "sway_moments": 10,
+    "meal_pay": 1.0,
+    "approach_pay": 10.0,
+    "arena": "hills",
+    "shrubs": "none"
+   }
+  },
+  {
+   "moment": 399555,
+   "law": {
+    "stance_pay": 0.001,
+    "yaw_pay": 0.0,
+    "window": 1,
+    "high_water": false,
+    "old_ground": 0.0,
+    "pay_per_metre": 0.1,
+    "backward_pay": 1.0,
+    "course": null,
+    "strict": false,
+    "upright_pay": 0.0,
+    "stance_upright": true,
+    "torque_pay": 0.0,
+    "stance_floor": 4,
+    "stand_pay": 0.0,
+    "carry": false,
+    "carry_back": true,
+    "idle_leg_pay": 0.01,
+    "idle_moments": 10,
+    "idle_height": 0.3,
+    "low_pay": 0.02,
+    "rear_pay": 0.03,
+    "head_pay": 0.01,
+    "touchdown_pay": 0.0,
+    "sway_pay": 0.0,
+    "sway_moments": 10,
+    "meal_pay": 1.0,
+    "approach_pay": 10.0,
+    "arena": "hills",
+    "shrubs": "none"
+   }
+  },
+  {
+   "moment": 416468,
+   "law": {
+    "stance_pay": 0.001,
+    "yaw_pay": 0.0,
+    "window": 1,
+    "high_water": false,
+    "old_ground": 0.0,
+    "pay_per_metre": 1.0,
+    "backward_pay": 1.0,
+    "course": null,
+    "strict": false,
+    "upright_pay": 0.0,
+    "stance_upright": true,
+    "torque_pay": 0.0,
+    "stance_floor": 4,
+    "stand_pay": 0.0,
+    "carry": false,
+    "carry_back": true,
+    "idle_leg_pay": 0.01,
+    "idle_moments": 10,
+    "idle_height": 0.3,
+    "low_pay": 0.02,
+    "rear_pay": 0.03,
+    "head_pay": 0.01,
+    "touchdown_pay": 0.0,
+    "sway_pay": 0.0,
+    "sway_moments": 10,
+    "meal_pay": 1.0,
+    "approach_pay": 2.0,
+    "arena": "hills",
+    "shrubs": "none"
+   }
+  },
+  {
+   "moment": 418996,
+   "law": {
+    "stance_pay": 0.001,
+    "yaw_pay": 0.0,
+    "window": 1,
+    "high_water": false,
+    "old_ground": 0.0,
+    "pay_per_metre": 1.0,
+    "backward_pay": 1.0,
+    "course": null,
+    "strict": false,
+    "upright_pay": 0.0,
+    "stance_upright": true,
+    "torque_pay": 0.0,
+    "stance_floor": 4,
+    "stand_pay": 0.0,
+    "carry": false,
+    "carry_back": true,
+    "idle_leg_pay": 0.01,
+    "idle_moments": 10,
+    "idle_height": 0.3,
+    "low_pay": 0.02,
+    "rear_pay": 0.03,
+    "head_pay": 0.01,
+    "touchdown_pay": 0.0,
+    "sway_pay": 0.0,
+    "sway_moments": 10,
+    "meal_pay": 1.0,
+    "approach_pay": 2.0,
+    "arena": "flat",
+    "shrubs": "none"
+   }
+  },
+  {
+   "moment": 441385,
+   "law": {
+    "stance_pay": 0.001,
+    "yaw_pay": 1.0,
+    "window": 1,
+    "high_water": false,
+    "old_ground": 0.0,
+    "pay_per_metre": 1.0,
+    "backward_pay": 1.0,
+    "course": null,
+    "strict": false,
+    "upright_pay": 0.0,
+    "stance_upright": true,
+    "torque_pay": 0.0,
+    "stance_floor": 4,
+    "stand_pay": 0.0,
+    "carry": false,
+    "carry_back": true,
+    "idle_leg_pay": 0.01,
+    "idle_moments": 10,
+    "idle_height": 0.3,
+    "low_pay": 0.02,
+    "rear_pay": 0.03,
+    "head_pay": 0.01,
+    "touchdown_pay": 0.0,
+    "sway_pay": 0.0,
+    "sway_moments": 10,
+    "meal_pay": 1.0,
+    "approach_pay": 2.0,
+    "arena": "flat",
+    "shrubs": "none"
+   }
+  },
+  {
+   "moment": 443875,
+   "law": {
+    "stance_pay": 0.001,
+    "yaw_pay": 0.5,
+    "window": 1,
+    "high_water": false,
+    "old_ground": 0.0,
+    "pay_per_metre": 1.0,
+    "backward_pay": 1.0,
+    "course": null,
+    "strict": false,
+    "upright_pay": 0.0,
+    "stance_upright": true,
+    "torque_pay": 0.0,
+    "stance_floor": 4,
+    "stand_pay": 0.0,
+    "carry": false,
+    "carry_back": true,
+    "idle_leg_pay": 0.01,
+    "idle_moments": 10,
+    "idle_height": 0.3,
+    "low_pay": 0.02,
+    "rear_pay": 0.03,
+    "head_pay": 0.01,
+    "touchdown_pay": 0.0,
+    "sway_pay": 0.0,
+    "sway_moments": 10,
+    "meal_pay": 1.0,
+    "approach_pay": 2.0,
+    "arena": "flat",
+    "shrubs": "none"
+   }
+  },
+  {
+   "moment": 450609,
+   "law": {
+    "stance_pay": 0.001,
+    "yaw_pay": 0.2,
+    "window": 1,
+    "high_water": false,
+    "old_ground": 0.0,
+    "pay_per_metre": 1.0,
+    "backward_pay": 1.0,
+    "course": null,
+    "strict": false,
+    "upright_pay": 0.0,
+    "stance_upright": true,
+    "torque_pay": 0.0,
+    "stance_floor": 4,
+    "stand_pay": 0.0,
+    "carry": false,
+    "carry_back": true,
+    "idle_leg_pay": 0.01,
+    "idle_moments": 10,
+    "idle_height": 0.3,
+    "low_pay": 0.02,
+    "rear_pay": 0.03,
+    "head_pay": 0.01,
+    "touchdown_pay": 0.0,
+    "sway_pay": 0.0,
+    "sway_moments": 10,
+    "meal_pay": 1.0,
+    "approach_pay": 2.0,
+    "arena": "flat",
+    "shrubs": "none"
+   }
+  },
+  {
+   "moment": 564133,
+   "law": {
+    "stance_pay": 0.001,
+    "yaw_pay": 0.2,
+    "window": 1,
+    "high_water": false,
+    "old_ground": 0.0,
+    "pay_per_metre": 0.3,
+    "backward_pay": 1.0,
+    "course": null,
+    "strict": false,
+    "upright_pay": 0.0,
+    "stance_upright": true,
+    "torque_pay": 0.0,
+    "stance_floor": 4,
+    "stand_pay": 0.0,
+    "carry": false,
+    "carry_back": true,
+    "idle_leg_pay": 0.01,
+    "idle_moments": 10,
+    "idle_height": 0.3,
+    "low_pay": 0.02,
+    "rear_pay": 0.03,
+    "head_pay": 0.01,
+    "touchdown_pay": 0.0,
+    "sway_pay": 0.0,
+    "sway_moments": 10,
+    "meal_pay": 1.0,
+    "approach_pay": 2.0,
+    "arena": "flat",
+    "shrubs": "none"
+   }
+  },
+  {
+   "moment": 710588,
+   "law": {
+    "stance_pay": 0.001,
+    "yaw_pay": 0.3,
+    "window": 1,
+    "high_water": false,
+    "old_ground": 0.0,
+    "pay_per_metre": 0.3,
+    "backward_pay": 1.0,
+    "course": null,
+    "strict": false,
+    "upright_pay": 0.0,
+    "stance_upright": true,
+    "torque_pay": 0.0,
+    "stance_floor": 4,
+    "stand_pay": 0.0,
+    "carry": false,
+    "carry_back": true,
+    "idle_leg_pay": 0.01,
+    "idle_moments": 10,
+    "idle_height": 0.3,
+    "low_pay": 0.02,
+    "rear_pay": 0.03,
+    "head_pay": 0.01,
+    "touchdown_pay": 0.0,
+    "sway_pay": 0.0,
+    "sway_moments": 10,
+    "meal_pay": 1.0,
+    "approach_pay": 2.0,
+    "arena": "flat",
+    "shrubs": "none"
+   }
+  },
+  {
+   "moment": 711234,
+   "law": {
+    "stance_pay": 0.001,
+    "yaw_pay": 0.3,
+    "window": 1,
+    "high_water": false,
+    "old_ground": 0.0,
+    "pay_per_metre": 0.4,
+    "backward_pay": 1.0,
+    "course": null,
+    "strict": false,
+    "upright_pay": 0.0,
+    "stance_upright": true,
+    "torque_pay": 0.0,
+    "stance_floor": 4,
+    "stand_pay": 0.0,
+    "carry": false,
+    "carry_back": true,
+    "idle_leg_pay": 0.01,
+    "idle_moments": 10,
+    "idle_height": 0.3,
+    "low_pay": 0.02,
+    "rear_pay": 0.03,
+    "head_pay": 0.01,
+    "touchdown_pay": 0.0,
+    "sway_pay": 0.0,
+    "sway_moments": 10,
+    "meal_pay": 1.0,
+    "approach_pay": 2.0,
+    "arena": "flat",
+    "shrubs": "none"
+   }
+  }
+ ],
+ "gene_changes": [
+  {
+   "moment": 451502,
+   "kept": 16.0
+  }
+ ],
+ "reward_per_moment_30000": [
+  {
+   "moment": 31200,
+   "reward_per_moment": -0.0101,
+   "mean_stance": 0.466
+  },
+  {
+   "moment": 61200,
+   "reward_per_moment": 0.0005,
+   "mean_stance": 0.534
+  },
+  {
+   "moment": 91200,
+   "reward_per_moment": 0.0156,
+   "mean_stance": 0.668
+  },
+  {
+   "moment": 121200,
+   "reward_per_moment": 0.0446,
+   "mean_stance": 0.911
+  },
+  {
+   "moment": 151200,
+   "reward_per_moment": 0.0649,
+   "mean_stance": 1.05
+  },
+  {
+   "moment": 181200,
+   "reward_per_moment": 0.0931,
+   "mean_stance": 1.172
+  },
+  {
+   "moment": 211200,
+   "reward_per_moment": 0.1135,
+   "mean_stance": 1.271
+  },
+  {
+   "moment": 241200,
+   "reward_per_moment": 0.1436,
+   "mean_stance": 1.291
+  },
+  {
+   "moment": 271200,
+   "reward_per_moment": 0.1847,
+   "mean_stance": 1.305
+  },
+  {
+   "moment": 301200,
+   "reward_per_moment": 0.2348,
+   "mean_stance": 1.293
+  },
+  {
+   "moment": 331200,
+   "reward_per_moment": 0.2791,
+   "mean_stance": 1.269
+  },
+  {
+   "moment": 480525,
+   "reward_per_moment": 0.0014,
+   "mean_stance": 1.376
+  },
+  {
+   "moment": 510525,
+   "reward_per_moment": 0.0059,
+   "mean_stance": 1.407
+  },
+  {
+   "moment": 540525,
+   "reward_per_moment": 0.0106,
+   "mean_stance": 1.377
+  },
+  {
+   "moment": 594125,
+   "reward_per_moment": -0.0083,
+   "mean_stance": 1.467
+  },
+  {
+   "moment": 624125,
+   "reward_per_moment": 0.0006,
+   "mean_stance": 1.561
+  },
+  {
+   "moment": 654125,
+   "reward_per_moment": -0.0014,
+   "mean_stance": 1.635
+  },
+  {
+   "moment": 684125,
+   "reward_per_moment": -0.0,
+   "mean_stance": 1.593
+  },
+  {
+   "moment": 741225,
+   "reward_per_moment": -0.0039,
+   "mean_stance": 1.58
+  },
+  {
+   "moment": 771225,
+   "reward_per_moment": 0.0043,
+   "mean_stance": 1.682
+  },
+  {
+   "moment": 801225,
+   "reward_per_moment": 0.0056,
+   "mean_stance": 1.587
+  },
+  {
+   "moment": 831225,
+   "reward_per_moment": 0.0077,
+   "mean_stance": 1.775
+  },
+  {
+   "moment": 861225,
+   "reward_per_moment": 0.0099,
+   "mean_stance": 1.676
+  },
+  {
+   "moment": 891225,
+   "reward_per_moment": 0.0145,
+   "mean_stance": 1.758
+  },
+  {
+   "moment": 921225,
+   "reward_per_moment": 0.0146,
+   "mean_stance": 1.509
+  },
+  {
+   "moment": 951225,
+   "reward_per_moment": 0.0187,
+   "mean_stance": 1.424
+  },
+  {
+   "moment": 981225,
+   "reward_per_moment": 0.041,
+   "mean_stance": 1.374
+  },
+  {
+   "moment": 1011225,
+   "reward_per_moment": 0.0418,
+   "mean_stance": 1.19
+  },
+  {
+   "moment": 1041225,
+   "reward_per_moment": 0.0492,
+   "mean_stance": 1.146
+  },
+  {
+   "moment": 1071225,
+   "reward_per_moment": 0.0461,
+   "mean_stance": 1.085
+  },
+  {
+   "moment": 1101225,
+   "reward_per_moment": 0.0663,
+   "mean_stance": 1.104
+  },
+  {
+   "moment": 1131225,
+   "reward_per_moment": 0.0624,
+   "mean_stance": 1.233
+  },
+  {
+   "moment": 1161225,
+   "reward_per_moment": 0.0662,
+   "mean_stance": 1.177
+  },
+  {
+   "moment": 1191225,
+   "reward_per_moment": 0.0681,
+   "mean_stance": 1.231
+  },
+  {
+   "moment": 1221225,
+   "reward_per_moment": 0.0723,
+   "mean_stance": 1.285
+  },
+  {
+   "moment": 1251225,
+   "reward_per_moment": 0.0856,
+   "mean_stance": 1.221
+  },
+  {
+   "moment": 1281225,
+   "reward_per_moment": 0.0754,
+   "mean_stance": 1.172
+  },
+  {
+   "moment": 1311225,
+   "reward_per_moment": 0.0775,
+   "mean_stance": 1.196
+  },
+  {
+   "moment": 1341225,
+   "reward_per_moment": 0.0731,
+   "mean_stance": 1.335
+  },
+  {
+   "moment": 1371225,
+   "reward_per_moment": 0.0647,
+   "mean_stance": 1.278
+  },
+  {
+   "moment": 1401225,
+   "reward_per_moment": 0.0788,
+   "mean_stance": 1.272
+  },
+  {
+   "moment": 1431225,
+   "reward_per_moment": 0.0623,
+   "mean_stance": 1.301
+  },
+  {
+   "moment": 1461225,
+   "reward_per_moment": 0.0725,
+   "mean_stance": 1.279
+  },
+  {
+   "moment": 1491225,
+   "reward_per_moment": 0.0844,
+   "mean_stance": 1.303
+  },
+  {
+   "moment": 1521225,
+   "reward_per_moment": 0.0772,
+   "mean_stance": 1.329
+  },
+  {
+   "moment": 1551225,
+   "reward_per_moment": 0.0836,
+   "mean_stance": 1.239
+  },
+  {
+   "moment": 1581225,
+   "reward_per_moment": 0.0775,
+   "mean_stance": 1.268
+  },
+  {
+   "moment": 1611225,
+   "reward_per_moment": 0.0484,
+   "mean_stance": 1.257
+  },
+  {
+   "moment": 1641225,
+   "reward_per_moment": 0.0635,
+   "mean_stance": 1.306
+  },
+  {
+   "moment": 1671225,
+   "reward_per_moment": 0.0574,
+   "mean_stance": 1.266
+  },
+  {
+   "moment": 1701225,
+   "reward_per_moment": 0.0592,
+   "mean_stance": 1.406
+  },
+  {
+   "moment": 1731225,
+   "reward_per_moment": 0.067,
+   "mean_stance": 1.346
+  },
+  {
+   "moment": 1761225,
+   "reward_per_moment": 0.0797,
+   "mean_stance": 1.307
+  },
+  {
+   "moment": 1791225,
+   "reward_per_moment": 0.0719,
+   "mean_stance": 1.336
+  },
+  {
+   "moment": 1821225,
+   "reward_per_moment": 0.0802,
+   "mean_stance": 1.277
+  },
+  {
+   "moment": 1851225,
+   "reward_per_moment": 0.079,
+   "mean_stance": 1.145
+  },
+  {
+   "moment": 1881225,
+   "reward_per_moment": 0.0996,
+   "mean_stance": 1.249
+  },
+  {
+   "moment": 1911225,
+   "reward_per_moment": 0.0693,
+   "mean_stance": 1.2
+  },
+  {
+   "moment": 1941225,
+   "reward_per_moment": 0.0624,
+   "mean_stance": 1.286
+  },
+  {
+   "moment": 1971225,
+   "reward_per_moment": 0.0733,
+   "mean_stance": 1.237
+  },
+  {
+   "moment": 2001225,
+   "reward_per_moment": 0.0858,
+   "mean_stance": 1.204
+  },
+  {
+   "moment": 2031225,
+   "reward_per_moment": 0.1014,
+   "mean_stance": 1.21
+  },
+  {
+   "moment": 2061225,
+   "reward_per_moment": 0.0876,
+   "mean_stance": 1.199
+  },
+  {
+   "moment": 2091225,
+   "reward_per_moment": 0.0541,
+   "mean_stance": 1.306
+  },
+  {
+   "moment": 2121225,
+   "reward_per_moment": 0.091,
+   "mean_stance": 1.247
+  },
+  {
+   "moment": 2151225,
+   "reward_per_moment": 0.0669,
+   "mean_stance": 1.343
+  },
+  {
+   "moment": 2181225,
+   "reward_per_moment": 0.0978,
+   "mean_stance": 1.268
+  },
+  {
+   "moment": 2211225,
+   "reward_per_moment": 0.0885,
+   "mean_stance": 1.327
+  },
+  {
+   "moment": 2241225,
+   "reward_per_moment": 0.1345,
+   "mean_stance": 1.251
+  },
+  {
+   "moment": 2271225,
+   "reward_per_moment": 0.1111,
+   "mean_stance": 1.245
+  },
+  {
+   "moment": 2301225,
+   "reward_per_moment": 0.0932,
+   "mean_stance": 1.521
+  },
+  {
+   "moment": 2331225,
+   "reward_per_moment": 0.1005,
+   "mean_stance": 1.459
+  },
+  {
+   "moment": 2361225,
+   "reward_per_moment": 0.1008,
+   "mean_stance": 1.326
+  },
+  {
+   "moment": 2391225,
+   "reward_per_moment": 0.1152,
+   "mean_stance": 1.3
+  },
+  {
+   "moment": 2421225,
+   "reward_per_moment": 0.0812,
+   "mean_stance": 1.342
+  },
+  {
+   "moment": 2451225,
+   "reward_per_moment": 0.1011,
+   "mean_stance": 1.415
+  },
+  {
+   "moment": 2481225,
+   "reward_per_moment": 0.1266,
+   "mean_stance": 1.264
+  },
+  {
+   "moment": 2511225,
+   "reward_per_moment": 0.0963,
+   "mean_stance": 1.324
+  },
+  {
+   "moment": 2541225,
+   "reward_per_moment": 0.1006,
+   "mean_stance": 1.254
+  },
+  {
+   "moment": 2571225,
+   "reward_per_moment": 0.1331,
+   "mean_stance": 1.182
+  },
+  {
+   "moment": 2601225,
+   "reward_per_moment": 0.1507,
+   "mean_stance": 1.196
+  },
+  {
+   "moment": 2631225,
+   "reward_per_moment": 0.103,
+   "mean_stance": 1.302
+  },
+  {
+   "moment": 2661225,
+   "reward_per_moment": 0.1199,
+   "mean_stance": 1.251
+  },
+  {
+   "moment": 2691225,
+   "reward_per_moment": 0.1279,
+   "mean_stance": 1.198
+  },
+  {
+   "moment": 2721225,
+   "reward_per_moment": 0.1363,
+   "mean_stance": 1.147
+  },
+  {
+   "moment": 2751225,
+   "reward_per_moment": 0.1672,
+   "mean_stance": 1.162
+  },
+  {
+   "moment": 2781225,
+   "reward_per_moment": 0.1251,
+   "mean_stance": 1.146
+  },
+  {
+   "moment": 2811225,
+   "reward_per_moment": 0.1426,
+   "mean_stance": 1.283
+  },
+  {
+   "moment": 2841225,
+   "reward_per_moment": 0.1,
+   "mean_stance": 1.343
+  },
+  {
+   "moment": 2871225,
+   "reward_per_moment": 0.1067,
+   "mean_stance": 1.294
+  },
+  {
+   "moment": 2901225,
+   "reward_per_moment": 0.0973,
+   "mean_stance": 1.315
+  },
+  {
+   "moment": 2931225,
+   "reward_per_moment": 0.0998,
+   "mean_stance": 1.446
+  },
+  {
+   "moment": 2961225,
+   "reward_per_moment": 0.1179,
+   "mean_stance": 1.478
+  },
+  {
+   "moment": 2991225,
+   "reward_per_moment": 0.0669,
+   "mean_stance": 1.482
+  },
+  {
+   "moment": 3021225,
+   "reward_per_moment": 0.1245,
+   "mean_stance": 1.478
+  },
+  {
+   "moment": 3051225,
+   "reward_per_moment": 0.1405,
+   "mean_stance": 1.366
+  },
+  {
+   "moment": 3081225,
+   "reward_per_moment": 0.1293,
+   "mean_stance": 1.332
+  },
+  {
+   "moment": 3111225,
+   "reward_per_moment": 0.1572,
+   "mean_stance": 1.33
+  },
+  {
+   "moment": 3141225,
+   "reward_per_moment": 0.1346,
+   "mean_stance": 1.332
+  },
+  {
+   "moment": 3171225,
+   "reward_per_moment": 0.1131,
+   "mean_stance": 1.399
+  },
+  {
+   "moment": 3201225,
+   "reward_per_moment": 0.1283,
+   "mean_stance": 1.333
+  },
+  {
+   "moment": 3231225,
+   "reward_per_moment": 0.1533,
+   "mean_stance": 1.302
+  },
+  {
+   "moment": 3261225,
+   "reward_per_moment": 0.0973,
+   "mean_stance": 1.26
+  },
+  {
+   "moment": 3291225,
+   "reward_per_moment": 0.06,
+   "mean_stance": 1.237
+  },
+  {
+   "moment": 3321225,
+   "reward_per_moment": 0.1314,
+   "mean_stance": 1.296
+  },
+  {
+   "moment": 3351225,
+   "reward_per_moment": 0.1119,
+   "mean_stance": 1.309
+  },
+  {
+   "moment": 3381225,
+   "reward_per_moment": 0.1266,
+   "mean_stance": 1.247
+  },
+  {
+   "moment": 3411225,
+   "reward_per_moment": 0.1347,
+   "mean_stance": 1.462
+  },
+  {
+   "moment": 3441225,
+   "reward_per_moment": 0.0764,
+   "mean_stance": 1.375
+  },
+  {
+   "moment": 3471225,
+   "reward_per_moment": 0.0881,
+   "mean_stance": 1.528
+  },
+  {
+   "moment": 3501225,
+   "reward_per_moment": 0.1177,
+   "mean_stance": 1.435
+  },
+  {
+   "moment": 3531225,
+   "reward_per_moment": 0.0991,
+   "mean_stance": 1.407
+  },
+  {
+   "moment": 3561225,
+   "reward_per_moment": 0.1322,
+   "mean_stance": 1.385
+  },
+  {
+   "moment": 3591225,
+   "reward_per_moment": 0.1501,
+   "mean_stance": 1.418
+  },
+  {
+   "moment": 3621225,
+   "reward_per_moment": 0.0843,
+   "mean_stance": 1.392
+  },
+  {
+   "moment": 3651225,
+   "reward_per_moment": 0.1176,
+   "mean_stance": 1.411
+  }
+ ],
+ "note": "one life, a schedule of live law and gene changes (shaping hints among them); no control and no comparison with a life without the hints is part of this file"
+}
