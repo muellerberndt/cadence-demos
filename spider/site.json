@@ -5,7 +5,7 @@
   "card": "An eight-legged spider under real physics, one Cadence brain moving every joint. It learns to walk and to hunt in its own life.",
   "tagline": "One life: 3,661,907 moments, 8,146 meals, no gait given",
   "kicker": "LEARNS IN ITS OWN LIFE, FROM OUTCOMES",
-  "feature": "One Cadence brain with real memory and a real state moves the 24 joints of a spider in MuJoCo. Paid only for metres forward and food eaten, it learned in one life to walk and to find, catch and eat its prey.",
+  "feature": "One Cadence brain with real memory and a real state moves the 24 joints of a spider in MuJoCo. No gait is given: it learns in its own life from what its moves bring. In one life, with shaping hints, it learned to walk and to hunt.",
   "howTo": "Place grasshoppers and beetles and watch it turn to them. Change what the world pays, the arena or the shrubs, retune the living brain, or switch to a random or a frozen control.",
   "help": "help.html",
   "evidence": [

@@ -13,7 +13,7 @@
   <main class="help">
     <h1>Learning Physical Spider</h1>
     <p class="lede">A spider of eight legs and twenty-four joints lives in a physics world. One Cadence brain moves every joint, moment by moment, and learns from what its moves bring: metres forward and food it catches and eats.</p>
-    <p class="shows"><b>What it shows about Cadence</b>A Cadence brain learns during its life, from the world's outcomes alone, with real memory and a real state. Nobody shows it how to walk or how to hunt, and no program between brain and muscles makes a gait. In one life of 3,661,907 moments the same brain learned to stand, to walk and to find, catch and eat 8,146 pieces of food.</p>
+    <p class="shows"><b>What it shows about Cadence</b>A Cadence brain learns during its life, from what its own moves bring, with real memory and a real state. Nobody shows it how to walk or how to hunt, and no program between brain and muscles makes a gait. In one life of 3,661,907 moments the same brain learned to stand, to walk and to find, catch and eat 8,146 pieces of food. Its reward in that life held shaping hints beside the metres and the meals (<a href="#limits">Limits</a>).</p>
     <nav class="toc" aria-label="On this page"><a href="#see">What you see</a><a href="#why">Why it matters</a><a href="#do">What you can do</a><a href="#how">How it works</a><a href="#numbers">The numbers</a><a href="#limits">Limits</a></nav>
 
     <h2 id="see">What you see</h2>
@@ -53,15 +53,16 @@
       <tr><td>Metres forward along its heading</td><td class="n">48,088</td></tr>
       <tr><td>Metres from its point of birth</td><td class="n">1,990</td></tr>
       <tr><td>Falls</td><td class="n">6</td></tr>
-      <tr><td>Reward a moment, 30,000 moments' mean, at moment 540,525 (circling)</td><td class="n">0.0106</td></tr>
-      <tr><td>The same at moment 3,561,225 (hunting)</td><td class="n">0.1322</td></tr>
+      <tr><td>Reward a moment over the first 30,000 moments under its last law, to moment 741,225</td><td class="n">-0.0039</td></tr>
+      <tr><td>The same over the last 30,000 on record, to moment 3,651,225</td><td class="n">0.1176</td></tr>
       <tr><td>Live changes of the law in this life</td><td class="n">18</td></tr>
     </tbody></table>
     <p class="note">From <code>evidence/hunter-2026-12-21.json</code>, written by <code>tools/evidence_from_save.py</code> from the save of that life, bound to it by the save's SHA-256.</p>
 
     <h2 id="limits">Limits</h2>
     <ul>
-      <li>The numbers are one life on one machine. Its law was changed live 18 times, among the changes the shaping hints <code>approach_pay</code> and <code>yaw_pay</code>; no life without them and no control was measured beside it.</li>
+      <li>The numbers are one life on one machine. Its law was changed live 18 times and held shaping hints all along: charges for a low body and for the head on the floor (<code>low_pay</code>, <code>rear_pay</code>, <code>head_pay</code>) from moment 153 at the latest, pay for closing on food (<code>approach_pay</code>) from moment 376,401, and charges for held-up legs, too few feet down and turning (<code>idle_leg_pay</code>, <code>stance_pay</code>, <code>yaw_pay</code>) from 387,671, 399,555 and 441,385. No life without them and no control was measured beside it, so the numbers do not say what the hints did.</li>
+      <li>The page starts a newborn under the shipped law, which has no hints. The hunter's save is not included.</li>
       <li>The body's numbers (sizes, masses, torques, friction) are chosen and unmeasured against a real spider.</li>
       <li>Its gait is its own: in that life it carried itself on a few legs and dragged its left hind leg.</li>
       <li>Learning takes long: hundreds of thousands of moments for a walk, millions for hunting.</li>
