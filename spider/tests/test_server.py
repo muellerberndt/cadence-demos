@@ -111,6 +111,18 @@ async def test_controls(client):
     assert worse.status == 400
 
 
+async def test_another_sites_page_is_refused(client):
+    """A page of another site, open in the same browser, neither resets the life nor watches it."""
+    own = f"http://{client.host}:{client.port}"
+    for origin in ("http://example.com", "null", f"http://{client.host}:1"):
+        refused = await client.post("/api/control", data='{"op": "pause"}', headers={"Origin": origin})
+        assert refused.status == 403, origin
+        assert (await client.get("/ws", headers={"Origin": origin})).status == 403, origin
+    assert (await (await client.get("/api/state")).json())["paused"] is False
+    assert (await client.post("/api/control", json={"op": "pause"}, headers={"Origin": own})).status == 200
+    assert (await (await client.get("/api/state")).json())["paused"] is True
+
+
 async def test_websocket_frame(client):
     async with client.ws_connect("/ws") as ws:
         message = await ws.receive_str()

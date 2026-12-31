@@ -25,6 +25,7 @@ import json
 import logging
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from aiohttp import web
 
@@ -40,8 +41,19 @@ LIFE = web.AppKey("life", Life)
 SOCKETS = web.AppKey("sockets", set)
 
 
+@web.middleware
+async def own_page_only(request: web.Request, handler) -> web.StreamResponse:
+    """A browser names the site a request comes from in ``Origin``. One that is not this server's is refused:
+    otherwise any page open in the same browser could post a Reset, which deletes the saved life. A client
+    that names no origin (curl, the tests, the page's own loads) is served."""
+    origin = request.headers.get("Origin")
+    if origin is not None and urlsplit(origin).netloc != request.host:
+        raise web.HTTPForbidden(text="this life answers its own page only")
+    return await handler(request)
+
+
 def make_app(life: Life, static: Path = STATIC) -> web.Application:
-    app = web.Application()
+    app = web.Application(middlewares=[own_page_only])
     app[LIFE] = life
     app[SOCKETS] = set()
 
